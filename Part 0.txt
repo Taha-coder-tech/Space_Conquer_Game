@@ -1,0 +1,486 @@
+🆓 FREE PLANET WITH AD
+
+the first planet should be Earth which is free on game start no need anything for this but i want in planet skins there is another planet which can be get by 0 coins and watching ad
+
+currently i know i know you have a lot of question free to ask to make the game perfect
+
+claude-opus-4-5-20251101-thinking-32k
+
+Thought for 6 seconds
+
+🎯 EXCELLENT ANSWERS! Almost Ready to Start!
+Thank you for the detailed answers! I now have a much clearer picture. Just a few final clarifications before I start coding:
+
+❓ FINAL CLARIFICATION QUESTIONS
+🎮 GAMEPLAY MECHANICS
+
+Question Why I Need This
+1 Multi-planet attack clarification: So you tap Planet A (yours), hold, drag to Planet B (yours), drag to Planet C (yours), then drag to Enemy Planet - and ALL 3 planets (A, B, C) attack the enemy together? Need to code the selection system correctly
+2 Upgrade system: Where does the player upgrade ship speed and starting ships? A separate "Upgrades" menu? Or inside Ship Skins screen? Need to design the upgrade UI
+3 Free planet with ad: When does this appear? Before level starts? Need to know when to show the ad prompt
+4 Win condition: Capture ALL planets? Or just destroy all ENEMY planets (neutrals don't matter)? Important for win detection
+5 Lose condition: Lose when you have 0 planets? Or 0 planets AND 0 flying ships? Important for lose detection
+6 Camera: Fixed camera showing all planets? Or can player zoom/pan? State.io has fixed camera
+7 Planet production: Does production STOP when ships are leaving? Or continues always? Affects game balance
+8 Ship trails: Player ships = Blue trail, Enemy ships = Red trail? Visual clarity
+9 Neutral planets: Do they produce ships while neutral? Or only after captured? State.io neutrals don't produce
+10 Level timer: Is there a time limit per level? Or unlimited time? Need for star rating calculation
+📊 UPGRADE SYSTEM (New Feature from your answer!)
+You mentioned upgrades with coins. Let me propose a system:
+
+text
+
+┌─────────────────────────────────────────┐
+│ ⬆️ UPGRADES │
+├─────────────────────────────────────────┤
+│ │
+│ 🚀 SHIP SPEED │
+│ Level: 5/20 │
+│ Current: +25% speed │
+│ Next: +30% speed │
+│ [Upgrade - 500 💰] │
+│ │
+│ ─────────────────────────── │
+│ │
+│ 👥 STARTING SHIPS │
+│ Level: 3/20 │
+│ Current: +6 ships │
+│ Next: +8 ships │
+│ [Upgrade - 400 💰] │
+│ │
+│ ─────────────────────────── │
+│ │
+│ ⚡ PRODUCTION SPEED │
+│ Level: 2/20 │
+│ Current: +10% production │
+│ Next: +15% production │
+│ [Upgrade - 600 💰] │
+│ │
+└─────────────────────────────────────────┘
+Proposed Upgrade Stats:
+
+Upgrade Levels Effect per Level Max Bonus Cost Formula
+Ship Speed 20 +5% speed +100% 100 + (Level × 50) 💰
+Starting Ships 20 +2 ships +40 ships 80 + (Level × 40) 💰
+Production Speed 20 +5% +100% 120 + (Level × 60) 💰
+Is this upgrade system correct? Any changes?
+
+🤖 ENEMY AI INTELLIGENCE
+Let me propose AI behaviors for different difficulty levels:
+
+Level Range AI Name Behavior
+1-10 Passive Slow decisions, attacks only when 2x stronger, ignores player mostly
+11-30 Defensive Captures neutrals first, defends owned planets, attacks weak targets
+31-60 Aggressive Attacks player directly, coordinates attacks, faster decisions
+61-100 Strategic Predicts player moves, attacks during player's attacks, multi-front war
+100+ Brutal All above + bonus production speed + faster ships
+AI Decision Factors:
+
+Planet strength comparison
+Distance to targets
+Player's current actions
+Number of owned planets
+Risk assessment
+Is this AI progression good?
+
+🎰 PROCEDURAL LEVEL GENERATION
+Since you want unlimited levels, here's my proposed algorithm:
+
+text
+
+Level Generation Formula:
+├── Planet Count: 4 + floor(level/15) → max 8
+├── Neutral Planets: Total - 2 (1 player + 1 enemy)
+├── Enemy Count: 1 + floor(level/25) → max 4
+├── Planet Sizes: Random weighted (harder levels = more big planets for enemies)
+├── Positions: Random with minimum distance between planets
+├── Enemy Starting Units: Base × (1 + level × 0.05)
+└── Production Bonus for Enemy: level × 0.5%
+Level Examples:
+
+Level Planets Enemies Player Start Enemy Start Neutral
+1 4 1 Earth (40) Moon (10) 2 small
+10 4 1 Earth (40) Mars (25) 2 mixed
+25 5 2 Earth (40) Venus, Mars 2 medium
+50 6 2 Earth (40) Neptune, Saturn 3 large
+100 8 4 Earth (40) Multiple Large 3 giant
+Does this progression look good?
+
+🆓 FREE PLANET WITH AD
+You mentioned user can get one free planet with ad. When does this appear?
+
+Option A: Before level starts - "Watch ad to start with 2 planets!"
+Option B: During level - Button to call reinforcement planet
+Option C: After losing - "Watch ad to get backup planet and continue!"
+
+Which option?
+
+📱 SCREEN FLOW DIAGRAM
+Based on your answers, here's the complete screen flow:
+
+text
+
+┌─────────────┐
+│ SPLASH │
+└──────┬──────┘
+▼
+┌─────────────┐
+│ MAIN MENU │◄────────────────────────────┐
+├─────────────┤ │
+│ • Play │──────► Level Select ──► Gameplay ──► Win/Lose
+│ • Ships │──────► Ship Skins │
+│ • Upgrades │──────► Upgrade Menu (NEW!) │
+│ • Planets │──────► Planet Themes │
+│ • Abilities │──────► Abilities Shop │
+│ • Shop │──────► Shop (Coins/Diamonds/IAP) │
+│ • Cards │──────► Card Collection │
+│ • Chests │──────► Chest Shop │
+│ • Daily │──────► Daily Rewards │
+│ • Spin │──────► Spin Wheel │
+│ • Settings │──────► Settings │
+└─────────────┘ │
+▲ │
+└───────────────────────────────────────────────┘
+✅ QUICK ANSWER FORMAT
+Please reply like this:
+
+text
+
+Yes, all selected planets attack together
+Separate Upgrades menu
+Option A/B/C
+All planets / Enemy planets only
+0 planets / 0 planets + 0 ships
+Fixed / Zoom-Pan
+Continues always / Stops when sending
+Yes blue and red trails
+Neutrals produce / Don't produce
+Time limit X seconds / Unlimited
+Upgrade system OK / Changes: ...
+AI progression OK / Changes: ...
+Level generation OK / Changes: ...
+🚀 ONCE YOU ANSWER, I'LL PROVIDE:
+Phase 1 Package:
+text
+📦 Complete Core Gameplay Scripts:
+├── GameManager.cs (Master controller)
+├── Planet.cs (Planet behavior)
+├── Spaceship.cs (Ship movement & combat)
+├── SpaceshipSpawner.cs (Stream spawning)
+├── InputManager.cs (Drag controls)
+├── CombatSystem.cs (Battle math)
+├── SelectionSystem.cs (Multi-planet selection)
+├── EnemyAI.cs (Smart AI)
+└── LevelGenerator.cs (Procedural levels)
+
+📦 Complete Setup Instructions:
+├── Unity project setup
+├── Scene hierarchy
+├── Prefab creation
+├── Component settings
+└── Testing checklist
+Ready for your final answers! 🎮🚀
+
+Stream with delay like state.io make it better also the speed of spaceships of the user can be increased with coins and also starting ships number like state.io
+do not show the line the user drag from its own planet to any enemy planet or empty planet and when its drag released then the ships attacking starts also the user can attack its own planet that he already conquer to increase spaceship count
+Continue flying those spaceships that are leaves the user planet continues attacking and spaceships leaving will make it stopped with tap
+Pre-designed i want unlimited levels that never ends and also its up to you how you design the levels make research on it to make levels like other popular like games does
+Yes transfer allowed yes explained already also user can attack with its own multiple planets to attack one enemy planet like it tap to its own planet and holds that tap and drag it to other planet that it already owns and then drag to enemy planet that make the user multiple planets attack one enemy planets that it selected also user with this select multiple planets to attack enemy
+6.Instant: Your 50 - Enemy 30 = You keep 20 but it shows like state.io that my spaceships decreases
+7 it is depend upon the level what is it Min: 4 Max: 8 small and big planets
+No player always starts with its own planet will be one and also enemies planet also will be one there are empty planets that everyone have to conquer like state.io in every level level starts from there and also i do not want this idea where enemy first conquer empty planets and then attack the user enemy should be intelligent and its logic is also should be intelligent according to level
+text
+
+Random positions = more variety of course positions size and also skins of the planets is changed so the user did not get bored with same thing we have to make the game engaging
+NO
+for enemies it randomly shows and for user when game starts it always have earth planet and also we give him one free planet with ad and there are more varieties of planets that user can achieve
+yes Makes strategy more interesting|
+did you mean for enemy planet outline so those planets looks like for gamer there enemies so it will always be red and for gamer or user it will be blue
+No names
+currently i did not have but when there is time that i need those i then get those while making the game when you said this i have to use then i will get that thing
+currently i did not have but when there is time that i need those i then get those while making the game when you said this i have to use then i will get that thing
+Mobile usually Portrait
+Its upto to you like state.io
+Unity 6.3 LTS (6000.3.5f1) version
+20.Beginner
+Local only
+AdMob
+IAP: Both platforms
+Too many like other games make research on it then you exactly know about it
+like alien spaces ships like rockets and anything that can fly
+its depending upon the game idea and also game theme so its upto you
+Flip reveal
+currently i know i know you have a lot of question free to ask to make the game perfect
+
+claude-opus-4-5-20251101-thinking-32k
+
+Thought for 5 seconds
+
+🚀 AMAZING GAME DESIGN DOCUMENT!
+This is a very well-thought-out project! I'm excited to help you build this. Before I start writing the code, I have some important questions to ensure everything is perfect.
+
+❓ MY QUESTIONS
+🎮 GAMEPLAY MECHANICS
+
+Question Options/Notes
+1 When player drags to attack, ships leave instantly or with a small delay between each ship? Like State.io stream effect?
+2 "Drag to multiple targets in one motion" - Do you mean drag a line through several planets and ships split between them? Or tap first planet, then tap others?
+3 When you tap your planet to stop sending, do ships already flying continue or return back? Continue makes more sense
+4 Are levels pre-designed (hand-made) or procedurally generated (random)? Pre-designed = more work but better balance
+5 Can player attack their own planets to transfer troops? Like State.io?
+6 When enemy ships reach YOUR planet, is it instant math or gradual combat? Instant: Your 50 - Enemy 30 = You keep 20
+🪐 PLANETS & LEVELS
+
+Question Options/Notes
+7 How many planets per level? Min: 3? Max: 12?
+8 Starting setup: Does player always start with 1 planet or varies per level? Enemy can start with 1-3?
+9 Do planet positions change each level or can repeat? Random positions = more variety
+10 Can same planet type appear multiple times in one level? 2 Mars planets?
+11 Level 1 uses which planets? Moon + Mercury (easiest)?
+👾 ENEMY AI
+
+Question Options/Notes
+12 Can enemies attack each other (Enemy1 vs Enemy2)? Makes strategy more interesting
+13 Do all enemies have same color (Red) or different colors? Red, Orange, Purple, etc.?
+14 Enemy names/identities? Just "Enemy" or alien names?
+🎨 VISUAL & ASSETS
+
+Question Options/Notes
+15 Do you have 3D planet models ready? Or should I use Unity Asset Store / Procedural?
+16 Do you have 2D spaceship sprites ready? How many designs?
+17 Portrait or Landscape mode? Mobile usually Portrait
+18 What's your target resolution? 1080x1920?
+💾 TECHNICAL
+
+Question Your Answer
+19 Your Unity version? 2021? 2022? 2023?
+20 Your experience level? Beginner/Intermediate/Advanced
+21 Save system: Local only or Cloud save? Cloud needs backend server
+22 Ads SDK preference? Unity Ads? AdMob? IronSource?
+23 IAP: Google Play + App Store? Both platforms?
+🎴 CARDS & REWARDS
+
+Question Options/Notes
+24 How many ship skins total do you want? 5? 10? 20?
+25 Ship skin examples? Different alien ships? Colors?
+26 Planet themes examples? Neon? Realistic? Cartoon?
+27 Card flip animation style? Flip reveal? Scratch? Slide?
+📁 PROPOSED PROJECT STRUCTURE
+text
+
+📂 GalacticConquest/
+├── 📂 Scripts/
+│ ├── 📂 Core/
+│ │ ├── GameManager.cs
+│ │ ├── LevelManager.cs
+│ │ ├── InputManager.cs
+│ │ └── AudioManager.cs
+│ ├── 📂 Gameplay/
+│ │ ├── Planet.cs
+│ │ ├── Spaceship.cs
+│ │ ├── SpaceshipSpawner.cs
+│ │ ├── CombatSystem.cs
+│ │ └── AbilitySystem.cs
+│ ├── 📂 AI/
+│ │ ├── EnemyAI.cs
+│ │ └── AIBehavior.cs
+│ ├── 📂 Economy/
+│ │ ├── CurrencyManager.cs
+│ │ ├── ShopManager.cs
+│ │ ├── CardSystem.cs
+│ │ ├── ChestSystem.cs
+│ │ └── DailyRewards.cs
+│ ├── 📂 UI/
+│ │ ├── MainMenuUI.cs
+│ │ ├── GameplayUI.cs
+│ │ ├── ShopUI.cs
+│ │ ├── SpinWheelUI.cs
+│ │ └── CardUI.cs
+│ ├── 📂 Data/
+│ │ ├── PlanetData.cs
+│ │ ├── LevelData.cs
+│ │ ├── ShipSkinData.cs
+│ │ └── SaveData.cs
+│ └── 📂 Monetization/
+│ ├── AdsManager.cs
+│ └── IAPManager.cs
+├── 📂 Prefabs/
+├── 📂 Scenes/
+├── 📂 Art/
+├── 📂 Audio/
+└── 📂 ScriptableObjects/
+🗓️ DEVELOPMENT PHASES
+text
+
+PHASE 1: Core Gameplay (I'll start here)
+├── Planet system
+├── Spaceship spawning & movement
+├── Drag controls
+├── Combat system
+├── Basic AI
+└── Win/Lose conditions
+
+PHASE 2: Level System
+├── Level data structure
+├── Level selection UI
+├── Star rating
+├── Progression save
+
+PHASE 3: Economy
+├── Dual currency
+├── Card system
+├── Chest system
+├── Shop
+
+PHASE 4: Meta Features
+├── Daily rewards
+├── Spin wheel
+├── Abilities
+├── Ship skins
+
+PHASE 5: Polish
+├── UI/UX
+├── Sounds
+├── Particles
+├── Tutorial
+
+PHASE 6: Monetization
+├── Ads integration
+├── IAP integration
+└── Testing
+✅ PLEASE ANSWER
+Reply with your answers like this:
+
+text
+
+Stream with delay
+Line through planets
+Continue flying
+Pre-designed
+Yes transfer allowed
+... (continue for all questions)
+Once you answer, I'll immediately start with Phase 1 and give you:
+Complete C# scripts
+Step-by-step Unity setup instructions
+Prefab configurations
+Ready when you are! 🎮🚀
+
+✅ PERFECT! ALL FEATURES CONFIRMED! 🚀💎🎴 --- ## 📋 COMPLETE FINAL GAME DESIGN DOCUMENT ### 🎮 GAME IDENTITY | Item | Details | |------|---------| | Genre | Real-Time Strategy / Territory Capture | | Theme | Space / Aliens / Planets | | Platform | Mobile (Android/iOS) | | Engine | Unity | | Visual | Mixed 3D Planets + 2D Spaceships | | Style | Neon/Glow, Dark Space Background | | Target | Casual/Mid-core gamers | --- ## 🪐 PLANET SYSTEM | Planet | Real Reference | Size | Production | Starting Units | |--------|----------------|------|------------|----------------| | Moon | Moon | Tiny | 0.4/sec | 10 | | Mercury | Mercury | Tiny | 0.5/sec | 15 | | Mars | Mars | Small | 0.6/sec | 20 | | Venus | Venus | Small | 0.8/sec | 25 | | Earth | Earth | Medium | 1.2/sec | 40 | | Neptune | Neptune | Medium | 1.4/sec | 50 | | Saturn | Saturn | Large | 1.8/sec | 60 | | Uranus | Uranus | Large | 2.0/sec | 70 | | Jupiter | Jupiter | Giant | 2.2/sec | 80 | Planet Features: - ✅ 3D realistic models - ✅ Slow rotation animation - ✅ Unit count displayed - ✅ Glow outline (Blue=Player, Red=Enemy, White=Neutral) - ✅ Shading changes based on owner --- ## 🚀 SPACESHIP SYSTEM | Feature | Details | |---------|---------| | Visual | 2D sprites with trail effects | | Send Amount | Always 100% | | Stop Sending | Tap planet to stop | | Player Path | Follows drag direction | | Enemy Path | Arc/curved path | | Cross Planets | Ships fly over planets | | Multiple Attacks | Drag to multiple targets in one motion | | Count Display | Real-time increase/decrease | --- ## 💥 COLLISION & COMBAT | Type | Result | |------|--------| | Player Ship + Enemy Ship | 💥 Both destroyed (1:1) | | Enemy1 Ship + Enemy2 Ship | 💥 Both destroyed (1:1) | | Same Team Ships | ✅ Pass through | | Ships + Planets | ✅ Fly over | | Planet Capture | Instant math (Your ships - Their units) | --- ## ⚡ SPECIAL ABILITIES | Ability | Effect | Duration | Visual | |---------|--------|----------|--------| | Freeze ❄️ | Enemy ships stop | 5 sec | Ice crystals | | Speed Boost ⚡ | Your ships 2x faster | 10 sec | Fire trail | | Shield 🛡️ | Planets protected | 8 sec | Bubble shield | How to Get: - Buy with Coins (1000) or Diamonds (100) - Watch Ad (1 free use) - Win in Bonus Level - Find in Card rewards --- ## 💰 DUAL CURRENCY SYSTEM ### Space Coins 💰 (Common) Earning: | Action | Coins | |--------|-------| | Level Win (1⭐) | 30 | | Level Win (2⭐) | 50 | | Level Win (3⭐) | 80 | | Level Lose | 10 | | Lose + Watch Ad | 20 | | Per Ship Remaining | 1 | | Watch Ad | 25 | | Bonus Level Win | 100-200 | | Card Rewards | 10-300 | | Daily Rewards | 50-300 | | Spin Wheel | 30-200 | ### Space Diamonds 💎 (Premium) Earning: | Action | Diamonds | |--------|----------| | Every Level Complete | 1-3 (random) | | Every 5 Levels Bonus | 5-10 | | Bonus/Survival Level | 10-20 | | Random Chance (30%) | 1-5 | | Card Rewards (Rare+) | 1-50 | | Daily Rewards | 5-10 | | Spin Wheel | 10-50 | | Watch Ad | 2 | --- ## 🎴 CARD SYSTEM ### How Cards Work:
+┌─────────────────────────────────────────┐
+│ 🎴 REWARD CARDS 🎴 │
+├─────────────────────────────────────────┤
+│ │
+│ Card Progress: [████████░░] 78% │
+│ │
+│ Complete levels to fill progress! │
+│ │
+│ ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐ │
+│ │ ? │ │ ? │ │ ? │ │ ? │ │
+│ │ │ │ │ │ │ │ │ │
+│ └─────┘ └─────┘ └─────┘ └─────┘ │
+│ │
+│ [Pick 1 FREE] [🎬 Watch Ad = +1 Card] │
+│ │
+│ [Not Ready? Watch Ad to Complete 100%] │
+│ │
+└─────────────────────────────────────────┘
+
+Card Progress System: | Level Stars | Progress Added | |-------------|----------------| | 1 Star | +15% | | 2 Stars | +25% | | 3 Stars | +40% | | Bonus Level | +50% | At 100%: Cards appear, pick 1 free, +1 with ad Below 100%: Option to watch ad to complete instantly ### Card Rarity (Researched & Balanced): | Rarity | Color | Chance | Rewards | |--------|-------|--------|---------| | Common | ⚪ Gray | 45% | 20-50 coins | | Uncommon | 🟢 Green | 28% | 80-150 coins, 1-3 diamonds | | Rare | 🔵 Blue | 18% | 200-400 coins, 5-8 diamonds | | Epic | 🟣 Purple | 7% | Ship skin, 15-25 diamonds | | Legendary | 🟡 Gold | 2% | Premium skin, 50+ diamonds, ability | --- ## 📦 CHEST SYSTEM | Chest | Cost | Contents | |-------|------|----------| | 🥉 Bronze | 250 💰 | 3 cards (Common-Uncommon) | | 🥈 Silver | 60 💎 | 4 cards (1 Rare guaranteed) | | 🥇 Gold | 180 💎 | 5 cards (1 Epic guaranteed) | | 👑 Legendary | 600 💎 | 6 cards (1 Legendary guaranteed) | --- ## 🛒 SHOP PRICING (Balanced) ### Coins Shop: | Item | Price 💰 | |------|----------| | Continue Level | 50 | | Ability Single Use | 40 | | Common Ship Skin | 400 | | Rare Ship Skin | 1000 | | Epic Ship Skin | 2500 | | Planet Theme | 600 | | Unlock Ability | 1200 | | Bronze Chest | 250 | ### Diamonds Shop: | Item | Price 💎 | |------|----------| | Common Ship Skin | 40 | | Rare Ship Skin | 100 | | Epic Ship Skin | 200 | | Legendary Ship Skin | 600 | | Planet Theme | 60 | | Unlock Ability | 120 | | Silver Chest | 60 | | Gold Chest | 180 | | Legendary Chest | 600 | | 500 Coins | 30 | | 1500 Coins | 80 | ### Real Money IAP: | Item | Price | |------|-------| | Remove Ads | $2.99 | | 100 Diamonds | $0.99 | | 300 Diamonds | $2.49 | | 800 Diamonds | $4.99 | | 2000 Diamonds | $9.99 | | Starter Pack (Ads + 500💎 + 2 skins) | $4.99 | | Premium Ship Skin | $0.99 - $2.99 | --- ## 🎁 DAILY REWARDS (7-Day Cycle) | Day | Reward | |-----|--------| | Day 1 | 50 💰 | | Day 2 | 100 💰 | | Day 3 | 5 💎 | | Day 4 | 200 💰 | | Day 5 | 🥉 Bronze Chest | | Day 6 | 10 💎 | | Day 7 | 🥈 Silver Chest + 300 💰 | Cycle repeats with increasing rewards each week --- ## 🎰 SPIN WHEEL
+💎 50
+🚀 💰 150
+💰 50 ⚡
+💰 100 💎 20
+💰 200
+
+text
+
+[🎡 SPIN - Free 1x Daily]
+[🎬 Watch Ad = Extra Spin]
+Wheel Segments (8 slots): | Segment | Reward | Chance | |---------|--------|--------| | 1 | 50 💰 | 25% | | 2 | 100 💰 | 20% | | 3 | 150 💰 | 15% | | 4 | 200 💰 | 10% | | 5 | 20 💎 | 12% | | 6 | 50 💎 | 8% | | 7 | ⚡ Ability Use | 7% | | 8 | 🚀 Random Skin | 3% | --- ## 👾 ENEMY & DIFFICULTY | Levels | Enemies | AI Behavior | |--------|---------|-------------| | 1-10 | 1-2 | Slow, passive, easy | | 11-30 | 2-3 | Medium speed, defends | | 31-60 | 3-4 | Fast, aggressive | | 61-100+ | 4-5 | Very fast, coordinates | --- ## ⭐ STAR RATING FORMULA
+Score = (ShipsRemaining% × 0.4) + (TimeBonus% × 0.4) + (DifficultyBonus × 0.2)
+
+TimeBonus = max(0, (ParTime - ActualTime) / ParTime × 100)
+DifficultyBonus = LevelNumber × 0.5
+
+Stars:
+3⭐ = Score > 75
+2⭐ = Score > 45
+1⭐ = Level Complete
+--- ## 🎯 GAME MODES ### Campaign Mode - 100+ endless levels - Progressive difficulty - 1-3 stars per level - Unlock next on complete ### Survival/Bonus Mode | Feature | Details | |---------|---------| | Time | 90 seconds | | Goal | Capture max planets + survive | | Appears | Random (every 4-8 levels) | | Rewards | 100-200💰, 10-20💎, 1 ability | | Start | All planets neutral | --- ## 💀 LEVEL FAILED SYSTEM
+┌─────────────────────────────────────┐
+│ 💀 LEVEL FAILED │
+├─────────────────────────────────────┤
+│ │
+│ You earned: 10 💰 │
+│ │
+│ [🔄 Retry] │
+│ │
+│ [💰 Continue - 50 Coins] (3/3) │
+│ │
+│ [🎬 Watch Ad - Continue] │
+│ │
+│ [🏠 Main Menu] │
+│ │
+└─────────────────────────────────────┘
+Rescue Planet Mechanic: 1. Special planet appears from space 2. Flies to player's/empty/enemy planet 3. If enemy: Sets enemy ships to 0 4. Adds player ships to that planet 5. Planet flies away 6. Max 3 coin continues, then ad only --- ## ⏸️ PAUSE MENU
+┌─────────────────────────────────────┐
+│ ⏸️ PAUSED │
+├─────────────────────────────────────┤
+│ │
+│ [▶️ Resume] │
+│ │
+│ [🔄 Restart] │
+│ │
+│ [⚙️ Settings] │
+│ │
+│ [🔊 Sound: ON] │
+│ │
+│ [🏠 Main Menu] │
+│ │
+└─────────────────────────────────────┘
+--- ## 📱 TUTORIAL (Pop-up Tips) | Step | Message | Button | |------|---------|--------| | 1 | "This is your planet! It produces spaceships." | [Skip][Next] | | 2 | "The number shows your spaceship count!" | [Skip][Next] | | 3 | "Drag from your planet to attack!" | [Skip][Next] | | 4 | "Tap your planet to stop sending ships!" | [Skip][Next] | | 5 | "Capture all planets to win!" | [Skip][Next] | | 6 | "Good luck, Commander! 🚀" | [Start!] | Shows only on Level 1, first time --- ## 🎨 VISUAL DESIGN | Element | Details | |---------|---------| | Background | Dark space (#0a0a1a) with stars | | Player | Blue glow (#00BFFF) | | Enemy | Red glow (#FF4444) | | Neutral | White outline, gray shade | | Captured | Owner's color glow + shade | | Planets | 3D with slow rotation | | Ships | 2D sprites with trails | | Explosions | Particle effects | | Freeze | Ice crystal overlay | | Shield | Bubble effect | | Speed | Fire trail effect | --- ## 🔊 SOUND & MUSIC | Event | Sound | |-------|-------| | Ship Launch | Whoosh/thrust | | Ship Collision | Explosion | | Planet Capture | Victory chime | | Planet Lost | Warning alarm | | Freeze | Ice crack | | Speed Boost | Engine roar | | Shield | Energy hum | | Card Flip | Swoosh | | Reward Get | Coin jingle | | Spin Wheel | Tick-tick-tick | | Level Win | Epic fanfare | | Level Lose | Defeat sound | | Button Click | UI click | | Background | Electronic Sci-fi loop | --- ## 💵 MONETIZATION | Type | Details | |------|---------| | Rewarded Ads | Coins, diamonds, abilities, continue, extra card, extra spin | | Interstitial | Every 3 levels (max 1/2min) | | Remove Ads IAP | $2.99 | | Diamond Packs | $0.99 - $9.99 | | Premium Skins | $0.99 - $2.99 | | Starter Pack | $4.99 | --- ## 🚀 ALL SCREENS LIST | Screen | Features | |--------|----------| | Splash | Logo animation | | Main Menu | Play, Ships, Planets, Abilities, Shop, Settings, Daily, Spin | | Level Select | Level grid, stars, locked levels | | Gameplay | HUD, planets, ships, abilities | | Pause | Resume, restart, settings, menu | | Level Win | Stars, rewards, cards, continue | | Level Lose | Retry, continue options, menu | | Cards | Progress, card flip, rewards | | Shop | Coins, diamonds, IAP tabs | | Ship Skins | Collection, equip, buy | | Planet Themes | Collection, equip, buy | | Chests | Buy, open animation | | Daily Rewards | Calendar, claim | | Spin Wheel | Spin, rewards | | Settings | Sound, music, language, credits | ---
+
+this is the game i want from you to create the logic of this game is maximum same as state.io game in playstore to conquer states but i changed its idea so we also upload it playstore btu i know you have a lot of question free to ask to make the game perfect
+
+claude-opus-4-5-20251101-thinking-32k
+
+Thought for 2 seconds
+
+Creating a Game with Unity
+I'd be happy to help you create a game! While I can't directly access Unity Hub on your computer, I can:
+
+Guide you step-by-step through the process
+Write C# scripts for your game
+Explain how to set up scenes, objects, and components
+Help debug any issues you encounter
+To get started, I need some information:
+What type of game do you want to make?
+
+2D or 3D?
+Genre? (Platformer, Puzzle, Shooter, RPG, Racing, etc.)
+What's your experience level?
+
+Beginner / Intermediate / Advanced
+Do you have Unity Hub installed?
+
+If yes, what Unity version are you using?
+Do you have a specific idea or would you like suggestions?
+
+Once you answer these questions, I can provide:
+
+Project setup instructions
+Ready-to-use scripts
+Step-by-step implementation guide
+What would you like to create? 🎮
+
+yes i want to create a game from unity hub and i want you to create that for me
+
+claude-opus-4-5-20251101-thinking-32k
+
+Thought for 1 second
+
+Hello! How are you doing today? Is there something I can help you with?
+
+also i have to tell you the sequence of the info is not correct so do not misunderstood any thing wait for the info to complete
+
+ok ?

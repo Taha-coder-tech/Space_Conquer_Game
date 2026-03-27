@@ -1,0 +1,3222 @@
+
+next
+
+claude-opus-4-5-20251101-thinking-32k
+
+Thought for 2 seconds
+
+🚀 PHASE 1 - PART 3: Economy, Abilities & Save System
+Let's continue with the essential systems!
+
+📜 SCRIPTS PART 3
+1️⃣5️⃣ CurrencyManager.cs (Economy folder)
+csharp
+
+// Location: Assets/Scripts/Economy/CurrencyManager.cs
+using UnityEngine;
+using System;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Manages all in-game currencies (Coins and Diamonds)
+    /// Handles earning, spending, and saving currency
+    /// </summary>
+    public class CurrencyManager : MonoBehaviour
+    {
+        // ═══════════════════════════════════════════
+        // SINGLETON
+        // ═══════════════════════════════════════════
+        
+        public static CurrencyManager Instance { get; private set; }
+        
+        // ═══════════════════════════════════════════
+        // SERIALIZED FIELDS
+        // ═══════════════════════════════════════════
+        
+        [Header("═══ STARTING CURRENCY ═══")]
+        [SerializeField] private int startingCoins = 500;
+        [SerializeField] private int startingDiamonds = 50;
+        
+        [Header("═══ LIMITS ═══")]
+        [SerializeField] private int maxCoins = 9999999;
+        [SerializeField] private int maxDiamonds = 999999;
+        
+        [Header("═══ DEBUG ═══")]
+        [SerializeField] private bool showDebugInfo = false;
+        
+        // ═══════════════════════════════════════════
+        // PRIVATE FIELDS
+        // ═══════════════════════════════════════════
+        
+        private int coins = 0;
+        private int diamonds = 0;
+        
+        // Save keys
+        private const string COINS_KEY = "PlayerCoins";
+        private const string DIAMONDS_KEY = "PlayerDiamonds";
+        
+        // ═══════════════════════════════════════════
+        // EVENTS
+        // ═══════════════════════════════════════════
+        
+        public event Action<int> OnCoinsChanged;
+        public event Action<int> OnDiamondsChanged;
+        
+        // ═══════════════════════════════════════════
+        // PROPERTIES
+        // ═══════════════════════════════════════════
+        
+        public int Coins => coins;
+        public int Diamonds => diamonds;
+        
+        // ═══════════════════════════════════════════
+        // UNITY LIFECYCLE
+        // ═══════════════════════════════════════════
+        
+        private void Awake()
+        {
+            if (Instance == null)
+            {
+                Instance = this;
+                DontDestroyOnLoad(gameObject);
+                LoadCurrency();
+            }
+            else
+            {
+                Destroy(gameObject);
+            }
+        }
+        
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
+        
+        private void OnApplicationPause(bool pauseStatus)
+        {
+            if (pauseStatus)
+            {
+                SaveCurrency();
+            }
+        }
+        
+        private void OnApplicationQuit()
+        {
+            SaveCurrency();
+        }
+        
+        // ═══════════════════════════════════════════
+        // COINS MANAGEMENT
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Add coins to player's balance
+        /// </summary>
+        public void AddCoins(int amount)
+        {
+            if (amount <= 0) return;
+            
+            int oldCoins = coins;
+            coins = Mathf.Min(coins + amount, maxCoins);
+            
+            SaveCurrency();
+            OnCoinsChanged?.Invoke(coins);
+            GameEvents.TriggerCoinsChanged(oldCoins, coins);
+            
+            if (showDebugInfo)
+                Debug.Log($"[CurrencyManager] +{amount} Coins. Total: {coins}");
+        }
+        
+        /// <summary>
+        /// Spend coins if player has enough
+        /// </summary>
+        public bool SpendCoins(int amount)
+        {
+            if (amount <= 0) return true;
+            if (coins < amount) return false;
+            
+            int oldCoins = coins;
+            coins -= amount;
+            
+            SaveCurrency();
+            OnCoinsChanged?.Invoke(coins);
+            GameEvents.TriggerCoinsChanged(oldCoins, coins);
+            
+            if (showDebugInfo)
+                Debug.Log($"[CurrencyManager] -{amount} Coins. Total: {coins}");
+            
+            return true;
+        }
+        
+        /// <summary>
+        /// Check if player has enough coins
+        /// </summary>
+        public bool HasCoins(int amount)
+        {
+            return coins >= amount;
+        }
+        
+        // ═══════════════════════════════════════════
+        // DIAMONDS MANAGEMENT
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Add diamonds to player's balance
+        /// </summary>
+        public void AddDiamonds(int amount)
+        {
+            if (amount <= 0) return;
+            
+            int oldDiamonds = diamonds;
+            diamonds = Mathf.Min(diamonds + amount, maxDiamonds);
+            
+            SaveCurrency();
+            OnDiamondsChanged?.Invoke(diamonds);
+            GameEvents.TriggerDiamondsChanged(oldDiamonds, diamonds);
+            
+            if (showDebugInfo)
+                Debug.Log($"[CurrencyManager] +{amount} Diamonds. Total: {diamonds}");
+        }
+        
+        /// <summary>
+        /// Spend diamonds if player has enough
+        /// </summary>
+        public bool SpendDiamonds(int amount)
+        {
+            if (amount <= 0) return true;
+            if (diamonds < amount) return false;
+            
+            int oldDiamonds = diamonds;
+            diamonds -= amount;
+            
+            SaveCurrency();
+            OnDiamondsChanged?.Invoke(diamonds);
+            GameEvents.TriggerDiamondsChanged(oldDiamonds, diamonds);
+            
+            if (showDebugInfo)
+                Debug.Log($"[CurrencyManager] -{amount} Diamonds. Total: {diamonds}");
+            
+            return true;
+        }
+        
+        /// <summary>
+        /// Check if player has enough diamonds
+        /// </summary>
+        public bool HasDiamonds(int amount)
+        {
+            return diamonds >= amount;
+        }
+        
+        // ═══════════════════════════════════════════
+        // CONVERSION
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Convert diamonds to coins
+        /// </summary>
+        public bool ConvertDiamondsToCoins(int diamondAmount, int coinAmount)
+        {
+            if (!SpendDiamonds(diamondAmount)) return false;
+            
+            AddCoins(coinAmount);
+            return true;
+        }
+        
+        // ═══════════════════════════════════════════
+        // REWARD CALCULATIONS
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Calculate level win rewards
+        /// </summary>
+        public (int coins, int diamonds) CalculateLevelReward(int levelNumber, int stars, int shipsRemaining)
+        {
+            // Base coins based on stars
+            int coinReward = stars switch
+            {
+                3 => 80,
+                2 => 50,
+                _ => 30
+            };
+            
+            // Bonus per ship remaining
+            coinReward += shipsRemaining;
+            
+            // Base diamonds (random 1-3)
+            int diamondReward = UnityEngine.Random.Range(1, 4);
+            
+            // Bonus every 5 levels
+            if (levelNumber % 5 == 0)
+            {
+                diamondReward += UnityEngine.Random.Range(5, 11);
+            }
+            
+            // Random bonus (30% chance)
+            if (UnityEngine.Random.value < 0.3f)
+            {
+                diamondReward += UnityEngine.Random.Range(1, 6);
+            }
+            
+            return (coinReward, diamondReward);
+        }
+        
+        /// <summary>
+        /// Calculate bonus level rewards
+        /// </summary>
+        public (int coins, int diamonds) CalculateBonusLevelReward(int capturedPlanets, int totalPlanets)
+        {
+            int coinReward = capturedPlanets * 25;
+            int diamondReward = capturedPlanets * 2;
+            
+            // Bonus for capturing all
+            if (capturedPlanets >= totalPlanets)
+            {
+                coinReward += 50;
+                diamondReward += 10;
+            }
+            
+            return (coinReward, diamondReward);
+        }
+        
+        // ═══════════════════════════════════════════
+        // SAVE/LOAD
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Load currency from PlayerPrefs
+        /// </summary>
+        private void LoadCurrency()
+        {
+            // Check if this is first time (no save exists)
+            if (!PlayerPrefs.HasKey(COINS_KEY))
+            {
+                coins = startingCoins;
+                diamonds = startingDiamonds;
+                SaveCurrency();
+                
+                if (showDebugInfo)
+                    Debug.Log("[CurrencyManager] First time - initialized with starting currency");
+            }
+            else
+            {
+                coins = PlayerPrefs.GetInt(COINS_KEY, startingCoins);
+                diamonds = PlayerPrefs.GetInt(DIAMONDS_KEY, startingDiamonds);
+                
+                if (showDebugInfo)
+                    Debug.Log($"[CurrencyManager] Loaded: {coins} Coins, {diamonds} Diamonds");
+            }
+        }
+        
+        /// <summary>
+        /// Save currency to PlayerPrefs
+        /// </summary>
+        private void SaveCurrency()
+        {
+            PlayerPrefs.SetInt(COINS_KEY, coins);
+            PlayerPrefs.SetInt(DIAMONDS_KEY, diamonds);
+            PlayerPrefs.Save();
+        }
+        
+        /// <summary>
+        /// Reset currency to starting values (for testing)
+        /// </summary>
+        [ContextMenu("Reset Currency")]
+        public void ResetCurrency()
+        {
+            coins = startingCoins;
+            diamonds = startingDiamonds;
+            SaveCurrency();
+            
+            OnCoinsChanged?.Invoke(coins);
+            OnDiamondsChanged?.Invoke(diamonds);
+            
+            Debug.Log("[CurrencyManager] Currency reset to starting values");
+        }
+        
+        /// <summary>
+        /// Add debug currency (for testing)
+        /// </summary>
+        [ContextMenu("Add Debug Currency")]
+        public void AddDebugCurrency()
+        {
+            AddCoins(10000);
+            AddDiamonds(1000);
+        }
+    }
+}
+1️⃣6️⃣ UpgradeManager.cs (Economy folder)
+csharp
+
+// Location: Assets/Scripts/Economy/UpgradeManager.cs
+using UnityEngine;
+using System;
+using System.Collections.Generic;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Manages player upgrades for ship speed, starting ships, and production
+    /// </summary>
+    public class UpgradeManager : MonoBehaviour
+    {
+        // ═══════════════════════════════════════════
+        // SINGLETON
+        // ═══════════════════════════════════════════
+        
+        public static UpgradeManager Instance { get; private set; }
+        
+        // ═══════════════════════════════════════════
+        // SERIALIZED FIELDS
+        // ═══════════════════════════════════════════
+        
+        [Header("═══ UPGRADE SETTINGS ═══")]
+        [SerializeField] private List<UpgradeData> upgradeConfigs;
+        
+        [Header("═══ DEBUG ═══")]
+        [SerializeField] private bool showDebugInfo = false;
+        
+        // ═══════════════════════════════════════════
+        // PRIVATE FIELDS
+        // ═══════════════════════════════════════════
+        
+        private Dictionary<UpgradeType, int> upgradeLevels = new Dictionary<UpgradeType, int>();
+        
+        // ═══════════════════════════════════════════
+        // EVENTS
+        // ═══════════════════════════════════════════
+        
+        public event Action<UpgradeType, int> OnUpgradePurchased;
+        
+        // ═══════════════════════════════════════════
+        // UNITY LIFECYCLE
+        // ═══════════════════════════════════════════
+        
+        private void Awake()
+        {
+            if (Instance == null)
+            {
+                Instance = this;
+                DontDestroyOnLoad(gameObject);
+                InitializeUpgrades();
+                LoadUpgrades();
+            }
+            else
+            {
+                Destroy(gameObject);
+            }
+        }
+        
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
+        
+        // ═══════════════════════════════════════════
+        // INITIALIZATION
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Initialize upgrade configs if not set
+        /// </summary>
+        private void InitializeUpgrades()
+        {
+            if (upgradeConfigs == null || upgradeConfigs.Count == 0)
+            {
+                upgradeConfigs = new List<UpgradeData>
+                {
+                    new UpgradeData
+                    {
+                        upgradeType = UpgradeType.ShipSpeed,
+                        upgradeName = "Ship Speed",
+                        description = "Increase spaceship travel speed",
+                        maxLevel = 20,
+                        baseCost = 100,
+                        costMultiplier = 1.5f,
+                        valuePerLevel = 0.05f, // 5% per level
+                        icon = null
+                    },
+                    new UpgradeData
+                    {
+                        upgradeType = UpgradeType.StartingShips,
+                        upgradeName = "Starting Fleet",
+                        description = "Start each level with more ships",
+                        maxLevel = 20,
+                        baseCost = 80,
+                        costMultiplier = 1.4f,
+                        valuePerLevel = 2f, // +2 ships per level
+                        icon = null
+                    },
+                    new UpgradeData
+                    {
+                        upgradeType = UpgradeType.ProductionSpeed,
+                        upgradeName = "Production Speed",
+                        description = "Planets produce ships faster",
+                        maxLevel = 20,
+                        baseCost = 120,
+                        costMultiplier = 1.6f,
+                        valuePerLevel = 0.05f, // 5% per level
+                        icon = null
+                    }
+                };
+            }
+            
+            // Initialize levels dictionary
+            foreach (UpgradeType type in Enum.GetValues(typeof(UpgradeType)))
+            {
+                if (!upgradeLevels.ContainsKey(type))
+                {
+                    upgradeLevels[type] = 0;
+                }
+            }
+        }
+        
+        // ═══════════════════════════════════════════
+        // UPGRADE QUERIES
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Get current level of an upgrade
+        /// </summary>
+        public int GetUpgradeLevel(UpgradeType type)
+        {
+            return upgradeLevels.TryGetValue(type, out int level) ? level : 0;
+        }
+        
+        /// <summary>
+        /// Get upgrade config data
+        /// </summary>
+        public UpgradeData GetUpgradeData(UpgradeType type)
+        {
+            return upgradeConfigs.Find(u => u.upgradeType == type);
+        }
+        
+        /// <summary>
+        /// Get cost for next level of upgrade
+        /// </summary>
+        public int GetUpgradeCost(UpgradeType type)
+        {
+            UpgradeData data = GetUpgradeData(type);
+            if (data == null) return int.MaxValue;
+            
+            int currentLevel = GetUpgradeLevel(type);
+            if (currentLevel >= data.maxLevel) return int.MaxValue;
+            
+            return Mathf.RoundToInt(data.baseCost * Mathf.Pow(data.costMultiplier, currentLevel));
+        }
+        
+        /// <summary>
+        /// Check if upgrade is at max level
+        /// </summary>
+        public bool IsMaxLevel(UpgradeType type)
+        {
+            UpgradeData data = GetUpgradeData(type);
+            if (data == null) return true;
+            
+            return GetUpgradeLevel(type) >= data.maxLevel;
+        }
+        
+        /// <summary>
+        /// Check if player can afford upgrade
+        /// </summary>
+        public bool CanAffordUpgrade(UpgradeType type)
+        {
+            int cost = GetUpgradeCost(type);
+            return CurrencyManager.Instance?.HasCoins(cost) ?? false;
+        }
+        
+        // ═══════════════════════════════════════════
+        // UPGRADE VALUES
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Get current speed bonus (as multiplier, e.g., 0.25 = 25% faster)
+        /// </summary>
+        public float GetSpeedBonus()
+        {
+            UpgradeData data = GetUpgradeData(UpgradeType.ShipSpeed);
+            if (data == null) return 0f;
+            
+            return GetUpgradeLevel(UpgradeType.ShipSpeed) * data.valuePerLevel;
+        }
+        
+        /// <summary>
+        /// Get current starting ships bonus
+        /// </summary>
+        public int GetStartingShipsBonus()
+        {
+            UpgradeData data = GetUpgradeData(UpgradeType.StartingShips);
+            if (data == null) return 0;
+            
+            return Mathf.RoundToInt(GetUpgradeLevel(UpgradeType.StartingShips) * data.valuePerLevel);
+        }
+        
+        /// <summary>
+        /// Get current production bonus (as multiplier, e.g., 0.25 = 25% faster)
+        /// </summary>
+        public float GetProductionBonus()
+        {
+            UpgradeData data = GetUpgradeData(UpgradeType.ProductionSpeed);
+            if (data == null) return 0f;
+            
+            return GetUpgradeLevel(UpgradeType.ProductionSpeed) * data.valuePerLevel;
+        }
+        
+        /// <summary>
+        /// Get formatted current value string for display
+        /// </summary>
+        public string GetCurrentValueString(UpgradeType type)
+        {
+            int level = GetUpgradeLevel(type);
+            UpgradeData data = GetUpgradeData(type);
+            if (data == null) return "N/A";
+            
+            float value = level * data.valuePerLevel;
+            
+            return type switch
+            {
+                UpgradeType.ShipSpeed => $"+{(value * 100):F0}% Speed",
+                UpgradeType.StartingShips => $"+{value:F0} Ships",
+                UpgradeType.ProductionSpeed => $"+{(value * 100):F0}% Production",
+                _ => $"+{value:F1}"
+            };
+        }
+        
+        /// <summary>
+        /// Get formatted next value string for display
+        /// </summary>
+        public string GetNextValueString(UpgradeType type)
+        {
+            int level = GetUpgradeLevel(type);
+            UpgradeData data = GetUpgradeData(type);
+            if (data == null) return "N/A";
+            
+            if (level >= data.maxLevel) return "MAX";
+            
+            float nextValue = (level + 1) * data.valuePerLevel;
+            
+            return type switch
+            {
+                UpgradeType.ShipSpeed => $"+{(nextValue * 100):F0}% Speed",
+                UpgradeType.StartingShips => $"+{nextValue:F0} Ships",
+                UpgradeType.ProductionSpeed => $"+{(nextValue * 100):F0}% Production",
+                _ => $"+{nextValue:F1}"
+            };
+        }
+        
+        // ═══════════════════════════════════════════
+        // PURCHASING
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Purchase an upgrade
+        /// </summary>
+        public bool PurchaseUpgrade(UpgradeType type)
+        {
+            if (IsMaxLevel(type))
+            {
+                if (showDebugInfo)
+                    Debug.Log($"[UpgradeManager] {type} is already at max level!");
+                return false;
+            }
+            
+            int cost = GetUpgradeCost(type);
+            
+            if (!CurrencyManager.Instance.SpendCoins(cost))
+            {
+                if (showDebugInfo)
+                    Debug.Log($"[UpgradeManager] Not enough coins for {type}! Need {cost}");
+                return false;
+            }
+            
+            // Increase level
+            upgradeLevels[type]++;
+            SaveUpgrades();
+            
+            // Trigger event
+            OnUpgradePurchased?.Invoke(type, upgradeLevels[type]);
+            
+            if (showDebugInfo)
+                Debug.Log($"[UpgradeManager] Upgraded {type} to level {upgradeLevels[type]}");
+            
+            return true;
+        }
+        
+        // ═══════════════════════════════════════════
+        // SAVE/LOAD
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Load upgrade levels from PlayerPrefs
+        /// </summary>
+        private void LoadUpgrades()
+        {
+            foreach (UpgradeType type in Enum.GetValues(typeof(UpgradeType)))
+            {
+                string key = $"Upgrade_{type}";
+                upgradeLevels[type] = PlayerPrefs.GetInt(key, 0);
+            }
+            
+            if (showDebugInfo)
+                Debug.Log("[UpgradeManager] Upgrades loaded");
+        }
+        
+        /// <summary>
+        /// Save upgrade levels to PlayerPrefs
+        /// </summary>
+        private void SaveUpgrades()
+        {
+            foreach (var kvp in upgradeLevels)
+            {
+                string key = $"Upgrade_{kvp.Key}";
+                PlayerPrefs.SetInt(key, kvp.Value);
+            }
+            PlayerPrefs.Save();
+        }
+        
+        /// <summary>
+        /// Reset all upgrades (for testing)
+        /// </summary>
+        [ContextMenu("Reset Upgrades")]
+        public void ResetUpgrades()
+        {
+            foreach (UpgradeType type in Enum.GetValues(typeof(UpgradeType)))
+            {
+                upgradeLevels[type] = 0;
+            }
+            SaveUpgrades();
+            Debug.Log("[UpgradeManager] All upgrades reset");
+        }
+    }
+    
+    // ═══════════════════════════════════════════
+    // UPGRADE TYPES
+    // ═══════════════════════════════════════════
+    
+    /// <summary>
+    /// Types of upgrades available
+    /// </summary>
+    public enum UpgradeType
+    {
+        ShipSpeed,
+        StartingShips,
+        ProductionSpeed
+    }
+    
+    /// <summary>
+    /// Configuration data for an upgrade
+    /// </summary>
+    [Serializable]
+    public class UpgradeData
+    {
+        public UpgradeType upgradeType;
+        public string upgradeName;
+        [TextArea(1, 2)]
+        public string description;
+        public int maxLevel;
+        public int baseCost;
+        public float costMultiplier;
+        public float valuePerLevel;
+        public Sprite icon;
+    }
+}
+1️⃣7️⃣ AbilityManager.cs (Gameplay folder)
+csharp
+
+// Location: Assets/Scripts/Gameplay/AbilityManager.cs
+using UnityEngine;
+using System;
+using System.Collections;
+using System.Collections.Generic;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Manages special abilities (Freeze, Speed Boost, Shield)
+    /// Handles activation, duration, and cooldowns
+    /// </summary>
+    public class AbilityManager : MonoBehaviour
+    {
+        // ═══════════════════════════════════════════
+        // SINGLETON
+        // ═══════════════════════════════════════════
+        
+        public static AbilityManager Instance { get; private set; }
+        
+        // ═══════════════════════════════════════════
+        // SERIALIZED FIELDS
+        // ═══════════════════════════════════════════
+        
+        [Header("═══ ABILITY CONFIGS ═══")]
+        [SerializeField] private List<AbilityData> abilityConfigs;
+        
+        [Header("═══ COSTS ═══")]
+        [SerializeField] private int coinCostPerUse = 1000;
+        [SerializeField] private int diamondCostPerUse = 100;
+        
+        [Header("═══ VISUAL EFFECTS ═══")]
+        [SerializeField] private GameObject freezeEffectPrefab;
+        [SerializeField] private GameObject speedBoostEffectPrefab;
+        [SerializeField] private GameObject shieldEffectPrefab;
+        
+        [Header("═══ DEBUG ═══")]
+        [SerializeField] private bool showDebugInfo = false;
+        
+        // ═══════════════════════════════════════════
+        // PRIVATE FIELDS
+        // ═══════════════════════════════════════════
+        
+        private Dictionary<AbilityType, bool> activeAbilities = new Dictionary<AbilityType, bool>();
+        private Dictionary<AbilityType, float> abilityCooldowns = new Dictionary<AbilityType, float>();
+        private Dictionary<AbilityType, int> abilityUses = new Dictionary<AbilityType, int>();
+        private Dictionary<AbilityType, bool> abilityUnlocked = new Dictionary<AbilityType, bool>();
+        
+        // Active coroutines
+        private Dictionary<AbilityType, Coroutine> activeCoroutines = new Dictionary<AbilityType, Coroutine>();
+        
+        // Active effects
+        private List<GameObject> activeEffects = new List<GameObject>();
+        
+        // ═══════════════════════════════════════════
+        // EVENTS
+        // ═══════════════════════════════════════════
+        
+        public event Action<AbilityType> OnAbilityActivated;
+        public event Action<AbilityType> OnAbilityEnded;
+        public event Action<AbilityType, int> OnAbilityUsesChanged;
+        
+        // ═══════════════════════════════════════════
+        // UNITY LIFECYCLE
+        // ═══════════════════════════════════════════
+        
+        private void Awake()
+        {
+            if (Instance == null)
+            {
+                Instance = this;
+                DontDestroyOnLoad(gameObject);
+                InitializeAbilities();
+                LoadAbilityData();
+            }
+            else
+            {
+                Destroy(gameObject);
+            }
+        }
+        
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
+        
+        private void Update()
+        {
+            UpdateCooldowns();
+        }
+        
+        // ═══════════════════════════════════════════
+        // INITIALIZATION
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Initialize ability configs
+        /// </summary>
+        private void InitializeAbilities()
+        {
+            if (abilityConfigs == null || abilityConfigs.Count == 0)
+            {
+                abilityConfigs = new List<AbilityData>
+                {
+                    new AbilityData
+                    {
+                        abilityType = AbilityType.Freeze,
+                        abilityName = "Freeze",
+                        description = "Stop all enemy ships for 5 seconds",
+                        duration = 5f,
+                        cooldown = 30f,
+                        unlockCostCoins = 1200,
+                        unlockCostDiamonds = 120
+                    },
+                    new AbilityData
+                    {
+                        abilityType = AbilityType.SpeedBoost,
+                        abilityName = "Speed Boost",
+                        description = "Double your ship speed for 10 seconds",
+                        duration = 10f,
+                        cooldown = 45f,
+                        unlockCostCoins = 1200,
+                        unlockCostDiamonds = 120
+                    },
+                    new AbilityData
+                    {
+                        abilityType = AbilityType.Shield,
+                        abilityName = "Shield",
+                        description = "Protect your planets for 8 seconds",
+                        duration = 8f,
+                        cooldown = 60f,
+                        unlockCostCoins = 1200,
+                        unlockCostDiamonds = 120
+                    }
+                };
+            }
+            
+            // Initialize dictionaries
+            foreach (AbilityType type in Enum.GetValues(typeof(AbilityType)))
+            {
+                activeAbilities[type] = false;
+                abilityCooldowns[type] = 0f;
+                abilityUses[type] = 0;
+                abilityUnlocked[type] = false;
+            }
+        }
+        
+        // ═══════════════════════════════════════════
+        // ABILITY QUERIES
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Get ability config data
+        /// </summary>
+        public AbilityData GetAbilityData(AbilityType type)
+        {
+            return abilityConfigs.Find(a => a.abilityType == type);
+        }
+        
+        /// <summary>
+        /// Check if ability is currently active
+        /// </summary>
+        public bool IsAbilityActive(AbilityType type)
+        {
+            return activeAbilities.TryGetValue(type, out bool active) && active;
+        }
+        
+        /// <summary>
+        /// Check if ability is on cooldown
+        /// </summary>
+        public bool IsOnCooldown(AbilityType type)
+        {
+            return abilityCooldowns.TryGetValue(type, out float cd) && cd > 0f;
+        }
+        
+        /// <summary>
+        /// Get remaining cooldown time
+        /// </summary>
+        public float GetCooldownRemaining(AbilityType type)
+        {
+            return abilityCooldowns.TryGetValue(type, out float cd) ? cd : 0f;
+        }
+        
+        /// <summary>
+        /// Get number of uses remaining
+        /// </summary>
+        public int GetUsesRemaining(AbilityType type)
+        {
+            return abilityUses.TryGetValue(type, out int uses) ? uses : 0;
+        }
+        
+        /// <summary>
+        /// Check if ability is unlocked
+        /// </summary>
+        public bool IsUnlocked(AbilityType type)
+        {
+            return abilityUnlocked.TryGetValue(type, out bool unlocked) && unlocked;
+        }
+        
+        /// <summary>
+        /// Check if ability can be used
+        /// </summary>
+        public bool CanUseAbility(AbilityType type)
+        {
+            if (!IsUnlocked(type)) return false;
+            if (IsAbilityActive(type)) return false;
+            if (IsOnCooldown(type)) return false;
+            if (GetUsesRemaining(type) <= 0) return false;
+            if (!GameManager.Instance.IsPlaying) return false;
+            
+            return true;
+        }
+        
+        // ═══════════════════════════════════════════
+        // ABILITY ACTIVATION
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Activate an ability
+        /// </summary>
+        public bool ActivateAbility(AbilityType type)
+        {
+            if (!CanUseAbility(type))
+            {
+                if (showDebugInfo)
+                    Debug.Log($"[AbilityManager] Cannot use {type}");
+                return false;
+            }
+            
+            // Get ability data
+            AbilityData data = GetAbilityData(type);
+            if (data == null) return false;
+            
+            // Consume use
+            abilityUses[type]--;
+            SaveAbilityData();
+            OnAbilityUsesChanged?.Invoke(type, abilityUses[type]);
+            
+            // Activate ability
+            activeAbilities[type] = true;
+            
+            // Start ability coroutine
+            if (activeCoroutines.ContainsKey(type) && activeCoroutines[type] != null)
+            {
+                StopCoroutine(activeCoroutines[type]);
+            }
+            activeCoroutines[type] = StartCoroutine(AbilityDurationCoroutine(type, data.duration, data.cooldown));
+            
+            // Apply ability effect
+            ApplyAbilityEffect(type);
+            
+            // Trigger events
+            OnAbilityActivated?.Invoke(type);
+            GameEvents.TriggerAbilityActivated(type);
+            
+            if (showDebugInfo)
+                Debug.Log($"[AbilityManager] {type} activated! Uses remaining: {abilityUses[type]}");
+            
+            return true;
+        }
+        
+        /// <summary>
+        /// Coroutine to handle ability duration and cooldown
+        /// </summary>
+        private IEnumerator AbilityDurationCoroutine(AbilityType type, float duration, float cooldown)
+        {
+            // Wait for duration
+            yield return new WaitForSeconds(duration);
+            
+            // End ability
+            activeAbilities[type] = false;
+            RemoveAbilityEffect(type);
+            
+            // Trigger events
+            OnAbilityEnded?.Invoke(type);
+            GameEvents.TriggerAbilityEnded(type);
+            
+            // Start cooldown
+            abilityCooldowns[type] = cooldown;
+            
+            if (showDebugInfo)
+                Debug.Log($"[AbilityManager] {type} ended. Cooldown: {cooldown}s");
+        }
+        
+        /// <summary>
+        /// Update cooldowns each frame
+        /// </summary>
+        private void UpdateCooldowns()
+        {
+            List<AbilityType> types = new List<AbilityType>(abilityCooldowns.Keys);
+            
+            foreach (AbilityType type in types)
+            {
+                if (abilityCooldowns[type] > 0)
+                {
+                    abilityCooldowns[type] -= Time.deltaTime;
+                    if (abilityCooldowns[type] < 0)
+                    {
+                        abilityCooldowns[type] = 0;
+                    }
+                }
+            }
+        }
+        
+        // ═══════════════════════════════════════════
+        // ABILITY EFFECTS
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Apply the ability effect to the game
+        /// </summary>
+        private void ApplyAbilityEffect(AbilityType type)
+        {
+            switch (type)
+            {
+                case AbilityType.Freeze:
+                    ApplyFreezeEffect();
+                    break;
+                    
+                case AbilityType.SpeedBoost:
+                    ApplySpeedBoostEffect();
+                    break;
+                    
+                case AbilityType.Shield:
+                    ApplyShieldEffect();
+                    break;
+            }
+        }
+        
+        /// <summary>
+        /// Remove the ability effect from the game
+        /// </summary>
+        private void RemoveAbilityEffect(AbilityType type)
+        {
+            switch (type)
+            {
+                case AbilityType.Freeze:
+                    RemoveFreezeEffect();
+                    break;
+                    
+                case AbilityType.SpeedBoost:
+                    RemoveSpeedBoostEffect();
+                    break;
+                    
+                case AbilityType.Shield:
+                    RemoveShieldEffect();
+                    break;
+            }
+            
+            // Clear visual effects
+            ClearActiveEffects();
+        }
+        
+        /// <summary>
+        /// Apply freeze effect - stop all enemy ships
+        /// </summary>
+        private void ApplyFreezeEffect()
+        {
+            List<Spaceship> allShips = GameManager.Instance?.ActiveSpaceships;
+            if (allShips == null) return;
+            
+            foreach (Spaceship ship in allShips)
+            {
+                if (ship.IsEnemyOwned)
+                {
+                    ship.Freeze();
+                    
+                    // Spawn freeze visual
+                    if (freezeEffectPrefab != null)
+                    {
+                        GameObject effect = Instantiate(freezeEffectPrefab, ship.transform.position, Quaternion.identity);
+                        effect.transform.SetParent(ship.transform);
+                        activeEffects.Add(effect);
+                    }
+                }
+            }
+        }
+        
+        /// <summary>
+        /// Remove freeze effect
+        /// </summary>
+        private void RemoveFreezeEffect()
+        {
+            List<Spaceship> allShips = GameManager.Instance?.ActiveSpaceships;
+            if (allShips == null) return;
+            
+            foreach (Spaceship ship in allShips)
+            {
+                if (ship.IsEnemyOwned)
+                {
+                    ship.Unfreeze();
+                }
+            }
+        }
+        
+        /// <summary>
+        /// Apply speed boost effect
+        /// </summary>
+        private void ApplySpeedBoostEffect()
+        {
+            // Speed boost is applied in Spaceship.Initialize when checking IsAbilityActive
+            // Here we just show visual effects
+            
+            List<Planet> playerPlanets = GameManager.Instance?.GetPlanetsByOwner(OwnerType.Player);
+            if (playerPlanets == null) return;
+            
+            foreach (Planet planet in playerPlanets)
+            {
+                if (speedBoostEffectPrefab != null)
+                {
+                    GameObject effect = Instantiate(speedBoostEffectPrefab, planet.transform.position, Quaternion.identity);
+                    effect.transform.SetParent(planet.transform);
+                    activeEffects.Add(effect);
+                }
+            }
+        }
+        
+        /// <summary>
+        /// Remove speed boost effect
+        /// </summary>
+        private void RemoveSpeedBoostEffect()
+        {
+            // Speed is calculated in real-time, no need to modify ships
+        }
+        
+        /// <summary>
+        /// Apply shield effect - protect player planets
+        /// </summary>
+        private void ApplyShieldEffect()
+        {
+            List<Planet> playerPlanets = GameManager.Instance?.GetPlanetsByOwner(OwnerType.Player);
+            if (playerPlanets == null) return;
+            
+            foreach (Planet planet in playerPlanets)
+            {
+                planet.SetShielded(true);
+                
+                if (shieldEffectPrefab != null)
+                {
+                    GameObject effect = Instantiate(shieldEffectPrefab, planet.transform.position, Quaternion.identity);
+                    effect.transform.SetParent(planet.transform);
+                    activeEffects.Add(effect);
+                }
+            }
+        }
+        
+        /// <summary>
+        /// Remove shield effect
+        /// </summary>
+        private void RemoveShieldEffect()
+        {
+            List<Planet> playerPlanets = GameManager.Instance?.GetPlanetsByOwner(OwnerType.Player);
+            if (playerPlanets == null) return;
+            
+            foreach (Planet planet in playerPlanets)
+            {
+                planet.SetShielded(false);
+            }
+        }
+        
+        /// <summary>
+        /// Clear all active visual effects
+        /// </summary>
+        private void ClearActiveEffects()
+        {
+            foreach (GameObject effect in activeEffects)
+            {
+                if (effect != null)
+                {
+                    Destroy(effect);
+                }
+            }
+            activeEffects.Clear();
+        }
+        
+        // ═══════════════════════════════════════════
+        // PURCHASING & UNLOCKING
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Unlock an ability with coins
+        /// </summary>
+        public bool UnlockWithCoins(AbilityType type)
+        {
+            if (IsUnlocked(type)) return false;
+            
+            AbilityData data = GetAbilityData(type);
+            if (data == null) return false;
+            
+            if (!CurrencyManager.Instance.SpendCoins(data.unlockCostCoins))
+            {
+                return false;
+            }
+            
+            abilityUnlocked[type] = true;
+            abilityUses[type] = 3; // Start with 3 uses
+            SaveAbilityData();
+            
+            if (showDebugInfo)
+                Debug.Log($"[AbilityManager] {type} unlocked with coins!");
+            
+            return true;
+        }
+        
+        /// <summary>
+        /// Unlock an ability with diamonds
+        /// </summary>
+        public bool UnlockWithDiamonds(AbilityType type)
+        {
+            if (IsUnlocked(type)) return false;
+            
+            AbilityData data = GetAbilityData(type);
+            if (data == null) return false;
+            
+            if (!CurrencyManager.Instance.SpendDiamonds(data.unlockCostDiamonds))
+            {
+                return false;
+            }
+            
+            abilityUnlocked[type] = true;
+            abilityUses[type] = 3;
+            SaveAbilityData();
+            
+            if (showDebugInfo)
+                Debug.Log($"[AbilityManager] {type} unlocked with diamonds!");
+            
+            return true;
+        }
+        
+        /// <summary>
+        /// Buy ability uses with coins
+        /// </summary>
+        public bool BuyUsesWithCoins(AbilityType type, int amount = 1)
+        {
+            if (!IsUnlocked(type)) return false;
+            
+            int totalCost = coinCostPerUse * amount;
+            if (!CurrencyManager.Instance.SpendCoins(totalCost))
+            {
+                return false;
+            }
+            
+            abilityUses[type] += amount;
+            SaveAbilityData();
+            OnAbilityUsesChanged?.Invoke(type, abilityUses[type]);
+            
+            return true;
+        }
+        
+        /// <summary>
+        /// Buy ability uses with diamonds
+        /// </summary>
+        public bool BuyUsesWithDiamonds(AbilityType type, int amount = 1)
+        {
+            if (!IsUnlocked(type)) return false;
+            
+            int totalCost = diamondCostPerUse * amount;
+            if (!CurrencyManager.Instance.SpendDiamonds(totalCost))
+            {
+                return false;
+            }
+            
+            abilityUses[type] += amount;
+            SaveAbilityData();
+            OnAbilityUsesChanged?.Invoke(type, abilityUses[type]);
+            
+            return true;
+        }
+        
+        /// <summary>
+        /// Add uses (from rewards, ads, etc.)
+        /// </summary>
+        public void AddUses(AbilityType type, int amount)
+        {
+            if (!IsUnlocked(type))
+            {
+                // Auto-unlock if adding uses
+                abilityUnlocked[type] = true;
+            }
+            
+            abilityUses[type] += amount;
+            SaveAbilityData();
+            OnAbilityUsesChanged?.Invoke(type, abilityUses[type]);
+        }
+        
+        // ═══════════════════════════════════════════
+        // SAVE/LOAD
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Load ability data from PlayerPrefs
+        /// </summary>
+        private void LoadAbilityData()
+        {
+            foreach (AbilityType type in Enum.GetValues(typeof(AbilityType)))
+            {
+                abilityUnlocked[type] = PlayerPrefs.GetInt($"Ability_{type}_Unlocked", 0) == 1;
+                abilityUses[type] = PlayerPrefs.GetInt($"Ability_{type}_Uses", 0);
+            }
+            
+            if (showDebugInfo)
+                Debug.Log("[AbilityManager] Ability data loaded");
+        }
+        
+        /// <summary>
+        /// Save ability data to PlayerPrefs
+        /// </summary>
+        private void SaveAbilityData()
+        {
+            foreach (AbilityType type in Enum.GetValues(typeof(AbilityType)))
+            {
+                PlayerPrefs.SetInt($"Ability_{type}_Unlocked", abilityUnlocked[type] ? 1 : 0);
+                PlayerPrefs.SetInt($"Ability_{type}_Uses", abilityUses[type]);
+            }
+            PlayerPrefs.Save();
+        }
+        
+        /// <summary>
+        /// Reset all abilities when level ends
+        /// </summary>
+        public void ResetForNewLevel()
+        {
+            // Stop all active abilities
+            foreach (AbilityType type in Enum.GetValues(typeof(AbilityType)))
+            {
+                if (activeAbilities.ContainsKey(type))
+                {
+                    activeAbilities[type] = false;
+                }
+                
+                if (abilityCooldowns.ContainsKey(type))
+                {
+                    abilityCooldowns[type] = 0f;
+                }
+                
+                if (activeCoroutines.ContainsKey(type) && activeCoroutines[type] != null)
+                {
+                    StopCoroutine(activeCoroutines[type]);
+                    activeCoroutines[type] = null;
+                }
+            }
+            
+            ClearActiveEffects();
+        }
+    }
+    
+    // ═══════════════════════════════════════════
+    // ABILITY DATA
+    // ═══════════════════════════════════════════
+    
+    /// <summary>
+    /// Configuration data for an ability
+    /// </summary>
+    [Serializable]
+    public class AbilityData
+    {
+        public AbilityType abilityType;
+        public string abilityName;
+        [TextArea(1, 2)]
+        public string description;
+        public float duration;
+        public float cooldown;
+        public int unlockCostCoins;
+        public int unlockCostDiamonds;
+        public Sprite icon;
+    }
+}
+1️⃣8️⃣ Planet.cs UPDATE (Add Shield Support)
+Add this method to the existing Planet.cs:
+
+csharp
+
+// Add these fields to Planet.cs private fields section:
+private bool isShielded = false;
+
+// Add this property:
+public bool IsShielded => isShielded;
+
+// Add this method:
+/// <summary>
+/// Set shield state (from Shield ability)
+/// </summary>
+public void SetShielded(bool shielded)
+{
+    isShielded = shielded;
+    
+    // Could add visual indicator here
+    if (shielded)
+    {
+        // Show shield visual
+    }
+    else
+    {
+        // Hide shield visual
+    }
+}
+
+// Modify ReceiveAttack method to check for shield:
+/// <summary>
+/// Handle incoming ship attacking this planet
+/// </summary>
+public void ReceiveAttack(Spaceship attackingShip)
+{
+    if (attackingShip == null) return;
+    
+    OwnerType attackerOwner = attackingShip.Owner;
+    
+    // Same team - add ships (transfer)
+    if (attackerOwner == owner)
+    {
+        AddShips(1);
+        return;
+    }
+    
+    // CHECK FOR SHIELD - deflect attack
+    if (isShielded && owner == OwnerType.Player)
+    {
+        // Ship is deflected, do nothing
+        return;
+    }
+    
+    // Different team - combat
+    if (shipCount > 0)
+    {
+        // Remove one ship (combat)
+        RemoveShips(1);
+    }
+    else
+    {
+        // Planet captured!
+        OwnerType previousOwner = owner;
+        SetOwner(attackerOwner);
+        AddShips(1);
+        
+        if (captureEffect != null)
+        {
+            captureEffect.Play();
+        }
+        
+        GameEvents.TriggerPlanetCaptured(this, previousOwner, attackerOwner);
+    }
+}
+1️⃣9️⃣ AudioManager.cs (Core folder)
+csharp
+
+// Location: Assets/Scripts/Core/AudioManager.cs
+using UnityEngine;
+using System;
+using System.Collections.Generic;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Manages all game audio - music and sound effects
+    /// </summary>
+    public class AudioManager : MonoBehaviour
+    {
+        // ═══════════════════════════════════════════
+        // SINGLETON
+        // ═══════════════════════════════════════════
+        
+        public static AudioManager Instance { get; private set; }
+        
+        // ═══════════════════════════════════════════
+        // SERIALIZED FIELDS
+        // ═══════════════════════════════════════════
+        
+        [Header("═══ AUDIO SOURCES ═══")]
+        [SerializeField] private AudioSource musicSource;
+        [SerializeField] private AudioSource sfxSource;
+        [SerializeField] private AudioSource uiSource;
+        
+        [Header("═══ MUSIC CLIPS ═══")]
+        [SerializeField] private AudioClip menuMusic;
+        [SerializeField] private AudioClip gameplayMusic;
+        [SerializeField] private AudioClip bonusLevelMusic;
+        
+        [Header("═══ SFX CLIPS ═══")]
+        [SerializeField] private AudioClip shipLaunchSFX;
+        [SerializeField] private AudioClip shipExplosionSFX;
+        [SerializeField] private AudioClip planetCaptureSFX;
+        [SerializeField] private AudioClip planetLostSFX;
+        [SerializeField] private AudioClip freezeAbilitySFX;
+        [SerializeField] private AudioClip speedBoostSFX;
+        [SerializeField] private AudioClip shieldAbilitySFX;
+        [SerializeField] private AudioClip levelWinSFX;
+        [SerializeField] private AudioClip levelLoseSFX;
+        
+        [Header("═══ UI CLIPS ═══")]
+        [SerializeField] private AudioClip buttonClickSFX;
+        [SerializeField] private AudioClip coinCollectSFX;
+        [SerializeField] private AudioClip diamondCollectSFX;
+        [SerializeField] private AudioClip cardFlipSFX;
+        [SerializeField] private AudioClip chestOpenSFX;
+        [SerializeField] private AudioClip spinWheelSFX;
+        [SerializeField] private AudioClip rewardSFX;
+        [SerializeField] private AudioClip errorSFX;
+        [SerializeField] private AudioClip purchaseSFX;
+        [SerializeField] private AudioClip upgradeSFX;
+        
+        [Header("═══ SETTINGS ═══")]
+        [Range(0f, 1f)]
+        [SerializeField] private float defaultMusicVolume = 0.5f;
+        [Range(0f, 1f)]
+        [SerializeField] private float defaultSFXVolume = 0.8f;
+        
+        [SerializeField] private float musicFadeDuration = 1f;
+        
+        // ═══════════════════════════════════════════
+        // PRIVATE FIELDS
+        // ═══════════════════════════════════════════
+        
+        private float musicVolume;
+        private float sfxVolume;
+        private bool isMusicEnabled = true;
+        private bool isSFXEnabled = true;
+        
+        private Coroutine musicFadeCoroutine;
+        
+        // Object pool for SFX
+        private List<AudioSource> sfxPool = new List<AudioSource>();
+        private int sfxPoolSize = 10;
+        
+        // ═══════════════════════════════════════════
+        // PROPERTIES
+        // ═══════════════════════════════════════════
+        
+        public float MusicVolume => musicVolume;
+        public float SFXVolume => sfxVolume;
+        public bool IsMusicEnabled => isMusicEnabled;
+        public bool IsSFXEnabled => isSFXEnabled;
+        
+        // ═══════════════════════════════════════════
+        // UNITY LIFECYCLE
+        // ═══════════════════════════════════════════
+        
+        private void Awake()
+        {
+            if (Instance == null)
+            {
+                Instance = this;
+                DontDestroyOnLoad(gameObject);
+                InitializeAudio();
+            }
+            else
+            {
+                Destroy(gameObject);
+            }
+        }
+        
+        private void Start()
+        {
+            // Subscribe to events
+            SubscribeToEvents();
+        }
+        
+        private void OnDestroy()
+        {
+            UnsubscribeFromEvents();
+            
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
+        
+        // ═══════════════════════════════════════════
+        // INITIALIZATION
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Initialize audio system
+        /// </summary>
+        private void InitializeAudio()
+        {
+            // Create audio sources if not assigned
+            if (musicSource == null)
+            {
+                GameObject musicObj = new GameObject("MusicSource");
+                musicObj.transform.SetParent(transform);
+                musicSource = musicObj.AddComponent<AudioSource>();
+                musicSource.loop = true;
+                musicSource.playOnAwake = false;
+            }
+            
+            if (sfxSource == null)
+            {
+                GameObject sfxObj = new GameObject("SFXSource");
+                sfxObj.transform.SetParent(transform);
+                sfxSource = sfxObj.AddComponent<AudioSource>();
+                sfxSource.playOnAwake = false;
+            }
+            
+            if (uiSource == null)
+            {
+                GameObject uiObj = new GameObject("UISource");
+                uiObj.transform.SetParent(transform);
+                uiSource = uiObj.AddComponent<AudioSource>();
+                uiSource.playOnAwake = false;
+            }
+            
+            // Create SFX pool
+            CreateSFXPool();
+            
+            // Load settings
+            LoadAudioSettings();
+        }
+        
+        /// <summary>
+        /// Create object pool for SFX
+        /// </summary>
+        private void CreateSFXPool()
+        {
+            GameObject poolContainer = new GameObject("SFXPool");
+            poolContainer.transform.SetParent(transform);
+            
+            for (int i = 0; i < sfxPoolSize; i++)
+            {
+                GameObject sfxObj = new GameObject($"SFX_{i}");
+                sfxObj.transform.SetParent(poolContainer.transform);
+                AudioSource source = sfxObj.AddComponent<AudioSource>();
+                source.playOnAwake = false;
+                sfxPool.Add(source);
+            }
+        }
+        
+        /// <summary>
+        /// Get available audio source from pool
+        /// </summary>
+        private AudioSource GetPooledSFXSource()
+        {
+            foreach (AudioSource source in sfxPool)
+            {
+                if (!source.isPlaying)
+                {
+                    return source;
+                }
+            }
+            
+            // All busy, return first one (will interrupt)
+            return sfxPool[0];
+        }
+        
+        // ═══════════════════════════════════════════
+        // EVENT SUBSCRIPTIONS
+        // ═══════════════════════════════════════════
+        
+        private void SubscribeToEvents()
+        {
+            GameEvents.OnGameStateChanged += HandleGameStateChanged;
+            GameEvents.OnPlanetCaptured += HandlePlanetCaptured;
+            GameEvents.OnShipsLaunched += HandleShipsLaunched;
+            GameEvents.OnShipsCollided += HandleShipsCollided;
+            GameEvents.OnAbilityActivated += HandleAbilityActivated;
+            GameEvents.OnCoinsChanged += HandleCoinsChanged;
+            GameEvents.OnDiamondsChanged += HandleDiamondsChanged;
+        }
+        
+        private void UnsubscribeFromEvents()
+        {
+            GameEvents.OnGameStateChanged -= HandleGameStateChanged;
+            GameEvents.OnPlanetCaptured -= HandlePlanetCaptured;
+            GameEvents.OnShipsLaunched -= HandleShipsLaunched;
+            GameEvents.OnShipsCollided -= HandleShipsCollided;
+            GameEvents.OnAbilityActivated -= HandleAbilityActivated;
+            GameEvents.OnCoinsChanged -= HandleCoinsChanged;
+            GameEvents.OnDiamondsChanged -= HandleDiamondsChanged;
+        }
+        
+        // ═══════════════════════════════════════════
+        // MUSIC CONTROL
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Play music clip
+        /// </summary>
+        public void PlayMusic(AudioClip clip, bool fade = true)
+        {
+            if (clip == null) return;
+            if (!isMusicEnabled) return;
+            
+            if (fade && musicSource.isPlaying)
+            {
+                if (musicFadeCoroutine != null)
+                {
+                    StopCoroutine(musicFadeCoroutine);
+                }
+                musicFadeCoroutine = StartCoroutine(CrossfadeMusic(clip));
+            }
+            else
+            {
+                musicSource.clip = clip;
+                musicSource.volume = musicVolume;
+                musicSource.Play();
+            }
+        }
+        
+        /// <summary>
+        /// Crossfade to new music
+        /// </summary>
+        private System.Collections.IEnumerator CrossfadeMusic(AudioClip newClip)
+        {
+            float elapsed = 0f;
+            float startVolume = musicSource.volume;
+            
+            // Fade out
+            while (elapsed < musicFadeDuration / 2f)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                musicSource.volume = Mathf.Lerp(startVolume, 0f, elapsed / (musicFadeDuration / 2f));
+                yield return null;
+            }
+            
+            // Switch clip
+            musicSource.clip = newClip;
+            musicSource.Play();
+            
+            // Fade in
+            elapsed = 0f;
+            while (elapsed < musicFadeDuration / 2f)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                musicSource.volume = Mathf.Lerp(0f, musicVolume, elapsed / (musicFadeDuration / 2f));
+                yield return null;
+            }
+            
+            musicSource.volume = musicVolume;
+        }
+        
+        /// <summary>
+        /// Play menu music
+        /// </summary>
+        public void PlayMenuMusic()
+        {
+            PlayMusic(menuMusic);
+        }
+        
+        /// <summary>
+        /// Play gameplay music
+        /// </summary>
+        public void PlayGameplayMusic()
+        {
+            PlayMusic(gameplayMusic);
+        }
+        
+        /// <summary>
+        /// Play bonus level music
+        /// </summary>
+        public void PlayBonusLevelMusic()
+        {
+            PlayMusic(bonusLevelMusic);
+        }
+        
+        /// <summary>
+        /// Stop music
+        /// </summary>
+        public void StopMusic()
+        {
+            musicSource.Stop();
+        }
+        
+        /// <summary>
+        /// Pause music
+        /// </summary>
+        public void PauseMusic()
+        {
+            musicSource.Pause();
+        }
+        
+        /// <summary>
+        /// Resume music
+        /// </summary>
+        public void ResumeMusic()
+        {
+            musicSource.UnPause();
+        }
+        
+        // ═══════════════════════════════════════════
+        // SFX CONTROL
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Play a sound effect
+        /// </summary>
+        public void PlaySFX(AudioClip clip, float volumeScale = 1f)
+        {
+            if (clip == null) return;
+            if (!isSFXEnabled) return;
+            
+            AudioSource source = GetPooledSFXSource();
+            source.clip = clip;
+            source.volume = sfxVolume * volumeScale;
+            source.Play();
+        }
+        
+        /// <summary>
+        /// Play UI sound effect
+        /// </summary>
+        public void PlayUISFX(AudioClip clip, float volumeScale = 1f)
+        {
+            if (clip == null) return;
+            if (!isSFXEnabled) return;
+            
+            uiSource.PlayOneShot(clip, sfxVolume * volumeScale);
+        }
+        
+        // Convenience methods for common SFX
+        public void PlayButtonClick() => PlayUISFX(buttonClickSFX);
+        public void PlayShipLaunch() => PlaySFX(shipLaunchSFX, 0.5f);
+        public void PlayShipExplosion() => PlaySFX(shipExplosionSFX, 0.7f);
+        public void PlayPlanetCapture() => PlaySFX(planetCaptureSFX);
+        public void PlayPlanetLost() => PlaySFX(planetLostSFX);
+        public void PlayFreeze() => PlaySFX(freezeAbilitySFX);
+        public void PlaySpeedBoost() => PlaySFX(speedBoostSFX);
+        public void PlayShield() => PlaySFX(shieldAbilitySFX);
+        public void PlayLevelWin() => PlaySFX(levelWinSFX);
+        public void PlayLevelLose() => PlaySFX(levelLoseSFX);
+        public void PlayCoinCollect() => PlayUISFX(coinCollectSFX);
+        public void PlayDiamondCollect() => PlayUISFX(diamondCollectSFX);
+        public void PlayCardFlip() => PlayUISFX(cardFlipSFX);
+        public void PlayChestOpen() => PlayUISFX(chestOpenSFX);
+        public void PlaySpinWheel() => PlayUISFX(spinWheelSFX);
+        public void PlayReward() => PlayUISFX(rewardSFX);
+        public void PlayError() => PlayUISFX(errorSFX);
+        public void PlayPurchase() => PlayUISFX(purchaseSFX);
+        public void PlayUpgrade() => PlayUISFX(upgradeSFX);
+        
+        // ═══════════════════════════════════════════
+        // SETTINGS
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Set music volume (0-1)
+        /// </summary>
+        public void SetMusicVolume(float volume)
+        {
+            musicVolume = Mathf.Clamp01(volume);
+            musicSource.volume = musicVolume;
+            SaveAudioSettings();
+        }
+        
+        /// <summary>
+        /// Set SFX volume (0-1)
+        /// </summary>
+        public void SetSFXVolume(float volume)
+        {
+            sfxVolume = Mathf.Clamp01(volume);
+            sfxSource.volume = sfxVolume;
+            uiSource.volume = sfxVolume;
+            SaveAudioSettings();
+        }
+        
+        /// <summary>
+        /// Toggle music on/off
+        /// </summary>
+        public void ToggleMusic()
+        {
+            isMusicEnabled = !isMusicEnabled;
+            
+            if (isMusicEnabled)
+            {
+                musicSource.UnPause();
+            }
+            else
+            {
+                musicSource.Pause();
+            }
+            
+            SaveAudioSettings();
+        }
+        
+        /// <summary>
+        /// Toggle SFX on/off
+        /// </summary>
+        public void ToggleSFX()
+        {
+            isSFXEnabled = !isSFXEnabled;
+            SaveAudioSettings();
+        }
+        
+        /// <summary>
+        /// Set music enabled state
+        /// </summary>
+        public void SetMusicEnabled(bool enabled)
+        {
+            isMusicEnabled = enabled;
+            
+            if (isMusicEnabled)
+            {
+                musicSource.UnPause();
+            }
+            else
+            {
+                musicSource.Pause();
+            }
+            
+            SaveAudioSettings();
+        }
+        
+        /// <summary>
+        /// Set SFX enabled state
+        /// </summary>
+        public void SetSFXEnabled(bool enabled)
+        {
+            isSFXEnabled = enabled;
+            SaveAudioSettings();
+        }
+        
+        // ═══════════════════════════════════════════
+        // SAVE/LOAD
+        // ═══════════════════════════════════════════
+        
+        private void LoadAudioSettings()
+        {
+            musicVolume = PlayerPrefs.GetFloat("MusicVolume", defaultMusicVolume);
+            sfxVolume = PlayerPrefs.GetFloat("SFXVolume", defaultSFXVolume);
+            isMusicEnabled = PlayerPrefs.GetInt("MusicEnabled", 1) == 1;
+            isSFXEnabled = PlayerPrefs.GetInt("SFXEnabled", 1) == 1;
+            
+            // Apply settings
+            musicSource.volume = musicVolume;
+            sfxSource.volume = sfxVolume;
+            uiSource.volume = sfxVolume;
+            
+            if (!isMusicEnabled)
+            {
+                musicSource.Pause();
+            }
+        }
+        
+        private void SaveAudioSettings()
+        {
+            PlayerPrefs.SetFloat("MusicVolume", musicVolume);
+            PlayerPrefs.SetFloat("SFXVolume", sfxVolume);
+            PlayerPrefs.SetInt("MusicEnabled", isMusicEnabled ? 1 : 0);
+            PlayerPrefs.SetInt("SFXEnabled", isSFXEnabled ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+        
+        // ═══════════════════════════════════════════
+        // EVENT HANDLERS
+        // ═══════════════════════════════════════════
+        
+        private void HandleGameStateChanged(GameState state)
+        {
+            switch (state)
+            {
+                case GameState.Playing:
+                    PlayGameplayMusic();
+                    break;
+                    
+                case GameState.BonusLevel:
+                    PlayBonusLevelMusic();
+                    break;
+                    
+                case GameState.Won:
+                    PlayLevelWin();
+                    break;
+                    
+                case GameState.Lost:
+                    PlayLevelLose();
+                    break;
+            }
+        }
+        
+        private void HandlePlanetCaptured(Planet planet, OwnerType oldOwner, OwnerType newOwner)
+        {
+            if (newOwner == OwnerType.Player)
+            {
+                PlayPlanetCapture();
+            }
+            else if (oldOwner == OwnerType.Player)
+            {
+                PlayPlanetLost();
+            }
+        }
+        
+        private void HandleShipsLaunched(Planet from, Planet to, int count)
+        {
+            PlayShipLaunch();
+        }
+        
+        private void HandleShipsCollided(Spaceship ship1, Spaceship ship2)
+        {
+            PlayShipExplosion();
+        }
+        
+        private void HandleAbilityActivated(AbilityType type)
+        {
+            switch (type)
+            {
+                case AbilityType.Freeze:
+                    PlayFreeze();
+                    break;
+                case AbilityType.SpeedBoost:
+                    PlaySpeedBoost();
+                    break;
+                case AbilityType.Shield:
+                    PlayShield();
+                    break;
+            }
+        }
+        
+        private void HandleCoinsChanged(int oldAmount, int newAmount)
+        {
+            if (newAmount > oldAmount)
+            {
+                PlayCoinCollect();
+            }
+        }
+        
+        private void HandleDiamondsChanged(int oldAmount, int newAmount)
+        {
+            if (newAmount > oldAmount)
+            {
+                PlayDiamondCollect();
+            }
+        }
+    }
+}
+2️⃣0️⃣ SaveManager.cs (Core folder)
+csharp
+
+// Location: Assets/Scripts/Core/SaveManager.cs
+using UnityEngine;
+using System;
+using System.IO;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Manages saving and loading all game data
+    /// Uses JSON serialization for complex data
+    /// </summary>
+    public class SaveManager : MonoBehaviour
+    {
+        // ═══════════════════════════════════════════
+        // SINGLETON
+        // ═══════════════════════════════════════════
+        
+        public static SaveManager Instance { get; private set; }
+        
+        // ═══════════════════════════════════════════
+        // SERIALIZED FIELDS
+        // ═══════════════════════════════════════════
+        
+        [Header("═══ SETTINGS ═══")]
+        [SerializeField] private bool autoSave = true;
+        [SerializeField] private float autoSaveInterval = 60f;
+        
+        [Header("═══ DEBUG ═══")]
+        [SerializeField] private bool showDebugInfo = false;
+        
+        // ═══════════════════════════════════════════
+        // PRIVATE FIELDS
+        // ═══════════════════════════════════════════
+        
+        private string saveFilePath;
+        private float lastSaveTime;
+        private GameSaveData currentSaveData;
+        
+        // ═══════════════════════════════════════════
+        // PROPERTIES
+        // ═══════════════════════════════════════════
+        
+        public GameSaveData CurrentSaveData => currentSaveData;
+        
+        // ═══════════════════════════════════════════
+        // UNITY LIFECYCLE
+        // ═══════════════════════════════════════════
+        
+        private void Awake()
+        {
+            if (Instance == null)
+            {
+                Instance = this;
+                DontDestroyOnLoad(gameObject);
+                Initialize();
+            }
+            else
+            {
+                Destroy(gameObject);
+            }
+        }
+        
+        private void Update()
+        {
+            // Auto save
+            if (autoSave && Time.time - lastSaveTime > autoSaveInterval)
+            {
+                SaveGame();
+            }
+        }
+        
+        private void OnApplicationPause(bool pauseStatus)
+        {
+            if (pauseStatus)
+            {
+                SaveGame();
+            }
+        }
+        
+        private void OnApplicationQuit()
+        {
+            SaveGame();
+        }
+        
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
+        
+        // ═══════════════════════════════════════════
+        // INITIALIZATION
+        // ═══════════════════════════════════════════
+        
+        private void Initialize()
+        {
+            saveFilePath = Path.Combine(Application.persistentDataPath, "gamesave.json");
+            LoadGame();
+        }
+        
+        // ═══════════════════════════════════════════
+        // SAVE/LOAD GAME
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Save all game data
+        /// </summary>
+        public void SaveGame()
+        {
+            try
+            {
+                currentSaveData = CollectSaveData();
+                string json = JsonUtility.ToJson(currentSaveData, true);
+                File.WriteAllText(saveFilePath, json);
+                lastSaveTime = Time.time;
+                
+                if (showDebugInfo)
+                    Debug.Log($"[SaveManager] Game saved to: {saveFilePath}");
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[SaveManager] Failed to save game: {e.Message}");
+            }
+        }
+        
+        /// <summary>
+        /// Load all game data
+        /// </summary>
+        public void LoadGame()
+        {
+            try
+            {
+                if (File.Exists(saveFilePath))
+                {
+                    string json = File.ReadAllText(saveFilePath);
+                    currentSaveData = JsonUtility.FromJson<GameSaveData>(json);
+                    ApplySaveData(currentSaveData);
+                    
+                    if (showDebugInfo)
+                        Debug.Log("[SaveManager] Game loaded successfully");
+                }
+                else
+                {
+                    // Create new save data
+                    currentSaveData = CreateNewSaveData();
+                    SaveGame();
+                    
+                    if (showDebugInfo)
+                        Debug.Log("[SaveManager] Created new save data");
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[SaveManager] Failed to load game: {e.Message}");
+                currentSaveData = CreateNewSaveData();
+            }
+        }
+        
+        /// <summary>
+        /// Delete save data
+        /// </summary>
+        public void DeleteSaveData()
+        {
+            try
+            {
+                if (File.Exists(saveFilePath))
+                {
+                    File.Delete(saveFilePath);
+                }
+                
+                // Also clear PlayerPrefs
+                PlayerPrefs.DeleteAll();
+                PlayerPrefs.Save();
+                
+                currentSaveData = CreateNewSaveData();
+                
+                if (showDebugInfo)
+                    Debug.Log("[SaveManager] Save data deleted");
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[SaveManager] Failed to delete save data: {e.Message}");
+            }
+        }
+        
+        // ═══════════════════════════════════════════
+        // DATA COLLECTION
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Collect all current game data for saving
+        /// </summary>
+        private GameSaveData CollectSaveData()
+        {
+            GameSaveData data = new GameSaveData();
+            
+            // Metadata
+            data.saveVersion = 1;
+            data.lastSaveTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+            
+            // Progress
+            data.highestLevel = PlayerPrefs.GetInt("HighestLevel", 1);
+            data.totalStars = CalculateTotalStars();
+            
+            // Currency (from PlayerPrefs - CurrencyManager handles this)
+            data.coins = PlayerPrefs.GetInt("PlayerCoins", 500);
+            data.diamonds = PlayerPrefs.GetInt("PlayerDiamonds", 50);
+            
+            // Upgrades
+            data.shipSpeedLevel = PlayerPrefs.GetInt("Upgrade_ShipSpeed", 0);
+            data.startingShipsLevel = PlayerPrefs.GetInt("Upgrade_StartingShips", 0);
+            data.productionSpeedLevel = PlayerPrefs.GetInt("Upgrade_ProductionSpeed", 0);
+            
+            // Abilities
+            data.freezeUnlocked = PlayerPrefs.GetInt("Ability_Freeze_Unlocked", 0) == 1;
+            data.freezeUses = PlayerPrefs.GetInt("Ability_Freeze_Uses", 0);
+            data.speedBoostUnlocked = PlayerPrefs.GetInt("Ability_SpeedBoost_Unlocked", 0) == 1;
+            data.speedBoostUses = PlayerPrefs.GetInt("Ability_SpeedBoost_Uses", 0);
+            data.shieldUnlocked = PlayerPrefs.GetInt("Ability_Shield_Unlocked", 0) == 1;
+            data.shieldUses = PlayerPrefs.GetInt("Ability_Shield_Uses", 0);
+            
+            // Daily rewards
+            data.lastDailyRewardDay = PlayerPrefs.GetInt("LastDailyRewardDay", 0);
+            data.lastDailyRewardDate = PlayerPrefs.GetString("LastDailyRewardDate", "");
+            data.dailyRewardStreak = PlayerPrefs.GetInt("DailyRewardStreak", 0);
+            
+            // Spin wheel
+            data.lastSpinDate = PlayerPrefs.GetString("LastSpinDate", "");
+            data.freeSpinsToday = PlayerPrefs.GetInt("FreeSpinsToday", 1);
+            
+            // Card system
+            data.cardProgress = PlayerPrefs.GetFloat("CardProgress", 0f);
+            
+            // Settings
+            data.musicEnabled = PlayerPrefs.GetInt("MusicEnabled", 1) == 1;
+            data.sfxEnabled = PlayerPrefs.GetInt("SFXEnabled", 1) == 1;
+            data.musicVolume = PlayerPrefs.GetFloat("MusicVolume", 0.5f);
+            data.sfxVolume = PlayerPrefs.GetFloat("SFXVolume", 0.8f);
+            
+            // Tutorial
+            data.tutorialCompleted = PlayerPrefs.GetInt("TutorialCompleted", 0) == 1;
+            
+            // Equipped items
+            data.equippedShipSkin = PlayerPrefs.GetString("EquippedShipSkin", "");
+            data.equippedPlanetTheme = PlayerPrefs.GetString("EquippedPlanetTheme", "earth");
+            
+            // Stats
+            data.totalGamesPlayed = PlayerPrefs.GetInt("TotalGamesPlayed", 0);
+            data.totalWins = PlayerPrefs.GetInt("TotalWins", 0);
+            data.totalLosses = PlayerPrefs.GetInt("TotalLosses", 0);
+            
+            return data;
+        }
+        
+        /// <summary>
+        /// Apply loaded save data to game systems
+        /// </summary>
+        private void ApplySaveData(GameSaveData data)
+        {
+            // Most data is stored in PlayerPrefs and loaded by individual managers
+            // This is mainly for backup/verification
+            
+            // Verify data integrity
+            if (data.coins < 0) data.coins = 0;
+            if (data.diamonds < 0) data.diamonds = 0;
+            if (data.highestLevel < 1) data.highestLevel = 1;
+        }
+        
+        /// <summary>
+        /// Create new save data with defaults
+        /// </summary>
+        private GameSaveData CreateNewSaveData()
+        {
+            return new GameSaveData
+            {
+                saveVersion = 1,
+                lastSaveTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                highestLevel = 1,
+                totalStars = 0,
+                coins = 500,
+                diamonds = 50,
+                musicEnabled = true,
+                sfxEnabled = true,
+                musicVolume = 0.5f,
+                sfxVolume = 0.8f,
+                freeSpinsToday = 1,
+                equippedPlanetTheme = "earth"
+            };
+        }
+        
+        // ═══════════════════════════════════════════
+        // HELPER METHODS
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Calculate total stars earned
+        /// </summary>
+        private int CalculateTotalStars()
+        {
+            int total = 0;
+            int highestLevel = PlayerPrefs.GetInt("HighestLevel", 1);
+            
+            for (int i = 1; i < highestLevel; i++)
+            {
+                total += PlayerPrefs.GetInt($"Level_{i}_Stars", 0);
+            }
+            
+            return total;
+        }
+        
+        /// <summary>
+        /// Get stars for a specific level
+        /// </summary>
+        public int GetLevelStars(int level)
+        {
+            return PlayerPrefs.GetInt($"Level_{level}_Stars", 0);
+        }
+        
+        /// <summary>
+        /// Set stars for a specific level
+        /// </summary>
+        public void SetLevelStars(int level, int stars)
+        {
+            int currentStars = GetLevelStars(level);
+            if (stars > currentStars)
+            {
+                PlayerPrefs.SetInt($"Level_{level}_Stars", stars);
+                PlayerPrefs.Save();
+            }
+        }
+        
+        /// <summary>
+        /// Check if level is unlocked
+        /// </summary>
+        public bool IsLevelUnlocked(int level)
+        {
+            int highestLevel = PlayerPrefs.GetInt("HighestLevel", 1);
+            return level <= highestLevel;
+        }
+        
+        /// <summary>
+        /// Unlock next level
+        /// </summary>
+        public void UnlockNextLevel()
+        {
+            int highestLevel = PlayerPrefs.GetInt("HighestLevel", 1);
+            PlayerPrefs.SetInt("HighestLevel", highestLevel + 1);
+            PlayerPrefs.Save();
+        }
+        
+        /// <summary>
+        /// Record game statistics
+        /// </summary>
+        public void RecordGamePlayed(bool won)
+        {
+            int totalGames = PlayerPrefs.GetInt("TotalGamesPlayed", 0) + 1;
+            PlayerPrefs.SetInt("TotalGamesPlayed", totalGames);
+            
+            if (won)
+            {
+                int totalWins = PlayerPrefs.GetInt("TotalWins", 0) + 1;
+                PlayerPrefs.SetInt("TotalWins", totalWins);
+            }
+            else
+            {
+                int totalLosses = PlayerPrefs.GetInt("TotalLosses", 0) + 1;
+                PlayerPrefs.SetInt("TotalLosses", totalLosses);
+            }
+            
+            PlayerPrefs.Save();
+        }
+        
+        /// <summary>
+        /// Check if this is first time playing
+        /// </summary>
+        public bool IsFirstTime()
+        {
+            return !PlayerPrefs.HasKey("TutorialCompleted");
+        }
+        
+        /// <summary>
+        /// Mark tutorial as completed
+        /// </summary>
+        public void CompleteTutorial()
+        {
+            PlayerPrefs.SetInt("TutorialCompleted", 1);
+            PlayerPrefs.Save();
+        }
+    }
+    
+    // ═══════════════════════════════════════════
+    // SAVE DATA STRUCTURE
+    // ═══════════════════════════════════════════
+    
+    /// <summary>
+    /// Complete game save data structure
+    /// </summary>
+    [Serializable]
+    public class GameSaveData
+    {
+        // Metadata
+        public int saveVersion;
+        public string lastSaveTime;
+        
+        // Progress
+        public int highestLevel;
+        public int totalStars;
+        
+        // Currency
+        public int coins;
+        public int diamonds;
+        
+        // Upgrades
+        public int shipSpeedLevel;
+        public int startingShipsLevel;
+        public int productionSpeedLevel;
+        
+        // Abilities
+        public bool freezeUnlocked;
+        public int freezeUses;
+        public bool speedBoostUnlocked;
+        public int speedBoostUses;
+        public bool shieldUnlocked;
+        public int shieldUses;
+        
+        // Daily Rewards
+        public int lastDailyRewardDay;
+        public string lastDailyRewardDate;
+        public int dailyRewardStreak;
+        
+        // Spin Wheel
+        public string lastSpinDate;
+        public int freeSpinsToday;
+        
+        // Card System
+        public float cardProgress;
+        
+        // Settings
+        public bool musicEnabled;
+        public bool sfxEnabled;
+        public float musicVolume;
+        public float sfxVolume;
+        
+        // Tutorial
+        public bool tutorialCompleted;
+        
+        // Equipped Items
+        public string equippedShipSkin;
+        public string equippedPlanetTheme;
+        
+        // Statistics
+        public int totalGamesPlayed;
+        public int totalWins;
+        public int totalLosses;
+    }
+}
+2️⃣1️⃣ DailyRewardManager.cs (Economy folder)
+csharp
+
+// Location: Assets/Scripts/Economy/DailyRewardManager.cs
+using UnityEngine;
+using System;
+using System.Collections.Generic;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Manages daily login rewards
+    /// 7-day cycle with increasing rewards
+    /// </summary>
+    public class DailyRewardManager : MonoBehaviour
+    {
+        // ═══════════════════════════════════════════
+        // SINGLETON
+        // ═══════════════════════════════════════════
+        
+        public static DailyRewardManager Instance { get; private set; }
+        
+        // ═══════════════════════════════════════════
+        // SERIALIZED FIELDS
+        // ═══════════════════════════════════════════
+        
+        [Header("═══ REWARD CONFIGURATION ═══")]
+        [SerializeField] private List<DailyReward> rewards;
+        
+        [Header("═══ DEBUG ═══")]
+        [SerializeField] private bool showDebugInfo = false;
+        
+        // ═══════════════════════════════════════════
+        // PRIVATE FIELDS
+        // ═══════════════════════════════════════════
+        
+        private int currentDay = 0;
+        private int streak = 0;
+        private DateTime lastClaimDate;
+        private bool hasClaimedToday = false;
+        
+        // ═══════════════════════════════════════════
+        // EVENTS
+        // ═══════════════════════════════════════════
+        
+        public event Action<DailyReward, int> OnRewardClaimed;
+        public event Action OnStreakReset;
+        
+        // ═══════════════════════════════════════════
+        // PROPERTIES
+        // ═══════════════════════════════════════════
+        
+        public int CurrentDay => currentDay;
+        public int Streak => streak;
+        public bool HasClaimedToday => hasClaimedToday;
+        public bool CanClaim => !hasClaimedToday;
+        public DailyReward TodayReward => GetRewardForDay(currentDay);
+        
+        // ═══════════════════════════════════════════
+        // UNITY LIFECYCLE
+        // ═══════════════════════════════════════════
+        
+        private void Awake()
+        {
+            if (Instance == null)
+            {
+                Instance = this;
+                DontDestroyOnLoad(gameObject);
+                InitializeRewards();
+                LoadData();
+                CheckNewDay();
+            }
+            else
+            {
+                Destroy(gameObject);
+            }
+        }
+        
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
+        
+        // ═══════════════════════════════════════════
+        // INITIALIZATION
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Initialize default rewards if not set
+        /// </summary>
+        private void InitializeRewards()
+        {
+            if (rewards == null || rewards.Count == 0)
+            {
+                rewards = new List<DailyReward>
+                {
+                    new DailyReward { day = 1, rewardType = DailyRewardType.Coins, amount = 50 },
+                    new DailyReward { day = 2, rewardType = DailyRewardType.Coins, amount = 100 },
+                    new DailyReward { day = 3, rewardType = DailyRewardType.Diamonds, amount = 5 },
+                    new DailyReward { day = 4, rewardType = DailyRewardType.Coins, amount = 200 },
+                    new DailyReward { day = 5, rewardType = DailyRewardType.Chest, chestType = ChestType.Bronze },
+                    new DailyReward { day = 6, rewardType = DailyRewardType.Diamonds, amount = 10 },
+                    new DailyReward { day = 7, rewardType = DailyRewardType.ChestAndCoins, chestType = ChestType.Silver, amount = 300 }
+                };
+            }
+        }
+        
+        // ═══════════════════════════════════════════
+        // DAILY CHECK
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Check if it's a new day and update state
+        /// </summary>
+        public void CheckNewDay()
+        {
+            DateTime now = DateTime.Now.Date;
+            
+            if (lastClaimDate == DateTime.MinValue)
+            {
+                // First time playing
+                currentDay = 0;
+                streak = 0;
+                hasClaimedToday = false;
+            }
+            else if (now == lastClaimDate)
+            {
+                // Same day - already claimed
+                hasClaimedToday = true;
+            }
+            else if (now == lastClaimDate.AddDays(1))
+            {
+                // Next day - continue streak
+                hasClaimedToday = false;
+                // Day advances when claimed
+            }
+            else
+            {
+                // Missed a day - reset streak
+                currentDay = 0;
+                streak = 0;
+                hasClaimedToday = false;
+                OnStreakReset?.Invoke();
+                
+                if (showDebugInfo)
+                    Debug.Log("[DailyRewardManager] Streak reset - missed a day");
+            }
+            
+            if (showDebugInfo)
+                Debug.Log($"[DailyRewardManager] Current day: {currentDay}, Streak: {streak}, Claimed today: {hasClaimedToday}");
+        }
+        
+        // ═══════════════════════════════════════════
+        // CLAIM REWARD
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Claim today's daily reward
+        /// </summary>
+        public bool ClaimReward()
+        {
+            if (hasClaimedToday)
+            {
+                if (showDebugInfo)
+                    Debug.Log("[DailyRewardManager] Already claimed today!");
+                return false;
+            }
+            
+            DailyReward reward = GetRewardForDay(currentDay);
+            if (reward == null)
+            {
+                Debug.LogError("[DailyRewardManager] No reward found for current day!");
+                return false;
+            }
+            
+            // Grant reward
+            GrantReward(reward);
+            
+            // Update state
+            hasClaimedToday = true;
+            lastClaimDate = DateTime.Now.Date;
+            streak++;
+            
+            // Move to next day
+            currentDay = (currentDay + 1) % rewards.Count;
+            
+            // Save
+            SaveData();
+            
+            // Trigger event
+            OnRewardClaimed?.Invoke(reward, streak);
+            
+            if (showDebugInfo)
+                Debug.Log($"[DailyRewardManager] Claimed reward for day {reward.day}. New streak: {streak}");
+            
+            return true;
+        }
+        
+        /// <summary>
+        /// Grant the reward to the player
+        /// </summary>
+        private void GrantReward(DailyReward reward)
+        {
+            switch (reward.rewardType)
+            {
+                case DailyRewardType.Coins:
+                    CurrencyManager.Instance?.AddCoins(reward.amount);
+                    break;
+                    
+                case DailyRewardType.Diamonds:
+                    CurrencyManager.Instance?.AddDiamonds(reward.amount);
+                    break;
+                    
+                case DailyRewardType.Chest:
+                    ChestManager.Instance?.OpenChest(reward.chestType);
+                    break;
+                    
+                case DailyRewardType.ChestAndCoins:
+                    ChestManager.Instance?.OpenChest(reward.chestType);
+                    CurrencyManager.Instance?.AddCoins(reward.amount);
+                    break;
+                    
+                case DailyRewardType.Ability:
+                    AbilityManager.Instance?.AddUses(reward.abilityType, reward.amount);
+                    break;
+            }
+        }
+        
+        // ═══════════════════════════════════════════
+        // QUERIES
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Get reward for a specific day (0-indexed)
+        /// </summary>
+        public DailyReward GetRewardForDay(int day)
+        {
+            if (day < 0 || day >= rewards.Count)
+            {
+                return rewards[day % rewards.Count];
+            }
+            return rewards[day];
+        }
+        
+        /// <summary>
+        /// Get all rewards
+        /// </summary>
+        public List<DailyReward> GetAllRewards()
+        {
+            return new List<DailyReward>(rewards);
+        }
+        
+        /// <summary>
+        /// Get time until next reward (if claimed today)
+        /// </summary>
+        public TimeSpan GetTimeUntilNextReward()
+        {
+            if (!hasClaimedToday)
+            {
+                return TimeSpan.Zero;
+            }
+            
+            DateTime tomorrow = DateTime.Now.Date.AddDays(1);
+            return tomorrow - DateTime.Now;
+        }
+        
+        // ═══════════════════════════════════════════
+        // SAVE/LOAD
+        // ═══════════════════════════════════════════
+        
+        private void LoadData()
+        {
+            currentDay = PlayerPrefs.GetInt("DailyReward_CurrentDay", 0);
+            streak = PlayerPrefs.GetInt("DailyReward_Streak", 0);
+            
+            string dateStr = PlayerPrefs.GetString("DailyReward_LastClaim", "");
+            if (!string.IsNullOrEmpty(dateStr))
+            {
+                DateTime.TryParse(dateStr, out lastClaimDate);
+            }
+            else
+            {
+                lastClaimDate = DateTime.MinValue;
+            }
+        }
+        
+        private void SaveData()
+        {
+            PlayerPrefs.SetInt("DailyReward_CurrentDay", currentDay);
+            PlayerPrefs.SetInt("DailyReward_Streak", streak);
+            PlayerPrefs.SetString("DailyReward_LastClaim", lastClaimDate.ToString("yyyy-MM-dd"));
+            PlayerPrefs.Save();
+        }
+        
+        /// <summary>
+        /// Reset daily rewards (for testing)
+        /// </summary>
+        [ContextMenu("Reset Daily Rewards")]
+        public void ResetDailyRewards()
+        {
+            currentDay = 0;
+            streak = 0;
+            lastClaimDate = DateTime.MinValue;
+            hasClaimedToday = false;
+            SaveData();
+            Debug.Log("[DailyRewardManager] Daily rewards reset");
+        }
+    }
+    
+    // ═══════════════════════════════════════════
+    // DAILY REWARD DATA
+    // ═══════════════════════════════════════════
+    
+    /// <summary>
+    /// Types of daily rewards
+    /// </summary>
+    public enum DailyRewardType
+    {
+        Coins,
+        Diamonds,
+        Chest,
+        ChestAndCoins,
+        Ability
+    }
+    
+    /// <summary>
+    /// Daily reward configuration
+    /// </summary>
+    [Serializable]
+    public class DailyReward
+    {
+        public int day;
+        public DailyRewardType rewardType;
+        public int amount;
+        public ChestType chestType;
+        public AbilityType abilityType;
+        public Sprite icon;
+        
+        /// <summary>
+        /// Get description of this reward
+        /// </summary>
+        public string GetDescription()
+        {
+            return rewardType switch
+            {
+                DailyRewardType.Coins => $"{amount} Coins",
+                DailyRewardType.Diamonds => $"{amount} Diamonds",
+                DailyRewardType.Chest => $"{chestType} Chest",
+                DailyRewardType.ChestAndCoins => $"{chestType} Chest + {amount} Coins",
+                DailyRewardType.Ability => $"{abilityType} x{amount}",
+                _ => "Unknown Reward"
+            };
+        }
+    }
+}
+2️⃣2️⃣ SpinWheelManager.cs (Economy folder)
+csharp
+
+// Location: Assets/Scripts/Economy/SpinWheelManager.cs
+using UnityEngine;
+using System;
+using System.Collections.Generic;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Manages the spin wheel feature
+    /// </summary>
+    public class SpinWheelManager : MonoBehaviour
+    {
+        // ═══════════════════════════════════════════
+        // SINGLETON
+        // ═══════════════════════════════════════════
+        
+        public static SpinWheelManager Instance { get; private set; }
+        
+        // ═══════════════════════════════════════════
+        // SERIALIZED FIELDS
+        // ═══════════════════════════════════════════
+        
+        [Header("═══ WHEEL SEGMENTS ═══")]
+        [SerializeField] private List<WheelSegment> segments;
+        
+        [Header("═══ SETTINGS ═══")]
+        [SerializeField] private int freeSpinsPerDay = 1;
+        [SerializeField] private int adSpinDiamondCost = 0; // Free with ad
+        
+        [Header("═══ DEBUG ═══")]
+        [SerializeField] private bool showDebugInfo = false;
+        
+        // ═══════════════════════════════════════════
+        // PRIVATE FIELDS
+        // ═══════════════════════════════════════════
+        
+        private int freeSpinsRemaining;
+        private DateTime lastSpinDate;
+        
+        // ═══════════════════════════════════════════
+        // EVENTS
+        // ═══════════════════════════════════════════
+        
+        public event Action<WheelSegment> OnSpinComplete;
+        public event Action OnFreeSpinUsed;
+        
+        // ═══════════════════════════════════════════
+        // PROPERTIES
+        // ═══════════════════════════════════════════
+        
+        public int FreeSpinsRemaining => freeSpinsRemaining;
+        public bool CanFreeSpin => freeSpinsRemaining > 0;
+        public List<WheelSegment> Segments => segments;
+        
+        // ═══════════════════════════════════════════
+        // UNITY LIFECYCLE
+        // ═══════════════════════════════════════════
+        
+        private void Awake()
+        {
+            if (Instance == null)
+            {
+                Instance = this;
+                DontDestroyOnLoad(gameObject);
+                InitializeSegments();
+                LoadData();
+                CheckNewDay();
+            }
+            else
+            {
+                Destroy(gameObject);
+            }
+        }
+        
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
+        
+        // ═══════════════════════════════════════════
+        // INITIALIZATION
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Initialize default segments if not set
+        /// </summary>
+        private void InitializeSegments()
+        {
+            if (segments == null || segments.Count == 0)
+            {
+                segments = new List<WheelSegment>
+                {
+                    new WheelSegment { rewardType = SpinRewardType.Coins, amount = 50, weight = 25 },
+                    new WheelSegment { rewardType = SpinRewardType.Coins, amount = 100, weight = 20 },
+                    new WheelSegment { rewardType = SpinRewardType.Coins, amount = 150, weight = 15 },
+                    new WheelSegment { rewardType = SpinRewardType.Coins, amount = 200, weight = 10 },
+                    new WheelSegment { rewardType = SpinRewardType.Diamonds, amount = 20, weight = 12 },
+                    new WheelSegment { rewardType = SpinRewardType.Diamonds, amount = 50, weight = 8 },
+                    new WheelSegment { rewardType = SpinRewardType.Ability, abilityType = AbilityType.SpeedBoost, amount = 1, weight = 7 },
+                    new WheelSegment { rewardType = SpinRewardType.Skin, weight = 3 }
+                };
+            }
+        }
+        
+        /// <summary>
+        /// Check if it's a new day and reset spins
+        /// </summary>
+        private void CheckNewDay()
+        {
+            DateTime today = DateTime.Now.Date;
+            
+            if (lastSpinDate != today)
+            {
+                freeSpinsRemaining = freeSpinsPerDay;
+                lastSpinDate = today;
+                SaveData();
+                
+                if (showDebugInfo)
+                    Debug.Log("[SpinWheelManager] New day - free spins reset");
+            }
+        }
+        
+        // ═══════════════════════════════════════════
+        // SPINNING
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Perform a free spin
+        /// </summary>
+        public WheelSegment SpinFree()
+        {
+            if (freeSpinsRemaining <= 0)
+            {
+                if (showDebugInfo)
+                    Debug.Log("[SpinWheelManager] No free spins remaining!");
+                return null;
+            }
+            
+            freeSpinsRemaining--;
+            SaveData();
+            OnFreeSpinUsed?.Invoke();
+            
+            return PerformSpin();
+        }
+        
+        /// <summary>
+        /// Perform a spin after watching ad
+        /// </summary>
+        public WheelSegment SpinWithAd()
+        {
+            // In real implementation, this would be called after ad completion
+            return PerformSpin();
+        }
+        
+        /// <summary>
+        /// Perform the actual spin and get result
+        /// </summary>
+        private WheelSegment PerformSpin()
+        {
+            // Calculate total weight
+            float totalWeight = 0f;
+            foreach (var segment in segments)
+            {
+                totalWeight += segment.weight;
+            }
+            
+            // Random selection based on weight
+            float randomValue = UnityEngine.Random.Range(0f, totalWeight);
+            float currentWeight = 0f;
+            
+            WheelSegment selectedSegment = segments[0];
+            
+            foreach (var segment in segments)
+            {
+                currentWeight += segment.weight;
+                if (randomValue <= currentWeight)
+                {
+                    selectedSegment = segment;
+                    break;
+                }
+            }
+            
+            // Grant reward
+            GrantSpinReward(selectedSegment);
+            
+            // Trigger event
+            OnSpinComplete?.Invoke(selectedSegment);
+            
+            if (showDebugInfo)
+                Debug.Log($"[SpinWheelManager] Spin result: {selectedSegment.GetDescription()}");
+            
+            return selectedSegment;
+        }
+        
+        /// <summary>
+        /// Grant the spin reward
+        /// </summary>
+        private void GrantSpinReward(WheelSegment segment)
+        {
+            switch (segment.rewardType)
+            {
+                case SpinRewardType.Coins:
+                    CurrencyManager.Instance?.AddCoins(segment.amount);
+                    break;
+                    
+                case SpinRewardType.Diamonds:
+                    CurrencyManager.Instance?.AddDiamonds(segment.amount);
+                    break;
+                    
+                case SpinRewardType.Ability:
+                    AbilityManager.Instance?.AddUses(segment.abilityType, segment.amount);
+                    break;
+                    
+                case SpinRewardType.Skin:
+                    // Grant random skin
+                    // This would be implemented with the skin system
+                    break;
+            }
+        }
+        
+        /// <summary>
+        /// Get segment index for a given result (for UI animation)
+        /// </summary>
+        public int GetSegmentIndex(WheelSegment segment)
+        {
+            return segments.IndexOf(segment);
+        }
+        
+        // ═══════════════════════════════════════════
+        // SAVE/LOAD
+        // ═══════════════════════════════════════════
+        
+        private void LoadData()
+        {
+            freeSpinsRemaining = PlayerPrefs.GetInt("SpinWheel_FreeSpins", freeSpinsPerDay);
+            
+            string dateStr = PlayerPrefs.GetString("SpinWheel_LastDate", "");
+            if (!string.IsNullOrEmpty(dateStr))
+            {
+                DateTime.TryParse(dateStr, out lastSpinDate);
+            }
+            else
+            {
+                lastSpinDate = DateTime.MinValue;
+            }
+        }
+        
+        private void SaveData()
+        {
+            PlayerPrefs.SetInt("SpinWheel_FreeSpins", freeSpinsRemaining);
+            PlayerPrefs.SetString("SpinWheel_LastDate", lastSpinDate.ToString("yyyy-MM-dd"));
+            PlayerPrefs.Save();
+        }
+        
+        /// <summary>
+        /// Reset spin wheel (for testing)
+        /// </summary>
+        [ContextMenu("Reset Spin Wheel")]
+        public void ResetSpinWheel()
+        {
+            freeSpinsRemaining = freeSpinsPerDay;
+            lastSpinDate = DateTime.Now.Date;
+            SaveData();
+            Debug.Log("[SpinWheelManager] Spin wheel reset");
+        }
+    }
+    
+    // ═══════════════════════════════════════════
+    // WHEEL SEGMENT DATA
+    // ═══════════════════════════════════════════
+    
+    /// <summary>
+    /// Types of spin rewards
+    /// </summary>
+    public enum SpinRewardType
+    {
+        Coins,
+        Diamonds,
+        Ability,
+        Skin
+    }
+    
+    /// <summary>
+    /// Wheel segment configuration
+    /// </summary>
+    [Serializable]
+    public class WheelSegment
+    {
+        public SpinRewardType rewardType;
+        public int amount;
+        public AbilityType abilityType;
+        public float weight;
+        public Color segmentColor;
+        public Sprite icon;
+        
+        /// <summary>
+        /// Get description of this segment
+        /// </summary>
+        public string GetDescription()
+        {
+            return rewardType switch
+            {
+                SpinRewardType.Coins => $"{amount} Coins",
+                SpinRewardType.Diamonds => $"{amount} Diamonds",
+                SpinRewardType.Ability => $"{abilityType}",
+                SpinRewardType.Skin => "Random Skin",
+                _ => "Unknown"
+            };
+        }
+    }
+}
+✅ PART 3 COMPLETE!
+Scripts provided in this part:
+#	Script	Location	Purpose
+15	CurrencyManager.cs	Economy/	Coins & Diamonds management
+16	UpgradeManager.cs	Economy/	Player upgrade system
+17	AbilityManager.cs	Gameplay/	Special abilities (Freeze, Speed, Shield)
+18	Planet.cs UPDATE	Gameplay/	Added shield support
+19	AudioManager.cs	Core/	Sound & music system
+20	SaveManager.cs	Core/	Save/Load all game data
+21	DailyRewardManager.cs	Economy/	Daily login rewards
+22	SpinWheelManager.cs	Economy/	Spin wheel feature
+📊 PROGRESS TRACKER
+Phase	Status	Scripts
+Part 1	✅ Complete	1-7 (Core + Gameplay)
+Part 2	✅ Complete	8-14 (Input + AI + Level Gen)
+Part 3	✅ Complete	15-22 (Economy + Save + Audio)
+Part 4	🔜 Next	Card System + Chest System
+Part 5	📋 Pending	UI Scripts
+Part 6	📋 Pending	Scene Setup + Prefabs
+Part 7	📋 Pending	Final Testing + Polish
+📝 NEXT PART (Part 4) WILL INCLUDE:
+CardManager.cs - Card collection & rewards
+ChestManager.cs - Chest system
+ShopManager.cs - In-game shop
+TutorialManager.cs - Tutorial system
+GameSceneManager.cs - Scene transitions
+ObjectPool.cs - Generic object pooling
+Utilities.cs - Helper functions
+Constants.cs - Game constants
+Ready for Part 4? Reply "next" and I'll continue! 🚀
+
+ok ?

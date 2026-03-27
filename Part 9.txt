@@ -1,0 +1,1355 @@
+═══════════════════════════════════════════════════════════════
+STEP 2: CHECK IF GAMEPLAYUI HAS SCRIPT ERRORS
+═══════════════════════════════════════════════════════════════
+
+1. Click on "GameplayUI" in Hierarchy
+
+2. In Inspector, look for the "GameplayUI" script component
+
+3. If you see "Script Missing" or red text, the script has errors
+
+4. For now, let's REMOVE the script temporarily to see UI:
+   - Right-click on the GameplayUI script component
+   - Select "Remove Component"
+
+5. Press Play and check if you can see the UI now
+
+═══════════════════════════════════════════════════════════════
+STEP 3: MAKE TOPBAR VISIBLE
+═══════════════════════════════════════════════════════════════
+
+Let me help you create a simple visible TopBar:
+
+1. In Hierarchy, expand: GameplayCanvas > GameplayUI > TopBar
+
+2. If TopBar doesn't exist, let's create it properly:
+
+   a) Click on "GameplayUI" in Hierarchy
+   
+   b) Right-click > UI > Panel
+   
+   c) Rename to: TopBar
+   
+   d) In Inspector, Rect Transform:
+      - Anchor Preset: Click the box, hold Alt, click "top-stretch"
+      - Left: 0
+      - Right: 0
+      - Top: 0
+      - Height: 150
+   
+   e) Image component:
+      - Color: Dark blue (R=20, G=30, B=60, A=200)
+
+3. Now create LevelText inside TopBar:
+
+   a) Right-click on "TopBar"
+   
+   b) UI > Text - TextMeshPro
+   
+   c) Rename to: LevelText
+   
+   d) Rect Transform:
+      - Anchor: Top-left
+      - Pos X: 150
+      - Pos Y: -75
+      - Width: 300
+      - Height: 60
+   
+   e) TextMeshPro:
+      - Text: "LEVEL 1"
+      - Font Size: 40
+      - Alignment: Center-Left
+      - Color: White
+🔧 FIX 2: REPLACE EMOJI WITH SIMPLE TEXT
+text
+
+═══════════════════════════════════════════════════════════════
+FIX ABILITY BUTTON TEXT (Remove Emojis)
+═══════════════════════════════════════════════════════════════
+
+1. In Hierarchy, find: GameplayCanvas > GameplayUI > AbilityBar
+
+2. Click on "FreezeButton"
+
+3. Expand it and click on "Text (TMP)" child
+
+4. In Inspector, change Text from "❄️" to: "FREEZE"
+
+5. Click on "SpeedButton" > "Text (TMP)"
+
+6. Change Text from "⚡" to: "SPEED"
+
+7. Click on "ShieldButton" > "Text (TMP)"
+
+8. Change Text from "🛡️" to: "SHIELD"
+
+This removes the emoji warnings!
+🔧 FIX 3: CREATE TEST PLANETS (To See Something!)
+Since levels aren't auto-loading yet, let's manually add test planets:
+
+text
+
+═══════════════════════════════════════════════════════════════
+ADD TEST PLANETS TO SEE THE GAME
+═══════════════════════════════════════════════════════════════
+
+1. In Project window, go to: Assets > Prefabs > Planets
+
+2. Find "Planet.prefab"
+
+3. DRAG it into the Hierarchy window
+
+4. A Planet appears in the scene!
+
+5. Click on it in Hierarchy
+
+6. In Inspector, set Transform:
+   - Position: X = -3, Y = 2, Z = 0
+
+7. You should see a gray circle in the Scene view!
+
+═══════════════════════════════════════════════════════════════
+ADD MORE TEST PLANETS
+═══════════════════════════════════════════════════════════════
+
+8. With the Planet selected, press Ctrl+D (duplicate)
+
+9. Move the new planet:
+   - Position: X = 3, Y = 2, Z = 0
+
+10. Duplicate again (Ctrl+D)
+
+11. Move this one:
+    - Position: X = 0, Y = -3, Z = 0
+
+═══════════════════════════════════════════════════════════════
+NOW YOU SHOULD SEE 3 PLANETS:
+═══════════════════════════════════════════════════════════════
+
+Looking at Scene view (not Game view):
+- One planet at top-left
+- One planet at top-right  
+- One planet at bottom-center
+
+If you DON'T see circles:
+- Make sure you're looking at SCENE VIEW (not Game view)
+- Make sure camera Z is -10 (objects are at Z=0)
+- Make sure planet scale is not 0
+🔧 FIX 4: CHECK IF SPRITES ARE VISIBLE
+text
+
+═══════════════════════════════════════════════════════════════
+WHY YOU MIGHT NOT SEE THE CIRCLE/SHAPES
+═══════════════════════════════════════════════════════════════
+
+REASON 1: Wrong View
+- Make sure you're looking at "Game" tab, not "Scene" tab
+- Game tab shows what the player sees
+- Scene tab shows editor view
+
+REASON 2: Camera not seeing objects
+- Camera Position should be: X=0, Y=0, Z=-10
+- Objects are at Z=0
+- Camera looks at +Z direction
+
+REASON 3: Sprite Renderer color is transparent
+- Click on Planet
+- Check Sprite Renderer > Color
+- Make sure Alpha (A) is 255, not 0
+
+REASON 4: Scale is too small or zero
+- Check Transform > Scale
+- Should be: X=2, Y=2, Z=1 for planets
+
+═══════════════════════════════════════════════════════════════
+LET'S VERIFY STEP BY STEP
+═══════════════════════════════════════════════════════════════
+
+1. Click on "Main Camera" in Hierarchy
+
+2. Check in Inspector:
+   - Position: X=0, Y=0, Z=-10 ← IMPORTANT!
+   - Size: 10
+
+3. Click on one of your "Planet" objects in Hierarchy
+
+4. Check in Inspector:
+   - Position: X=-3, Y=2, Z=0 (Z should be 0, NOT -10 or positive)
+   - Scale: X=2, Y=2, Z=1
+
+5. Check Sprite Renderer:
+   - Sprite: Should show "Circle" or a sprite
+   - Color: Should NOT be transparent (A=255)
+
+6. NOW click the "Game" tab (next to "Scene" tab at top)
+
+7. You should see the planets!
+🔧 FIX 5: COMPLETE UI SETUP (Simplified)
+Let me give you a simpler UI setup that definitely works:
+
+text
+
+═══════════════════════════════════════════════════════════════
+DELETE OLD UI AND CREATE FRESH (Optional - if UI is broken)
+═══════════════════════════════════════════════════════════════
+
+If your UI is completely broken, let's start fresh:
+
+1. In Hierarchy, right-click on "GameplayCanvas"
+
+2. Select "Delete"
+
+3. Also delete "EventSystem"
+
+NOW CREATE NEW UI:
+
+═══════════════════════════════════════════════════════════════
+CREATE SIMPLE WORKING UI
+═══════════════════════════════════════════════════════════════
+
+STEP 1: CREATE CANVAS
+
+1. Right-click in Hierarchy empty area
+
+2. Select: UI > Canvas
+
+3. Rename Canvas to: GameplayCanvas
+
+4. Click on GameplayCanvas, in Inspector:
+   
+   Canvas Scaler component:
+   - UI Scale Mode: Scale With Screen Size
+   - Reference Resolution: X=1080, Y=1920
+   - Match: 0.5
+
+═══════════════════════════════════════════════════════════════
+STEP 2: CREATE TOP PANEL
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "GameplayCanvas"
+
+2. Select: UI > Panel
+
+3. Rename to: TopPanel
+
+4. In Inspector, Rect Transform:
+   - Click Anchor Presets (square with arrows)
+   - Hold ALT key
+   - Click "top" + "stretch horizontally" option (top row, middle)
+   
+   - Left: 0
+   - Right: 0
+   - Top: 0
+   - Height: 120
+   
+5. Image component:
+   - Color: R=30, G=40, B=70, A=220
+
+═══════════════════════════════════════════════════════════════
+STEP 3: CREATE LEVEL TEXT
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "TopPanel"
+
+2. Select: UI > Text - TextMeshPro
+
+3. (Import TMP if asked)
+
+4. Rename to: LevelText
+
+5. Rect Transform:
+   - Anchor: Middle-Left (hold Alt, click left-center)
+   - Pos X: 100
+   - Pos Y: 0
+   - Width: 250
+   - Height: 60
+
+6. TextMeshPro component:
+   - Text Input: LEVEL 1
+   - Font Size: 36
+   - Font Style: Bold (click B button)
+   - Alignment: Left + Middle
+   - Color: White
+
+═══════════════════════════════════════════════════════════════
+STEP 4: CREATE PAUSE BUTTON
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "TopPanel"
+
+2. Select: UI > Button - TextMeshPro
+
+3. Rename to: PauseButton
+
+4. Rect Transform:
+   - Anchor: Middle-Right (hold Alt, click right-center)
+   - Pos X: -60
+   - Pos Y: 0
+   - Width: 80
+   - Height: 80
+
+5. Expand PauseButton, click "Text (TMP)"
+
+6. TextMeshPro:
+   - Text: II
+   - Font Size: 40
+   - Alignment: Center
+   - Color: White
+
+═══════════════════════════════════════════════════════════════
+STEP 5: CREATE BOTTOM PANEL (Abilities)
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "GameplayCanvas"
+
+2. Select: UI > Panel
+
+3. Rename to: BottomPanel
+
+4. Rect Transform:
+   - Anchor: Bottom-stretch (bottom row, middle option with Alt)
+   - Left: 0
+   - Right: 0
+   - Bottom: 0
+   - Height: 150
+
+5. Image Color: R=30, G=40, B=70, A=220
+
+═══════════════════════════════════════════════════════════════
+STEP 6: CREATE 3 ABILITY BUTTONS
+═══════════════════════════════════════════════════════════════
+
+CREATE FREEZE BUTTON:
+
+1. Right-click on "BottomPanel"
+2. UI > Button - TextMeshPro
+3. Rename to: FreezeButton
+4. Rect Transform:
+   - Anchor: Middle-center
+   - Pos X: -150
+   - Pos Y: 0
+   - Width: 100
+   - Height: 100
+5. Click "Text (TMP)" child, set Text: ICE
+
+CREATE SPEED BUTTON:
+
+6. Right-click on "BottomPanel"
+7. UI > Button - TextMeshPro
+8. Rename to: SpeedButton
+9. Rect Transform:
+   - Pos X: 0
+   - Pos Y: 0
+   - Width: 100
+   - Height: 100
+10. Set Text: FAST
+
+CREATE SHIELD BUTTON:
+
+11. Right-click on "BottomPanel"
+12. UI > Button - TextMeshPro
+13. Rename to: ShieldButton
+14. Rect Transform:
+    - Pos X: 150
+    - Pos Y: 0
+    - Width: 100
+    - Height: 100
+15. Set Text: DEF
+
+═══════════════════════════════════════════════════════════════
+YOUR UI HIERARCHY SHOULD BE:
+═══════════════════════════════════════════════════════════════
+
+GameplayCanvas
+├── TopPanel
+│   ├── LevelText
+│   └── PauseButton
+│       └── Text (TMP)
+├── BottomPanel
+│   ├── FreezeButton
+│   │   └── Text (TMP)
+│   ├── SpeedButton
+│   │   └── Text (TMP)
+│   └── ShieldButton
+│       └── Text (TMP)
+└── EventSystem
+
+═══════════════════════════════════════════════════════════════
+SAVE AND TEST
+═══════════════════════════════════════════════════════════════
+
+1. Press Ctrl+S to save
+
+2. Click PLAY button
+
+3. NOW you should see:
+   - Dark space background
+   - Blue panel at top with "LEVEL 1" text
+   - Blue panel at bottom with 3 buttons
+   - (And test planets if you added them)
+🔧 QUICK CHECKLIST
+text
+
+═══════════════════════════════════════════════════════════════
+VERIFY EVERYTHING:
+═══════════════════════════════════════════════════════════════
+
+□ Camera Position: X=0, Y=0, Z=-10
+□ Camera Size: 10
+□ Camera Clear Flags: Solid Color (dark blue)
+
+□ SpaceBackground: Z=5 (or higher, behind everything)
+
+□ Test Planets exist in Hierarchy (at Z=0)
+□ Planet Scale: X=2, Y=2, Z=1
+□ Planet Sprite Renderer Color: NOT transparent
+
+□ GameplayCanvas exists
+□ Canvas Scaler: Scale With Screen Size
+□ TopPanel and BottomPanel have correct anchors
+
+□ All UI objects are ACTIVE (checkbox checked)
+❓ TELL ME WHAT YOU SEE NOW
+After doing these fixes, press PLAY and tell me:
+
+Do you see the dark blue background? (Yes/No)
+Do you see the top panel with "LEVEL 1"? (Yes/No)
+Do you see the bottom panel with buttons? (Yes/No)
+Do you see any circles (planets)? (Yes/No)
+Any new errors in Console? (Tell me the error text)
+This will help me understand exactly what's working and what needs more fixing! 🚀
+
+
+
+
+
+i see the warnings but not the errors and also as you said i saw the
+
+You see the dark space background
+The HUD appears at top (Level 1, timer)
+Ability buttons appear at bottom
+but after play i see only the dark space background not anything other if there is a problem in setting anything then tell me because i did not see any circle for planet and any shape for ships when i making it plz tell me is this is ok
+[08:25:27] DontDestroyOnLoad only works for root GameObjects or components on root GameObjects.
+UnityEngine.Object:DontDestroyOnLoad (UnityEngine.Object)
+[08:25:27] DontDestroyOnLoad only works for root GameObjects or components on root GameObjects.
+UnityEngine.Object:DontDestroyOnLoad (UnityEngine.Object)
+[08:26:28] Default GameObject BitMask: Ul already registered
+
+[08:26:28] The character with Unicode value \U0001F6E1 was not found in the [LiberationSans SDF] font asset or any potential fallbacks. It was replaced by Unicode character \u25A1 in text object [Text (TMP)].
+UnityEngine.Debug:LogWarning (object,UnityEngine.Object)
+[08:26:28] The character with Unicode value \u26A1 was not found in the [LiberationSans SDF] font asset or any potential fallbacks. It was replaced by Unicode character \u25A1 in text object [Text (TMP)].
+UnityEngine.Debug:LogWarning (object,UnityEngine.Object)
+[08:26:28] The character with Unicode value \u2744 was not found in the [LiberationSans SDF] font asset or any potential fallbacks. It was replaced by Unicode character \u25A1 in text object [Text (TMP)].
+UnityEngine.Debug:LogWarning (object,UnityEngine.Object)
+
+
+Max
+
+
+Excellent! 🎉 Bootstrap is working! Let's continue with the GameplayScene setup and creating the Planet and Spaceship prefabs.
+
+📋 STEP 14: SETUP GAMEPLAY SCENE (Complete Guide)
+text
+
+═══════════════════════════════════════════════════════════════
+OPEN GAMEPLAY SCENE
+═══════════════════════════════════════════════════════════════
+
+1. Save current scene (Ctrl+S)
+
+2. In Project window (bottom), go to: Assets > Scenes
+
+3. Double-click "GameplayScene" to open it
+
+4. You should see "GameplayScene" in Hierarchy (left side)
+
+5. There should already be a "Main Camera" in the scene
+
+═══════════════════════════════════════════════════════════════
+CONFIGURE THE CAMERA
+═══════════════════════════════════════════════════════════════
+
+1. In Hierarchy, click on "Main Camera"
+
+2. In Inspector (right side), find "Transform" component:
+   - Position: X = 0, Y = 0, Z = -10
+   - Rotation: X = 0, Y = 0, Z = 0
+   - Scale: X = 1, Y = 1, Z = 1
+
+3. Find "Camera" component:
+   - Clear Flags: Click dropdown → Select "Solid Color"
+   - Background: Click the color box → Set to dark space blue
+     * R = 10
+     * G = 10
+     * B = 26
+     * A = 255
+     (Or use hex: #0A0A1A)
+   - Projection: Select "Orthographic"
+   - Size: 10
+   - Clipping Planes Near: 0.1
+   - Clipping Planes Far: 100
+
+4. Press Ctrl+S to save
+📋 STEP 15: CREATE MANAGER OBJECTS IN GAMEPLAY SCENE
+text
+
+═══════════════════════════════════════════════════════════════
+CREATE MANAGERS CONTAINER
+═══════════════════════════════════════════════════════════════
+
+1. Right-click in empty area of Hierarchy
+
+2. Select: Create Empty
+
+3. Rename to: --- MANAGERS ---
+
+4. In Inspector, set Position: X=0, Y=0, Z=0
+
+═══════════════════════════════════════════════════════════════
+CREATE EACH GAMEPLAY MANAGER
+═══════════════════════════════════════════════════════════════
+
+These are DIFFERENT from PersistentManagers!
+These are scene-specific managers.
+
+CREATE THESE OBJECTS UNDER "--- MANAGERS ---":
+
+1. Right-click on "--- MANAGERS ---"
+2. Select: Create Empty
+3. Rename to: LevelManager
+4. Add Component: LevelManager
+5. Repeat for all below:
+
+Object Name          Script to Add
+────────────────────────────────────
+LevelManager      →  LevelManager.cs
+InputManager      →  InputManager.cs
+SelectionManager  →  SelectionManager.cs
+SpaceshipSpawner  →  SpaceshipSpawner.cs
+EnemyAI           →  EnemyAI.cs
+
+Your hierarchy should show:
+--- MANAGERS ---
+├── LevelManager
+├── InputManager
+├── SelectionManager
+├── SpaceshipSpawner
+└── EnemyAI
+📋 STEP 16: CREATE GAMEPLAY CONTAINERS
+text
+
+═══════════════════════════════════════════════════════════════
+CREATE GAMEPLAY CONTAINER
+═══════════════════════════════════════════════════════════════
+
+1. Right-click in empty area of Hierarchy (not on any object)
+
+2. Select: Create Empty
+
+3. Rename to: --- GAMEPLAY ---
+
+4. Position: X=0, Y=0, Z=0
+
+5. Right-click on "--- GAMEPLAY ---"
+
+6. Select: Create Empty
+
+7. Rename to: LevelContainer
+   (This is where planets will spawn during the game)
+
+8. Right-click on "--- GAMEPLAY ---" again
+
+9. Select: Create Empty
+
+10. Rename to: ShipPool
+    (This is where spaceships will be managed)
+
+Your hierarchy should show:
+--- GAMEPLAY ---
+├── LevelContainer
+└── ShipPool
+
+═══════════════════════════════════════════════════════════════
+CREATE BACKGROUND CONTAINER
+═══════════════════════════════════════════════════════════════
+
+1. Right-click in empty area of Hierarchy
+
+2. Select: Create Empty
+
+3. Rename to: --- BACKGROUND ---
+
+4. Right-click on "--- BACKGROUND ---"
+
+5. Select: 2D Object > Sprites > Square
+
+6. Rename the "Square" to: SpaceBackground
+
+7. With SpaceBackground selected, in Inspector:
+   
+   Transform:
+   - Position: X=0, Y=0, Z=5 (Z=5 puts it BEHIND everything)
+   - Scale: X=30, Y=50, Z=1 (makes it big enough to fill screen)
+   
+   Sprite Renderer:
+   - Sprite: (leave as default square)
+   - Color: Click color box
+     * R = 5
+     * G = 5  
+     * B = 20
+     * A = 255
+   - Sorting Layer: Default (we'll change this later)
+   - Order in Layer: -100 (puts it behind everything)
+
+Your hierarchy should show:
+--- BACKGROUND ---
+└── SpaceBackground
+📋 STEP 17: CREATE GAMEPLAY UI CANVAS
+text
+
+═══════════════════════════════════════════════════════════════
+CREATE UI CANVAS
+═══════════════════════════════════════════════════════════════
+
+1. Right-click in empty area of Hierarchy
+
+2. Select: UI > Canvas
+
+3. Two objects created: Canvas and EventSystem
+
+4. Rename "Canvas" to: GameplayCanvas
+
+5. With GameplayCanvas selected, in Inspector:
+   
+   Canvas component:
+   - Render Mode: Screen Space - Overlay (default)
+   
+   Canvas Scaler component:
+   - UI Scale Mode: Scale With Screen Size
+   - Reference Resolution: X=1080, Y=1920
+   - Screen Match Mode: Match Width Or Height
+   - Match: 0.5 (slide to middle)
+
+═══════════════════════════════════════════════════════════════
+CREATE GAMEPLAY HUD (Top Bar)
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "GameplayCanvas"
+
+2. Select: Create Empty
+
+3. Rename to: GameplayUI
+
+4. Add Component: Canvas Group
+
+5. Add Component: GameplayUI (your script)
+
+6. With GameplayUI selected, set Rect Transform:
+   - Anchor: Click preset → Alt+Click "stretch-stretch" (fills screen)
+   - Left=0, Top=0, Right=0, Bottom=0
+
+NOW CREATE THE TOP BAR:
+
+7. Right-click on "GameplayUI"
+
+8. Select: Create Empty
+
+9. Rename to: TopBar
+
+10. Set Rect Transform:
+    - Anchor: Top-stretch (top row, middle option)
+    - Left=0, Right=0
+    - Pos Y = 0
+    - Height = 150
+
+CREATE LEVEL TEXT:
+
+11. Right-click on "TopBar"
+
+12. Select: UI > Text - TextMeshPro
+
+13. Rename to: LevelText
+
+14. Set Rect Transform:
+    - Anchor: Top-left
+    - Pos X = 150, Pos Y = -50
+    - Width = 300, Height = 60
+
+15. TextMeshPro settings:
+    - Text: "LEVEL 1"
+    - Font Size: 36
+    - Alignment: Left-Center
+    - Color: White
+
+CREATE TIMER TEXT:
+
+16. Right-click on "TopBar"
+
+17. Select: UI > Text - TextMeshPro
+
+18. Rename to: TimerText
+
+19. Set Rect Transform:
+    - Anchor: Top-center
+    - Pos X = 0, Pos Y = -50
+    - Width = 200, Height = 60
+
+20. TextMeshPro settings:
+    - Text: "00:00"
+    - Font Size: 36
+    - Alignment: Center
+    - Color: White
+
+CREATE PAUSE BUTTON:
+
+21. Right-click on "TopBar"
+
+22. Select: UI > Button - TextMeshPro
+
+23. Rename to: PauseButton
+
+24. Set Rect Transform:
+    - Anchor: Top-right
+    - Pos X = -80, Pos Y = -50
+    - Width = 100, Height = 100
+
+25. Expand PauseButton, click on "Text (TMP)"
+
+26. Change text to: "II" (pause symbol)
+
+27. Font Size: 48
+
+═══════════════════════════════════════════════════════════════
+CREATE ABILITY BUTTONS (Bottom)
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "GameplayUI"
+
+2. Select: Create Empty
+
+3. Rename to: AbilityBar
+
+4. Set Rect Transform:
+   - Anchor: Bottom-stretch
+   - Left=0, Right=0
+   - Pos Y = 0
+   - Height = 200
+
+CREATE FREEZE ABILITY BUTTON:
+
+5. Right-click on "AbilityBar"
+
+6. Select: UI > Button - TextMeshPro
+
+7. Rename to: FreezeButton
+
+8. Set Rect Transform:
+   - Anchor: Bottom-center
+   - Pos X = -200, Pos Y = 100
+   - Width = 120, Height = 120
+
+9. Change button text to: "❄️" or "FREEZE"
+
+CREATE SPEED ABILITY BUTTON:
+
+10. Right-click on "AbilityBar"
+
+11. Select: UI > Button - TextMeshPro
+
+12. Rename to: SpeedButton
+
+13. Set Rect Transform:
+    - Anchor: Bottom-center
+    - Pos X = 0, Pos Y = 100
+    - Width = 120, Height = 120
+
+14. Change button text to: "⚡" or "SPEED"
+
+CREATE SHIELD ABILITY BUTTON:
+
+15. Right-click on "AbilityBar"
+
+16. Select: UI > Button - TextMeshPro
+
+17. Rename to: ShieldButton
+
+18. Set Rect Transform:
+    - Anchor: Bottom-center
+    - Pos X = 200, Pos Y = 100
+    - Width = 120, Height = 120
+
+19. Change button text to: "🛡️" or "SHIELD"
+📋 STEP 18: CREATE PAUSE MENU UI
+text
+
+═══════════════════════════════════════════════════════════════
+CREATE PAUSE MENU
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "GameplayCanvas"
+
+2. Select: Create Empty
+
+3. Rename to: PauseMenuUI
+
+4. Add Component: Canvas Group
+
+5. Add Component: PauseMenuUI (your script)
+
+6. Set Rect Transform:
+   - Anchor: stretch-stretch (fill screen)
+   - Left=0, Top=0, Right=0, Bottom=0
+
+CREATE DARK OVERLAY:
+
+7. Right-click on "PauseMenuUI"
+
+8. Select: UI > Image
+
+9. Rename to: DarkOverlay
+
+10. Set Rect Transform:
+    - Anchor: stretch-stretch
+    - Left=0, Top=0, Right=0, Bottom=0
+
+11. Image settings:
+    - Color: Black with 50% transparency
+      * R=0, G=0, B=0, A=128
+
+CREATE PAUSE PANEL:
+
+12. Right-click on "PauseMenuUI"
+
+13. Select: UI > Image
+
+14. Rename to: PausePanel
+
+15. Set Rect Transform:
+    - Anchor: Center
+    - Pos X=0, Pos Y=0
+    - Width=600, Height=800
+
+16. Image Color: Dark blue or your choice
+
+CREATE PAUSE TITLE:
+
+17. Right-click on "PausePanel"
+
+18. Select: UI > Text - TextMeshPro
+
+19. Rename to: PauseTitle
+
+20. Set:
+    - Pos Y = 300
+    - Text: "PAUSED"
+    - Font Size: 64
+    - Alignment: Center
+
+CREATE RESUME BUTTON:
+
+21. Right-click on "PausePanel"
+
+22. Select: UI > Button - TextMeshPro
+
+23. Rename to: ResumeButton
+
+24. Set:
+    - Pos Y = 100
+    - Width=400, Height=80
+    - Text: "RESUME"
+
+CREATE RESTART BUTTON:
+
+25. Right-click on "PausePanel"
+
+26. Select: UI > Button - TextMeshPro
+
+27. Rename to: RestartButton
+
+28. Set:
+    - Pos Y = 0
+    - Width=400, Height=80
+    - Text: "RESTART"
+
+CREATE MAIN MENU BUTTON:
+
+29. Right-click on "PausePanel"
+
+30. Select: UI > Button - TextMeshPro
+
+31. Rename to: MainMenuButton
+
+32. Set:
+    - Pos Y = -100
+    - Width=400, Height=80
+    - Text: "MAIN MENU"
+
+HIDE PAUSE MENU BY DEFAULT:
+
+33. Click on "PauseMenuUI" in Hierarchy
+
+34. At the very top of Inspector, UNCHECK the checkbox
+    (This hides it - script will show it when paused)
+📋 STEP 19: CREATE LEVEL COMPLETE UI
+text
+
+═══════════════════════════════════════════════════════════════
+CREATE LEVEL COMPLETE SCREEN
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "GameplayCanvas"
+
+2. Select: Create Empty
+
+3. Rename to: LevelCompleteUI
+
+4. Add Component: Canvas Group
+
+5. Add Component: LevelCompleteUI (your script)
+
+6. Set Rect Transform: stretch-stretch (fill screen)
+
+CREATE DARK OVERLAY:
+
+7. Right-click on "LevelCompleteUI"
+
+8. Select: UI > Image
+
+9. Rename to: DarkOverlay
+
+10. stretch-stretch, Color: Black A=128
+
+CREATE WIN PANEL:
+
+11. Right-click on "LevelCompleteUI"
+
+12. Select: UI > Image
+
+13. Rename to: WinPanel
+
+14. Center, Width=700, Height=900
+
+CREATE WIN TITLE:
+
+15. Right-click on "WinPanel"
+
+16. UI > Text - TextMeshPro
+
+17. Rename to: WinTitle
+
+18. Text: "LEVEL COMPLETE!"
+    Pos Y = 350, Font Size: 48
+
+CREATE STAR IMAGES (3 stars):
+
+19. Right-click on "WinPanel"
+
+20. Select: Create Empty
+
+21. Rename to: StarsContainer
+
+22. Pos Y = 200, Width=400, Height=100
+
+23. Right-click on "StarsContainer"
+
+24. UI > Image
+
+25. Rename to: Star1
+
+26. Pos X = -120, Width=100, Height=100
+
+27. Duplicate Star1 (Ctrl+D), rename to Star2, Pos X = 0
+
+28. Duplicate again, rename to Star3, Pos X = 120
+
+CREATE REWARDS TEXT:
+
+29. Right-click on "WinPanel"
+
+30. UI > Text - TextMeshPro
+
+31. Rename to: CoinsEarnedText
+
+32. Pos Y = 50, Text: "+100 Coins"
+
+33. Duplicate, rename to DiamondsEarnedText
+
+34. Pos Y = 0, Text: "+5 Diamonds"
+
+CREATE BUTTONS:
+
+35. Right-click on "WinPanel"
+
+36. UI > Button - TextMeshPro
+
+37. Rename to: NextLevelButton
+
+38. Pos Y = -150, Text: "NEXT LEVEL"
+
+39. Duplicate, rename to ReplayButton
+
+40. Pos Y = -250, Text: "REPLAY"
+
+41. Duplicate, rename to MainMenuButton
+
+42. Pos Y = -350, Text: "MAIN MENU"
+
+HIDE BY DEFAULT:
+
+43. Uncheck LevelCompleteUI in Inspector
+📋 STEP 20: VERIFY GAMEPLAY SCENE HIERARCHY
+text
+
+═══════════════════════════════════════════════════════════════
+YOUR COMPLETE GAMEPLAY SCENE SHOULD LOOK LIKE:
+═══════════════════════════════════════════════════════════════
+
+📦 GameplayScene
+│
+├── 📷 Main Camera
+│
+├── 🎮 --- MANAGERS ---
+│   ├── LevelManager
+│   ├── InputManager
+│   ├── SelectionManager
+│   ├── SpaceshipSpawner
+│   └── EnemyAI
+│
+├── 🌍 --- GAMEPLAY ---
+│   ├── LevelContainer
+│   └── ShipPool
+│
+├── 🎨 --- BACKGROUND ---
+│   └── SpaceBackground
+│
+├── 📱 GameplayCanvas
+│   ├── GameplayUI
+│   │   ├── TopBar
+│   │   │   ├── LevelText
+│   │   │   ├── TimerText
+│   │   │   └── PauseButton
+│   │   └── AbilityBar
+│   │       ├── FreezeButton
+│   │       ├── SpeedButton
+│   │       └── ShieldButton
+│   │
+│   ├── PauseMenuUI (hidden)
+│   │   ├── DarkOverlay
+│   │   └── PausePanel
+│   │       ├── PauseTitle
+│   │       ├── ResumeButton
+│   │       ├── RestartButton
+│   │       └── MainMenuButton
+│   │
+│   └── LevelCompleteUI (hidden)
+│       ├── DarkOverlay
+│       └── WinPanel
+│           ├── WinTitle
+│           ├── StarsContainer
+│           │   ├── Star1
+│           │   ├── Star2
+│           │   └── Star3
+│           ├── CoinsEarnedText
+│           ├── DiamondsEarnedText
+│           ├── NextLevelButton
+│           ├── ReplayButton
+│           └── MainMenuButton
+│
+└── 🎯 EventSystem
+
+═══════════════════════════════════════════════════════════════
+SAVE THE SCENE
+═══════════════════════════════════════════════════════════════
+
+Press Ctrl+S to save!
+📋 STEP 21: CREATE PLANET PREFAB
+Now let's create the most important gameplay object - the Planet!
+
+text
+
+═══════════════════════════════════════════════════════════════
+CREATE PLANET GAMEOBJECT
+═══════════════════════════════════════════════════════════════
+
+1. Make sure you're in GameplayScene
+
+2. Right-click in Hierarchy empty area
+
+3. Select: 2D Object > Sprites > Circle
+
+4. A circle appears in the scene
+
+5. Rename to: Planet
+
+6. With Planet selected, in Inspector:
+   
+   Transform:
+   - Position: X=0, Y=0, Z=0
+   - Scale: X=2, Y=2, Z=1 (makes it bigger)
+
+   Sprite Renderer:
+   - Sprite: (circle - default)
+   - Color: Gray (R=150, G=150, B=150) - neutral color
+   - Sorting Layer: Default
+   - Order in Layer: 0
+
+═══════════════════════════════════════════════════════════════
+ADD PLANET COMPONENTS
+═══════════════════════════════════════════════════════════════
+
+1. With Planet selected, click "Add Component"
+
+2. Search: Circle Collider 2D
+
+3. Add it
+
+4. In Circle Collider 2D:
+   - Is Trigger: CHECK this box ✓
+   - Radius: 0.5
+
+5. Click "Add Component" again
+
+6. Search: Planet
+
+7. Add "Planet" script
+
+═══════════════════════════════════════════════════════════════
+CREATE SHIP COUNT TEXT (Child of Planet)
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "Planet" in Hierarchy
+
+2. Select: Create Empty
+
+3. Rename to: ShipCountDisplay
+
+4. With ShipCountDisplay selected, Add Component: TextMeshPro - Text
+   (NOT TextMeshPro - Text (UI), the regular 3D one)
+
+   If you don't see it, do this:
+   - Add Component
+   - Search: TextMeshPro
+   - Click "TextMeshPro - Text" (the one WITHOUT "UI")
+
+5. If import popup appears, click "Import TMP Essentials"
+
+6. Set TextMeshPro component:
+   - Text: "50"
+   - Font Size: 8
+   - Alignment: Center
+   - Color: White
+
+7. Set Transform:
+   - Position: X=0, Y=0, Z=-1 (Z=-1 puts text in front of planet)
+   - Scale: X=0.5, Y=0.5, Z=0.5
+
+═══════════════════════════════════════════════════════════════
+CREATE GLOW OUTLINE (Child of Planet)
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "Planet" in Hierarchy
+
+2. Select: 2D Object > Sprites > Circle
+
+3. Rename to: GlowOutline
+
+4. Set Transform:
+   - Position: X=0, Y=0, Z=1 (Z=1 puts it behind planet)
+   - Scale: X=1.2, Y=1.2, Z=1 (slightly bigger than planet)
+
+5. Sprite Renderer:
+   - Color: White with transparency (R=255, G=255, B=255, A=100)
+   - Order in Layer: -1 (behind main planet sprite)
+
+═══════════════════════════════════════════════════════════════
+PLANET HIERARCHY SHOULD LOOK LIKE:
+═══════════════════════════════════════════════════════════════
+
+Planet
+├── ShipCountDisplay (TextMeshPro showing "50")
+└── GlowOutline (larger circle behind)
+
+═══════════════════════════════════════════════════════════════
+TURN PLANET INTO PREFAB
+═══════════════════════════════════════════════════════════════
+
+1. In Project window, go to: Assets > Prefabs > Planets
+   (Create the Planets folder if it doesn't exist)
+
+2. DRAG "Planet" from Hierarchy
+
+3. DROP into the Prefabs/Planets folder
+
+4. Planet turns BLUE in Hierarchy (it's now a prefab!)
+
+5. In Project window you now have: Planet.prefab
+
+6. DELETE the Planet from Hierarchy (we'll spawn it via script)
+   - Right-click on Planet in Hierarchy
+   - Delete
+
+7. Press Ctrl+S to save
+📋 STEP 22: CREATE SPACESHIP PREFAB
+text
+
+═══════════════════════════════════════════════════════════════
+CREATE SPACESHIP GAMEOBJECT
+═══════════════════════════════════════════════════════════════
+
+1. Right-click in Hierarchy empty area
+
+2. Select: 2D Object > Sprites > Square
+   (Or Triangle if you prefer a ship shape)
+
+3. Rename to: Spaceship
+
+4. With Spaceship selected, in Inspector:
+   
+   Transform:
+   - Position: X=0, Y=0, Z=0
+   - Rotation: X=0, Y=0, Z=0
+   - Scale: X=0.3, Y=0.5, Z=1 (small rectangular ship)
+
+   Sprite Renderer:
+   - Color: Cyan/Blue (R=0, G=200, B=255) - player color
+   - Sorting Layer: Default
+   - Order in Layer: 5 (in front of planets)
+
+═══════════════════════════════════════════════════════════════
+ADD SPACESHIP COMPONENTS
+═══════════════════════════════════════════════════════════════
+
+1. Add Component: Circle Collider 2D
+   - Is Trigger: CHECK ✓
+   - Radius: 0.25
+
+2. Add Component: Spaceship (your script)
+
+═══════════════════════════════════════════════════════════════
+ADD TRAIL EFFECT (Makes ships look cool!)
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "Spaceship" in Hierarchy
+
+2. Select: Effects > Trail
+
+3. A Trail Renderer is added as child
+
+4. Click on "Trail" child object
+
+5. In Inspector, Trail Renderer component:
+   - Time: 0.3 (trail lasts 0.3 seconds)
+   - Start Width: 0.2
+   - End Width: 0
+   - Color: Click the gradient bar
+     * Left color: Cyan (R=0, G=200, B=255, A=255)
+     * Right color: Cyan transparent (R=0, G=200, B=255, A=0)
+
+═══════════════════════════════════════════════════════════════
+SPACESHIP HIERARCHY SHOULD LOOK LIKE:
+═══════════════════════════════════════════════════════════════
+
+Spaceship
+└── Trail
+
+═══════════════════════════════════════════════════════════════
+TURN SPACESHIP INTO PREFAB
+═══════════════════════════════════════════════════════════════
+
+1. In Project window, go to: Assets > Prefabs > Ships
+   (Create Ships folder if needed)
+
+2. DRAG "Spaceship" from Hierarchy
+
+3. DROP into Prefabs/Ships folder
+
+4. Spaceship turns BLUE
+
+5. DELETE Spaceship from Hierarchy
+
+6. Press Ctrl+S to save
+📋 STEP 23: CONNECT PREFABS TO MANAGERS
+Now we need to tell the managers about our prefabs!
+
+text
+
+═══════════════════════════════════════════════════════════════
+CONNECT PLANET PREFAB TO LEVEL MANAGER
+═══════════════════════════════════════════════════════════════
+
+1. In Hierarchy, click on "LevelManager" (under --- MANAGERS ---)
+
+2. In Inspector, find the LevelManager script
+
+3. Find field: "Planet Prefab"
+
+4. In Project window, find: Assets/Prefabs/Planets/Planet.prefab
+
+5. DRAG Planet.prefab from Project
+
+6. DROP onto "Planet Prefab" field in Inspector
+
+═══════════════════════════════════════════════════════════════
+CONNECT SPACESHIP PREFAB TO SPACESHIP SPAWNER
+═══════════════════════════════════════════════════════════════
+
+1. In Hierarchy, click on "SpaceshipSpawner"
+
+2. In Inspector, find SpaceshipSpawner script
+
+3. Find field: "Spaceship Prefab"
+
+4. Drag Assets/Prefabs/Ships/Spaceship.prefab
+
+5. Drop onto "Spaceship Prefab" field
+
+═══════════════════════════════════════════════════════════════
+CONNECT INPUT MANAGER TO CAMERA
+═══════════════════════════════════════════════════════════════
+
+1. In Hierarchy, click on "InputManager"
+
+2. In Inspector, find InputManager script
+
+3. Find field: "Main Camera"
+
+4. DRAG "Main Camera" from Hierarchy
+
+5. DROP onto "Main Camera" field
+
+═══════════════════════════════════════════════════════════════
+SAVE EVERYTHING
+═══════════════════════════════════════════════════════════════
+
+Press Ctrl+S to save the scene!
+📋 STEP 24: CREATE PLANET DATA (ScriptableObjects)
+text
+
+═══════════════════════════════════════════════════════════════
+WHAT IS A SCRIPTABLEOBJECT?
+═══════════════════════════════════════════════════════════════
+
+ScriptableObjects are data containers. We use them to store:
+- Planet stats (production rate, starting ships, etc.)
+- Level configurations
+- Ship skin data
+
+═══════════════════════════════════════════════════════════════
+CREATE EARTH PLANET DATA
+═══════════════════════════════════════════════════════════════
+
+1. In Project window, go to: Assets > ScriptableObjects > Planets
+   (Create folders if they don't exist)
+
+2. Right-click in Planets folder
+
+3. Select: Create > SpaceConquest > Planet Data
+   (This option appears because of PlanetData.cs script)
+
+   If you DON'T see this option:
+   - The PlanetData.cs script might have errors
+   - Open Console (Window > General > Console)
+   - Fix any red errors first
+
+
+ok ?

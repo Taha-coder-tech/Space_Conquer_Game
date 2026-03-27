@@ -1,0 +1,875 @@
+================================================================================
+SPACE CONQUEST - COMPLETE GAME DESIGN DOCUMENT
+================================================================================
+
+PROJECT TYPE: Mobile Strategy Game (State.io Clone)
+PLATFORM: Unity (iOS/Android)
+GENRE: Real-time Strategy, Casual, Planet Conquest
+
+
+================================================================================
+GAME CONCEPT & CORE IDEA
+================================================================================
+
+ELEVATOR PITCH:
+Space Conquest is a fast-paced planet conquest game where players capture 
+planets by sending ships, manage resources, and compete against AI enemies. 
+Inspired by State.io, the game features simple drag-and-drop controls, 
+progressive difficulty, and extensive meta-game systems.
+
+CORE GAMEPLAY LOOP:
+1. Start level with one planet producing ships
+2. Drag from your planet to enemy/neutral planets to attack
+3. Capture all enemy planets to win
+4. Earn coins and diamonds
+5. Upgrade abilities and unlock content
+6. Progress through increasingly difficult levels
+
+TARGET AUDIENCE:
+- Casual mobile gamers
+- Strategy game fans
+- Ages 10+
+- Session length: 2-5 minutes per level
+
+
+================================================================================
+GAME MECHANICS & SYSTEMS
+================================================================================
+
+1. PLANET SYSTEM
+----------------
+
+PLANET TYPES:
+- Player Planets (Blue): Produce ships, controlled by player
+- Enemy Planets (Red/Orange/Purple/Green): AI-controlled, produce ships
+- Neutral Planets (Gray): Don't produce ships, easier to capture
+
+PLANET PROPERTIES:
+- Owner: Who controls the planet
+- Ship Count: Current number of ships on planet
+- Production Rate: How fast ships are produced (varies by planet size)
+- Max Ships: Maximum capacity (prevents infinite stacking)
+- Size: Small/Medium/Large (affects production rate and starting ships)
+
+PLANET PRODUCTION:
+- Only owned planets produce ships (NOT neutral)
+- Production stops while sending ships (State.io style)
+- Production rate affected by:
+  * Planet size (larger = faster)
+  * Player upgrades (production speed upgrade)
+  * Enemy difficulty multiplier (increases with level)
+- Ships produced one at a time at regular intervals
+
+PLANET DATA (ScriptableObject):
+- Planet Name (Earth, Mars, Jupiter, etc.)
+- Visual Model/Sprite
+- Size Category
+- Starting Ships (for owned/neutral)
+- Production Rate
+- Max Ship Capacity
+- Rotation Speed (visual)
+
+
+2. SHIP SYSTEM
+--------------
+
+SHIP BEHAVIOR:
+- Travel from source planet to target planet
+- Move in straight line at constant speed
+- Speed affected by player upgrades
+- Different visual skins available
+
+SHIP COMBAT:
+- Same owner: Ships join the planet (reinforcement)
+- Different owner: Ships fight 1:1 with planet's ships
+- When planet reaches 0 ships: Planet is captured
+- Captured planet changes color immediately
+
+SHIP SPAWNING:
+- Object pooling for performance (reuse destroyed ships)
+- Spawn offset from planet center
+- Continuous stream when dragging (State.io style)
+- Visual trail effect
+
+SHIP SKINS:
+- Unlockable through cards/shop
+- Different rarities (Common to Legendary)
+- Purely cosmetic
+- Applied to all player ships
+
+
+3. INPUT SYSTEM
+---------------
+
+CONTROLS:
+- Click/Tap on player planet: Select planet
+- Drag to another planet: Send ships
+- Drag over multiple player planets: Multi-select
+- Tap on own planet while sending: Stop sending
+- Release on target: Execute attack
+
+MULTI-SELECT:
+- Drag over multiple player planets to select them
+- All selected planets attack the same target
+- Visual feedback (glow/highlight on selected planets)
+- Allows coordinated attacks
+
+DRAG LINE:
+- Visual line from source to cursor while dragging
+- Color changes based on valid/invalid target
+- Helps player aim attacks
+
+
+4. AI SYSTEM
+------------
+
+AI DIFFICULTY LEVELS:
+- Easy: Slow reactions, poor targeting
+- Medium: Balanced behavior
+- Hard: Fast reactions, smart targeting
+- Scales with level number
+
+AI BEHAVIORS:
+- Attack Weakest: Target planets with fewest ships
+- Attack Nearest: Target closest planets
+- Defend: Reinforce own planets under attack
+- Expand: Capture neutral planets
+- Coordinate: Multiple planets attack same target
+
+AI DECISION MAKING:
+- Evaluates all possible actions
+- Scores each action based on:
+  * Ship advantage
+  * Distance
+  * Strategic value
+  * Current threats
+- Executes highest-scoring action
+- Re-evaluates periodically
+
+AI PRODUCTION MULTIPLIER:
+- Increases with level number
+- Makes enemies produce ships faster
+- Balances difficulty progression
+
+
+5. LEVEL SYSTEM
+---------------
+
+LEVEL GENERATION:
+- Procedurally generated layouts
+- Planet count increases with level (4-8 planets)
+- Enemy count increases (2-4 enemies)
+- Planet distribution:
+  * 1 Player planet (always Earth or equipped planet)
+  * 2-4 Enemy planets
+  * 1-3 Neutral planets
+
+LEVEL DIFFICULTY SCALING:
+- More planets
+- More enemies
+- Faster enemy production
+- Smarter AI
+- Less starting ships for player
+
+LEVEL COMPLETION:
+- Win: Destroy all enemy planets
+- Lose: Player has 0 planets AND 0 ships in flight
+- Time tracking for star rating
+- Ships remaining tracked for rewards
+
+STAR RATING (1-3 stars):
+Based on:
+- Time taken (faster = better)
+- Ships remaining (more = better)
+- Level difficulty bonus
+Calculation:
+- 3 stars: Score > 75%
+- 2 stars: Score > 45%
+- 1 star: Level completed
+
+BONUS LEVELS:
+- Appear every 4-8 levels randomly
+- 90 second time limit
+- Capture as many planets as possible
+- Rewards based on planets captured
+- No failure condition (time runs out)
+
+
+6. ECONOMY SYSTEM
+-----------------
+
+CURRENCIES:
+
+A. COINS (Soft Currency):
+- Earned from:
+  * Completing levels (30-80 coins based on stars)
+  * Ships remaining bonus (+1 coin per ship)
+  * Daily rewards
+  * Chests
+  * Cards
+  * Spin wheel
+- Used for:
+  * Upgrades (100-1000+ coins)
+  * Bronze chests (250 coins)
+  * Continue after losing (1000 coins)
+  * Shop items
+
+B. DIAMONDS (Hard Currency):
+- Earned from:
+  * Level completion (1-3 diamonds)
+  * Every 5th level bonus (5-10 diamonds)
+  * Random bonus (30% chance, 1-5 diamonds)
+  * Daily rewards
+  * Chests
+  * Cards
+  * Spin wheel
+  * IAP (real money)
+- Used for:
+  * Premium chests (60-600 diamonds)
+  * Ability uses (100 diamonds)
+  * Shop items
+  * Continue after losing (alternative to coins)
+
+REWARD CALCULATIONS:
+- Level Win: Base coins (30/50/80) + ships remaining
+- Level Win: Random diamonds (1-3) + bonuses
+- Bonus Level: 25 coins per planet + 2 diamonds per planet
+- Card Progress: 15/25/40% based on stars
+
+
+7. UPGRADE SYSTEM
+-----------------
+
+THREE UPGRADE TYPES:
+
+A. SHIP SPEED:
+- Increases spaceship travel speed
+- +5% per level
+- Max level: 20
+- Cost: 100 coins base, 1.5x multiplier per level
+- Effect: Ships reach targets faster
+
+B. STARTING SHIPS:
+- Start each level with more ships
+- +2 ships per level
+- Max level: 20
+- Cost: 80 coins base, 1.4x multiplier per level
+- Effect: Easier early game
+
+C. PRODUCTION SPEED:
+- Planets produce ships faster
+- +5% per level
+- Max level: 20
+- Cost: 120 coins base, 1.6x multiplier per level
+- Effect: More ships over time
+
+UPGRADE COSTS:
+- Exponential scaling: BaseCost × (Multiplier ^ CurrentLevel)
+- Example: Level 5 Ship Speed = 100 × (1.5^5) = 759 coins
+- Total cost to max all upgrades: ~100,000+ coins
+
+
+8. ABILITY SYSTEM
+-----------------
+
+THREE SPECIAL ABILITIES:
+
+A. FREEZE:
+- Effect: Stop all enemy ships for 5 seconds
+- Cooldown: 30 seconds
+- Use: Defensive, stop enemy attacks
+- Unlock Cost: 1200 coins or 120 diamonds
+- Per-Use Cost: 1000 coins or 100 diamonds
+
+B. SPEED BOOST:
+- Effect: Double player ship speed for 10 seconds
+- Cooldown: 45 seconds
+- Use: Offensive, quick attacks
+- Unlock Cost: 1200 coins or 120 diamonds
+- Per-Use Cost: 1000 coins or 100 diamonds
+
+C. SHIELD:
+- Effect: Protect player planets for 8 seconds
+- Cooldown: 60 seconds
+- Use: Defensive, prevent captures
+- Unlock Cost: 1200 coins or 120 diamonds
+- Per-Use Cost: 1000 coins or 100 diamonds
+
+ABILITY MECHANICS:
+- Must be unlocked before use
+- Limited uses (purchased with coins/diamonds or earned from cards)
+- Visual effects when active
+- Can be used during gameplay
+- Strategic timing important
+
+
+9. CARD SYSTEM
+--------------
+
+CARD PROGRESS:
+- Progress bar fills by completing levels
+- 1 star: +15% progress
+- 2 stars: +25% progress
+- 3 stars: +40% progress
+- Bonus level: +50% progress
+- At 100%: Card selection opens
+
+CARD SELECTION:
+- 4 cards shown face-down
+- 1 free pick
+- Additional picks with ads
+- Cards have different rarities
+
+CARD RARITIES & CHANCES:
+- Common (45%): 20-50 coins
+- Uncommon (28%): 80-150 coins, 1-3 diamonds
+- Rare (18%): 200-400 coins, 5-8 diamonds, possible ability
+- Epic (7%): 300-600 coins, 15-25 diamonds, possible skin/ability
+- Legendary (2%): 500-1000 coins, 50-100 diamonds, guaranteed skin/ability
+
+CARD REWARDS:
+- Coins only
+- Diamonds only
+- Coins + Diamonds
+- Ability uses (1-2 uses)
+- Ship skins (Epic+ only)
+
+
+10. CHEST SYSTEM
+----------------
+
+FOUR CHEST TYPES:
+
+A. BRONZE CHEST:
+- Cost: 250 coins
+- Contains: 3 cards
+- Guaranteed: Common rarity
+- Chances: 70% Common, 25% Uncommon, 5% Rare
+
+B. SILVER CHEST:
+- Cost: 60 diamonds
+- Contains: 4 cards
+- Guaranteed: Rare rarity
+- Chances: 40% Common, 35% Uncommon, 20% Rare, 5% Epic
+
+C. GOLD CHEST:
+- Cost: 180 diamonds
+- Contains: 5 cards
+- Guaranteed: Epic rarity
+- Chances: 20% Common, 30% Uncommon, 30% Rare, 18% Epic, 2% Legendary
+
+D. LEGENDARY CHEST:
+- Cost: 600 diamonds
+- Contains: 6 cards
+- Guaranteed: Legendary rarity
+- Chances: 10% Common, 20% Uncommon, 30% Rare, 30% Epic, 10% Legendary
+
+CHEST MECHANICS:
+- Purchase with coins or diamonds
+- Opens immediately
+- All cards revealed at once
+- Rewards granted automatically
+
+
+11. SHOP SYSTEM
+---------------
+
+SHOP TABS:
+
+A. COINS TAB:
+- Coin bundles purchasable with real money
+- Small: 1000 coins ($0.99)
+- Medium: 5000 coins ($4.99)
+- Large: 15000 coins ($9.99)
+- Mega: 50000 coins ($19.99)
+
+B. DIAMONDS TAB:
+- Diamond bundles purchasable with real money
+- Small: 100 diamonds ($0.99)
+- Medium: 500 diamonds ($4.99)
+- Large: 1500 diamonds ($9.99)
+- Mega: 5000 diamonds ($19.99)
+
+C. IAP TAB:
+- Special offers
+- Starter pack
+- VIP pass
+- Remove ads
+- Double rewards
+
+D. CHESTS TAB:
+- All chest types available
+- Purchase with coins/diamonds
+- Visual preview of contents
+
+
+12. DAILY REWARD SYSTEM
+------------------------
+
+7-DAY CALENDAR:
+- Day 1: 50 coins
+- Day 2: 100 coins
+- Day 3: 5 diamonds
+- Day 4: 200 coins
+- Day 5: 10 diamonds
+- Day 6: 300 coins
+- Day 7: 50 diamonds + 500 coins (jackpot)
+
+MECHANICS:
+- Claim once per day
+- Streak tracking (consecutive days)
+- Missed day resets streak
+- Visual calendar showing progress
+- Timer showing time until next reward
+
+
+13. SPIN WHEEL SYSTEM
+---------------------
+
+WHEEL SEGMENTS (8 total):
+- 500 Coins (30% chance)
+- 1000 Coins (20% chance)
+- 10 Diamonds (15% chance)
+- 25 Diamonds (10% chance)
+- Freeze Ability x1 (10% chance)
+- Speed Boost x1 (8% chance)
+- Shield x1 (5% chance)
+- 100 Diamonds (2% chance - jackpot)
+
+SPIN MECHANICS:
+- 1 free spin per day
+- Additional spins with ads
+- Animated wheel rotation
+- Tick sound as wheel spins
+- Result popup with reward
+
+
+14. SAVE SYSTEM
+---------------
+
+DATA SAVED:
+- Player Progress:
+  * Current level
+  * Highest level unlocked
+  * Stars earned per level
+  * Total stars
+  
+- Currency:
+  * Coins
+  * Diamonds
+  
+- Upgrades:
+  * Ship Speed level
+  * Starting Ships level
+  * Production Speed level
+  
+- Abilities:
+  * Unlocked status
+  * Remaining uses
+  
+- Cards:
+  * Progress percentage
+  * Current cards (if ready)
+  * Picks remaining
+  
+- Daily Rewards:
+  * Last claim time
+  * Current streak
+  * Current day
+  
+- Spin Wheel:
+  * Last spin time
+  * Free spins remaining
+  
+- Shop:
+  * Purchased items
+  * Owned skins
+  
+- Settings:
+  * Music enabled/volume
+  * SFX enabled/volume
+  * Notifications enabled
+  * Vibration enabled
+
+SAVE METHOD:
+- PlayerPrefs for simple data
+- JSON serialization for complex data
+- Auto-save on:
+  * Level completion
+  * Purchase
+  * Settings change
+  * App pause/quit
+
+
+15. AUDIO SYSTEM
+----------------
+
+MUSIC TRACKS:
+- Main Menu Theme
+- Gameplay Theme
+- Victory Theme
+- Defeat Theme
+
+SOUND EFFECTS:
+- UI:
+  * Button click
+  * Tab switch
+  * Popup open/close
+  * Error sound
+  
+- Gameplay:
+  * Ship launch
+  * Planet capture
+  * Ship arrival
+  * Combat sounds
+  
+- Rewards:
+  * Coin collect
+  * Diamond collect
+  * Level complete
+  * Star earned
+  * Chest open
+  * Card flip
+  
+- Abilities:
+  * Freeze activation
+  * Speed boost activation
+  * Shield activation
+  
+- Shop:
+  * Purchase success
+  * Upgrade complete
+
+AUDIO SETTINGS:
+- Music on/off toggle
+- SFX on/off toggle
+- Music volume slider (0-100%)
+- SFX volume slider (0-100%)
+- Persistent across sessions
+
+
+================================================================================
+USER INTERFACE DESIGN
+================================================================================
+
+SCREEN FLOW:
+1. Splash Screen → Main Menu
+2. Main Menu → Level Select / Shop / Upgrades / Settings
+3. Level Select → Gameplay
+4. Gameplay → Pause Menu / Level Complete / Level Failed
+5. Level Complete → Cards (if ready) → Next Level
+6. Level Failed → Retry / Continue / Main Menu
+
+MAIN MENU:
+- Play button (large, center)
+- Shop button
+- Upgrades button
+- Settings button
+- Daily reward indicator
+- Spin wheel indicator
+- Currency display (coins/diamonds)
+- Level progress display
+
+GAMEPLAY HUD:
+- Planet ship counts (on planets)
+- Planet colors (owner indication)
+- Ability buttons (bottom)
+- Pause button (top right)
+- Currency display (top)
+- Level number (top left)
+
+LEVEL COMPLETE SCREEN:
+- Star rating (animated)
+- Coins earned
+- Diamonds earned
+- Next level button
+- Replay button
+- Main menu button
+
+LEVEL FAILED SCREEN:
+- "Level Failed" message
+- Consolation coins
+- Retry button
+- Continue options:
+  * With coins (1000 coins)
+  * With ad (free)
+  * Continues remaining (max 3)
+- Main menu button
+
+PAUSE MENU:
+- Resume button
+- Restart button
+- Settings button
+- Main menu button
+- Audio toggles
+- Current level display
+
+SHOP INTERFACE:
+- Tab navigation (Coins/Diamonds/IAP/Chests)
+- Item grid display
+- Purchase buttons
+- Currency display
+- Close button
+
+UPGRADE INTERFACE:
+- Three upgrade cards
+- Current level display
+- Current value display
+- Next value display
+- Cost display
+- Progress bar
+- Upgrade button
+- Currency display
+
+CARD SELECTION:
+- 4 face-down cards
+- Flip animation on selection
+- Picks remaining counter
+- Extra pick with ad button
+- Close button (after picks used)
+
+DAILY REWARD:
+- 7-day calendar
+- Current day highlighted
+- Claimed days marked
+- Streak counter
+- Claim button
+- Timer until next reward
+
+SPIN WHEEL:
+- Rotating wheel (8 segments)
+- Pointer indicator
+- Spin button (free/ad)
+- Free spins counter
+- Result popup
+- Close button
+
+
+================================================================================
+VISUAL DESIGN
+================================================================================
+
+ART STYLE:
+- Colorful, vibrant space theme
+- Simple, clean UI
+- Cartoon/casual aesthetic
+- Particle effects for actions
+- Smooth animations
+
+PLANET VISUALS:
+- Spherical 3D models or 2D sprites
+- Rotating animation
+- Glow effect based on owner
+- Ship count text overlay
+- Size variation (small/medium/large)
+
+SHIP VISUALS:
+- Simple spaceship sprites
+- Trail effect
+- Different skins available
+- Color matches owner
+
+COLOR SCHEME:
+- Player: Blue (#4D7FFF)
+- Enemy 1: Red (#FF4D4D)
+- Enemy 2: Orange (#FF7F00)
+- Enemy 3: Purple (#9933CC)
+- Enemy 4: Green (#33CC33)
+- Neutral: Gray (#B3B3B3)
+
+UI COLORS:
+- Primary: Dark blue/purple space theme
+- Accent: Bright cyan/gold
+- Success: Green
+- Warning: Orange
+- Error: Red
+- Rarity colors match card system
+
+
+================================================================================
+TECHNICAL ARCHITECTURE
+================================================================================
+
+DESIGN PATTERNS:
+- Singleton: Managers (GameManager, LevelManager, etc.)
+- Object Pooling: Spaceships (performance optimization)
+- Observer: Events system (GameEvents)
+- ScriptableObject: Data containers (PlanetData, LevelData)
+- State Machine: Game states (Loading, Playing, Paused, Won, Lost)
+
+FOLDER STRUCTURE:
+Assets/
+├── Scripts/
+│   ├── Core/           (GameManager, InputManager, etc.)
+│   ├── Gameplay/       (Planet, Spaceship, AI, etc.)
+│   ├── Managers/       (LevelManager, AudioManager, etc.)
+│   ├── Economy/        (Currency, Upgrades, Shop, etc.)
+│   ├── UI/             (All UI screens)
+│   ├── Data/           (ScriptableObjects)
+│   └── Utilities/      (Helper classes, extensions)
+├── Prefabs/
+│   ├── Planets/
+│   ├── Ships/
+│   ├── UI/
+│   └── Effects/
+├── ScriptableObjects/
+│   ├── Planets/
+│   ├── Levels/
+│   └── Shop/
+├── Scenes/
+│   ├── MainMenu
+│   └── Gameplay
+├── Art/
+│   ├── Sprites/
+│   ├── Textures/
+│   └── Models/
+├── Audio/
+│   ├── Music/
+│   └── SFX/
+└── Fonts/
+
+KEY SYSTEMS:
+1. GameManager: Central game controller
+2. LevelManager: Level loading and generation
+3. InputManager: Touch/mouse input handling
+4. SpaceshipSpawner: Object pooling for ships
+5. EnemyAI: AI decision making
+6. CurrencyManager: Economy management
+7. UpgradeManager: Player progression
+8. AbilityManager: Special abilities
+9. CardManager: Card reward system
+10. ChestManager: Chest system
+11. ShopManager: Shop functionality
+12. DailyRewardManager: Daily rewards
+13. SpinWheelManager: Spin wheel
+14. AudioManager: Sound and music
+15. SaveManager: Data persistence
+16. UIManager: UI navigation
+
+
+================================================================================
+MONETIZATION STRATEGY
+================================================================================
+
+FREE-TO-PLAY MODEL:
+
+REVENUE STREAMS:
+1. In-App Purchases (IAP):
+   - Currency bundles (coins/diamonds)
+   - Special offers
+   - Remove ads
+   - VIP pass
+   
+2. Rewarded Video Ads:
+   - Extra card picks
+   - Spin wheel spins
+   - Continue after losing
+   - Double rewards
+   
+3. Interstitial Ads:
+   - Between levels (every 3-5 levels)
+   - After losing
+   - Optional (can be removed with IAP)
+
+PLAYER RETENTION:
+- Daily rewards (login incentive)
+- Streak system (consecutive days)
+- Progressive difficulty (always challenging)
+- Upgrade system (long-term goals)
+- Collection (skins, abilities)
+- Leaderboards (future feature)
+
+BALANCE:
+- Generous free currency
+- Ads are optional (not forced)
+- No pay-to-win mechanics
+- Skill-based gameplay
+- Fair progression curve
+
+
+================================================================================
+FUTURE FEATURES & EXPANSIONS
+================================================================================
+
+PLANNED FEATURES:
+1. Multiplayer:
+   - Real-time PvP battles
+   - Tournaments
+   - Leaderboards
+   - Clan system
+   
+2. More Content:
+   - New planets
+   - New abilities
+   - Special events
+   - Seasonal themes
+   
+3. Meta-Game:
+   - Planet collection
+   - Achievement system
+   - Missions/quests
+   - Battle pass
+   
+4. Social Features:
+   - Friend system
+   - Gifting
+   - Spectate mode
+   - Replays
+
+
+================================================================================
+DEVELOPMENT TIMELINE
+================================================================================
+
+PHASE 1: CORE GAMEPLAY (COMPLETE)
+- All 47 scripts implemented
+- Planet system
+- Ship system
+- Input system
+- AI system
+- Level generation
+
+PHASE 2: ECONOMY & PROGRESSION (COMPLETE)
+- Currency system
+- Upgrade system
+- Ability system
+- Save system
+
+PHASE 3: REWARDS & MONETIZATION (COMPLETE)
+- Card system
+- Chest system
+- Shop system
+- Daily rewards
+- Spin wheel
+
+PHASE 4: UI & POLISH (COMPLETE)
+- All UI screens
+- Animations
+- Audio system
+- Visual effects
+
+PHASE 5: TESTING & OPTIMIZATION (CURRENT)
+- Bug fixing
+- Performance optimization
+- Balance tuning
+- User testing
+
+PHASE 6: LAUNCH PREPARATION
+- App store assets
+- Marketing materials
+- Analytics integration
+- Ad network integration
+
+
+================================================================================
+END OF GAME DESIGN DOCUMENT
+================================================================================
+
+This document describes the complete design and implementation of Space Conquest,
+a mobile strategy game with 47 fully implemented scripts covering all core
+systems, economy, progression, and monetization features.
+
+Total Scripts: 47
+Total Systems: 15+
+Estimated Development Time: 3-6 months
+Target Platform: iOS/Android (Unity)

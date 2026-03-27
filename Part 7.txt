@@ -1,0 +1,1163 @@
+🚀 PHASE 2 - PART 6A: Scene Setup & Prefabs Guide
+
+📋 PART 6A: PROJECT SETUP
+
+1️⃣ UNITY PROJECT SETTINGS
+
+text
+
+═══════════════════════════════════════════════════════════════
+STEP 1: CREATE UNITY PROJECT
+═══════════════════════════════════════════════════════════════
+
+1. Open Unity Hub
+2. Click "New Project"
+3. Select Unity 6.3 LTS (6000.3.5f1)
+4. Choose "2D (Built-in Render Pipeline)" template
+5. Name: "SpaceConquest"
+6. Create Project
+
+═══════════════════════════════════════════════════════════════
+STEP 2: PROJECT SETTINGS (Edit > Project Settings)
+═══════════════════════════════════════════════════════════════
+
+▶ PLAYER SETTINGS:
+   • Company Name: YourCompanyName
+   • Product Name: Space Conquest
+   • Default Icon: (Add your icon)
+   • Resolution and Presentation:
+     - Default Orientation: Portrait
+     - Allowed Orientations: Portrait only
+   • Other Settings:
+     - Color Space: Linear
+     - Auto Graphics API: ✓
+     - Scripting Backend: IL2CPP (for release)
+
+▶ QUALITY SETTINGS:
+   • Create "Mobile" quality level
+   • VSync Count: Don't Sync
+   • Anti Aliasing: Disabled
+   • Texture Quality: Full Res
+
+▶ PHYSICS 2D:
+   • Gravity: (0, 0) - We don't need gravity
+   • Default Material: None
+   • Queries Hit Triggers: ✓
+
+▶ TIME:
+   • Fixed Timestep: 0.02
+   • Maximum Allowed Timestep: 0.1
+
+▶ INPUT SYSTEM:
+   • Keep legacy Input Manager (we use it)
+2️⃣ LAYERS AND TAGS SETUP
+
+csharp
+
+// ═══════════════════════════════════════════════════════════════
+// STEP 3: LAYERS SETUP (Edit > Project Settings > Tags and Layers)
+// ═══════════════════════════════════════════════════════════════
+
+/*
+USER LAYERS (Add these):
+------------------------
+Layer 6:  Planet
+Layer 7:  Spaceship
+Layer 8:  Effect
+Layer 9:  UI
+Layer 10: Background
+
+SORTING LAYERS (Add in this order):
+------------------------------------
+0: Default
+1: Background
+2: Planets
+3: Ships
+4: Effects
+5: UI
+
+TAGS (Add these):
+-----------------
+• Player
+• Enemy
+• Planet
+• Spaceship
+• Neutral
+*/
+3️⃣ CREATE FOLDER STRUCTURE
+
+text
+
+═══════════════════════════════════════════════════════════════
+STEP 4: CREATE FOLDER STRUCTURE
+═══════════════════════════════════════════════════════════════
+
+In Project window, create this structure:
+
+📂 Assets/
+├── 📂 Scripts/
+│   ├── 📂 Core/
+│   │   ├── GameManager.cs
+│   │   ├── GameEvents.cs
+│   │   ├── InputManager.cs
+│   │   ├── AudioManager.cs
+│   │   ├── SaveManager.cs
+│   │   ├── TutorialManager.cs
+│   │   ├── SceneController.cs
+│   │   ├── ObjectPool.cs
+│   │   └── Utilities.cs
+│   │
+│   ├── 📂 Gameplay/
+│   │   ├── Planet.cs
+│   │   ├── Spaceship.cs
+│   │   ├── SpaceshipSpawner.cs
+│   │   ├── SelectionManager.cs
+│   │   └── AbilityManager.cs
+│   │
+│   ├── 📂 AI/
+│   │   └── EnemyAI.cs
+│   │
+│   ├── 📂 Data/
+│   │   ├── GameEnums.cs
+│   │   ├── Constants.cs
+│   │   ├── PlanetData.cs
+│   │   ├── LevelData.cs
+│   │   └── ShipSkinData.cs
+│   │
+│   ├── 📂 Economy/
+│   │   ├── CurrencyManager.cs
+│   │   ├── UpgradeManager.cs
+│   │   ├── CardManager.cs
+│   │   ├── ChestManager.cs
+│   │   ├── ShopManager.cs
+│   │   ├── DailyRewardManager.cs
+│   │   └── SpinWheelManager.cs
+│   │
+│   ├── 📂 Managers/
+│   │   ├── LevelManager.cs
+│   │   └── LevelGenerator.cs
+│   │
+│   └── 📂 UI/
+│       ├── UIManager.cs
+│       ├── UIScreen.cs
+│       ├── MainMenuUI.cs
+│       ├── GameplayUI.cs
+│       ├── PauseMenuUI.cs
+│       ├── LevelCompleteUI.cs
+│       ├── ShopUI.cs
+│       ├── ShopItemUI.cs
+│       ├── ChestItemUI.cs
+│       ├── IAPItemUI.cs
+│       ├── UpgradeUI.cs
+│       ├── SettingsUI.cs
+│       ├── DailyRewardUI.cs
+│       ├── SpinWheelUI.cs
+│       ├── CardUI.cs
+│       ├── PopupManager.cs
+│       └── LevelSelectUI.cs
+│
+├── 📂 Prefabs/
+│   ├── 📂 Planets/
+│   ├── 📂 Ships/
+│   ├── 📂 Effects/
+│   ├── 📂 UI/
+│   └── 📂 Managers/
+│
+├── 📂 Scenes/
+│   ├── SplashScene.unity
+│   ├── MainMenuScene.unity
+│   └── GameplayScene.unity
+│
+├── 📂 ScriptableObjects/
+│   ├── 📂 Planets/
+│   ├── 📂 Levels/
+│   └── 📂 Ships/
+│
+├── 📂 Art/
+│   ├── 📂 Sprites/
+│   │   ├── 📂 Planets/
+│   │   ├── 📂 Ships/
+│   │   ├── 📂 UI/
+│   │   └── 📂 Effects/
+│   └── 📂 Textures/
+│
+├── 📂 Audio/
+│   ├── 📂 Music/
+│   └── 📂 SFX/
+│
+├── 📂 Materials/
+│
+├── 📂 Fonts/
+│
+└── 📂 Animations/
+4️⃣ CREATE SCENES
+
+text
+
+═══════════════════════════════════════════════════════════════
+STEP 5: CREATE SCENES
+═══════════════════════════════════════════════════════════════
+
+CREATE 3 SCENES in Assets/Scenes/:
+
+1. SplashScene.unity    (Loading/logo screen)
+2. MainMenuScene.unity  (Main menu)
+3. GameplayScene.unity  (Actual gameplay)
+
+ADD TO BUILD SETTINGS (File > Build Settings):
+----------------------------------------------
+0: Scenes/SplashScene
+1: Scenes/MainMenuScene
+2: Scenes/GameplayScene
+5️⃣ GAMEPLAY SCENE HIERARCHY
+
+text
+
+═══════════════════════════════════════════════════════════════
+STEP 6: GAMEPLAY SCENE HIERARCHY
+═══════════════════════════════════════════════════════════════
+
+Create this hierarchy in GameplayScene:
+
+📦 GameplayScene
+│
+├── 📷 Main Camera
+│   └── (Camera component configured below)
+│
+├── 🎮 --- MANAGERS ---
+│   ├── 🎮 GameManager
+│   │   └── [GameManager.cs]
+│   │
+│   ├── 🎮 LevelManager
+│   │   └── [LevelManager.cs]
+│   │
+│   ├── 🎮 InputManager
+│   │   └── [InputManager.cs]
+│   │
+│   ├── 🎮 SelectionManager
+│   │   └── [SelectionManager.cs]
+│   │
+│   ├── 🎮 SpaceshipSpawner
+│   │   └── [SpaceshipSpawner.cs]
+│   │
+│   ├── 🎮 EnemyAI
+│   │   └── [EnemyAI.cs]
+│   │
+│   └── 🎮 AbilityManager
+│       └── [AbilityManager.cs]
+│
+├── 🌍 --- GAMEPLAY ---
+│   ├── 🌍 LevelContainer (Empty - planets spawn here)
+│   └── 🚀 ShipPool (Empty - ships spawn here)
+│
+├── 🎨 --- EFFECTS ---
+│   └── (Particle systems, etc.)
+│
+├── 🖼️ --- BACKGROUND ---
+│   └── 🌌 SpaceBackground
+│       └── [SpriteRenderer with space image]
+│
+└── 📱 --- UI ---
+    └── 🖼️ GameplayCanvas
+        ├── [Canvas component]
+        ├── [CanvasScaler component]
+        ├── [GraphicRaycaster component]
+        │
+        ├── 📱 GameplayUI
+        │   └── [GameplayUI.cs]
+        │
+        ├── 📱 PauseMenuUI
+        │   └── [PauseMenuUI.cs]
+        │
+        ├── 📱 LevelCompleteUI
+        │   └── [LevelCompleteUI.cs]
+        │
+        └── 📱 PopupManager
+            └── [PopupManager.cs]
+6️⃣ CAMERA SETUP
+
+csharp
+
+// ═══════════════════════════════════════════════════════════════
+// STEP 7: CAMERA CONFIGURATION
+// ═══════════════════════════════════════════════════════════════
+
+/*
+MAIN CAMERA SETTINGS:
+---------------------
+Position: (0, 0, -10)
+Rotation: (0, 0, 0)
+
+Camera Component:
+• Clear Flags: Solid Color
+• Background: #0A0A1A (Dark space blue)
+• Projection: Orthographic
+• Size: 10 (adjust based on your level size)
+• Clipping Planes:
+  - Near: 0.1
+  - Far: 100
+• Depth: -1
+
+Add Component: Audio Listener (should be default)
+*/
+7️⃣ PERSISTENT MANAGERS SCENE
+
+text
+
+═══════════════════════════════════════════════════════════════
+STEP 8: CREATE PERSISTENT MANAGERS (Alternative Setup)
+═══════════════════════════════════════════════════════════════
+
+Option A: Create a "Persistent" prefab that spawns in first scene
+
+Create Empty GameObject called "PersistentManagers":
+
+📦 PersistentManagers (Prefab)
+├── [DontDestroyOnLoad in Awake]
+│
+├── 🎮 GameManager
+│   └── [GameManager.cs]
+│
+├── 💰 CurrencyManager
+│   └── [CurrencyManager.cs]
+│
+├── ⬆️ UpgradeManager
+│   └── [UpgradeManager.cs]
+│
+├── 🔊 AudioManager
+│   └── [AudioManager.cs]
+│
+├── 💾 SaveManager
+│   └── [SaveManager.cs]
+│
+├── 🎴 CardManager
+│   └── [CardManager.cs]
+│
+├── 📦 ChestManager
+│   └── [ChestManager.cs]
+│
+├── 🛒 ShopManager
+│   └── [ShopManager.cs]
+│
+├── 🎁 DailyRewardManager
+│   └── [DailyRewardManager.cs]
+│
+├── 🎰 SpinWheelManager
+│   └── [SpinWheelManager.cs]
+│
+├── 📖 TutorialManager
+│   └── [TutorialManager.cs]
+│
+├── 🎬 SceneController
+│   └── [SceneController.cs]
+│
+└── 🖼️ UIManager
+    └── [UIManager.cs]
+8️⃣ BOOTSTRAP SCRIPT
+
+csharp
+
+// Location: Assets/Scripts/Core/Bootstrap.cs
+using UnityEngine;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Initializes all persistent managers on game start
+    /// Place this in the Splash Scene on an empty GameObject
+    /// </summary>
+    public class Bootstrap : MonoBehaviour
+    {
+        [Header("═══ PERSISTENT MANAGERS PREFAB ═══")]
+        [SerializeField] private GameObject persistentManagersPrefab;
+        
+        [Header("═══ SETTINGS ═══")]
+        [SerializeField] private float splashDuration = 2f;
+        [SerializeField] private string nextScene = "MainMenuScene";
+        
+        private static bool isInitialized = false;
+        
+        private void Awake()
+        {
+            // Only initialize once
+            if (isInitialized)
+            {
+                // Already initialized, skip to next scene
+                LoadNextScene();
+                return;
+            }
+            
+            // Initialize managers
+            InitializeManagers();
+            
+            isInitialized = true;
+        }
+        
+        private void Start()
+        {
+            // Wait for splash duration then load main menu
+            Invoke(nameof(LoadNextScene), splashDuration);
+        }
+        
+        private void InitializeManagers()
+        {
+            // Instantiate persistent managers
+            if (persistentManagersPrefab != null)
+            {
+                GameObject managers = Instantiate(persistentManagersPrefab);
+                managers.name = "PersistentManagers";
+                DontDestroyOnLoad(managers);
+            }
+            else
+            {
+                Debug.LogError("[Bootstrap] Persistent Managers prefab not assigned!");
+            }
+            
+            // Set target frame rate
+            Application.targetFrameRate = 60;
+            
+            // Prevent screen from sleeping
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;
+            
+            Debug.Log("[Bootstrap] Game initialized!");
+        }
+        
+        private void LoadNextScene()
+        {
+            if (SceneController.Instance != null)
+            {
+                SceneController.Instance.LoadScene(nextScene);
+            }
+            else
+            {
+                UnityEngine.SceneManagement.SceneManager.LoadScene(nextScene);
+            }
+        }
+    }
+}
+9️⃣ MAIN MENU SCENE HIERARCHY
+
+text
+
+═══════════════════════════════════════════════════════════════
+STEP 9: MAIN MENU SCENE HIERARCHY
+═══════════════════════════════════════════════════════════════
+
+📦 MainMenuScene
+│
+├── 📷 Main Camera
+│   └── (Same settings as Gameplay Camera)
+│
+├── 🖼️ --- BACKGROUND ---
+│   └── 🌌 MenuBackground
+│       └── [SpriteRenderer or UI Image]
+│
+└── 📱 --- UI ---
+    └── 🖼️ MainMenuCanvas
+        ├── [Canvas]
+        │   • Render Mode: Screen Space - Overlay
+        │   • Sort Order: 0
+        │
+        ├── [CanvasScaler]
+        │   • UI Scale Mode: Scale With Screen Size
+        │   • Reference Resolution: 1080 x 1920
+        │   • Screen Match Mode: Match Width Or Height
+        │   • Match: 0.5
+        │
+        ├── [GraphicRaycaster]
+        │
+        ├── 📱 MainMenuUI
+        │   ├── [MainMenuUI.cs]
+        │   ├── [CanvasGroup]
+        │   │
+        │   ├── 🎮 Header
+        │   │   ├── GameTitle (TextMeshPro)
+        │   │   └── CurrencyDisplay
+        │   │       ├── CoinsDisplay
+        │   │       │   ├── CoinIcon (Image)
+        │   │       │   └── CoinsText (TextMeshPro)
+        │   │       └── DiamondsDisplay
+        │   │           ├── DiamondIcon (Image)
+        │   │           └── DiamondsText (TextMeshPro)
+        │   │
+        │   ├── 🎮 MainButtons
+        │   │   ├── PlayButton (Button)
+        │   │   ├── ShipsButton (Button)
+        │   │   ├── UpgradesButton (Button)
+        │   │   ├── PlanetsButton (Button)
+        │   │   └── AbilitiesButton (Button)
+        │   │
+        │   ├── 🎮 SideButtons
+        │   │   ├── ShopButton (Button)
+        │   │   ├── CardsButton (Button)
+        │   │   ├── ChestsButton (Button)
+        │   │   ├── DailyRewardButton (Button)
+        │   │   ├── SpinWheelButton (Button)
+        │   │   └── SettingsButton (Button)
+        │   │
+        │   └── 🎮 Notifications
+        │       ├── DailyRewardNotification (GameObject)
+        │       ├── SpinWheelNotification (GameObject)
+        │       └── CardsNotification (GameObject)
+        │
+        ├── 📱 ShopUI
+        │   └── [ShopUI.cs] (Hidden by default)
+        │
+        ├── 📱 UpgradeUI
+        │   └── [UpgradeUI.cs] (Hidden by default)
+        │
+        ├── 📱 SettingsUI
+        │   └── [SettingsUI.cs] (Hidden by default)
+        │
+        ├── 📱 DailyRewardUI
+        │   └── [DailyRewardUI.cs] (Hidden by default)
+        │
+        ├── 📱 SpinWheelUI
+        │   └── [SpinWheelUI.cs] (Hidden by default)
+        │
+        ├── 📱 CardUI
+        │   └── [CardUI.cs] (Hidden by default)
+        │
+        └── 📱 PopupManager
+            └── [PopupManager.cs]
+🔟 SPLASH SCENE HIERARCHY
+
+text
+
+═══════════════════════════════════════════════════════════════
+STEP 10: SPLASH SCENE HIERARCHY
+═══════════════════════════════════════════════════════════════
+
+📦 SplashScene
+│
+├── 📷 Main Camera
+│   └── Background Color: Black
+│
+├── 🎮 Bootstrap
+│   └── [Bootstrap.cs]
+│       • Persistent Managers Prefab: (Assign prefab)
+│       • Splash Duration: 2
+│       • Next Scene: MainMenuScene
+│
+└── 📱 --- UI ---
+    └── 🖼️ SplashCanvas
+        ├── [Canvas]
+        ├── [CanvasScaler]
+        │
+        ├── 🖼️ Background (Image)
+        │   └── Color: Black
+        │
+        ├── 🖼️ Logo (Image)
+        │   └── Your game logo
+        │
+        ├── 📝 GameTitle (TextMeshPro)
+        │   └── "SPACE CONQUEST"
+        │
+        └── 🔄 LoadingIndicator
+            └── Loading animation/spinner
+✅ PART 6A COMPLETE!
+
+Part 6A covered:
+
+✅ Unity Project Settings
+✅ Layers and Tags Setup
+✅ Folder Structure
+✅ Scene Creation
+✅ Gameplay Scene Hierarchy
+✅ Camera Setup
+✅ Persistent Managers
+✅ Bootstrap Script
+✅ Main Menu Scene Hierarchy
+✅ Splash Scene Hierarchy
+Reply "next" for Part 6B (Prefab Creation Guide)! 🚀
+
+from step 5 to the end of your response i  did not know how to do it plz guide every single thing how i do it also because i am a fresh beginner plz give from step 5 create scenes to the end of your response again and also guid me every single thing where how and what
+
+
+Thought for 3 seconds
+
+🚀 PHASE 2 - PART 6A (REVISED): Complete Beginner Guide
+
+Let me explain EVERYTHING step by step for a complete beginner!
+
+📋 STEP 5: CREATE SCENES (Detailed Guide)
+
+text
+
+═══════════════════════════════════════════════════════════════
+WHAT IS A SCENE?
+═══════════════════════════════════════════════════════════════
+
+A Scene in Unity is like a "level" or "screen" of your game.
+- SplashScene = The loading screen when game starts
+- MainMenuScene = The main menu with Play button, Shop, etc.
+- GameplayScene = Where you actually play the game
+
+═══════════════════════════════════════════════════════════════
+HOW TO CREATE SCENES:
+═══════════════════════════════════════════════════════════════
+
+METHOD 1: Create New Scene
+--------------------------
+1. In Unity, look at the bottom of the screen
+2. Find the "Project" window (shows your files/folders)
+3. Navigate to: Assets > Scenes folder
+   (If Scenes folder doesn't exist, right-click on Assets > Create > Folder > name it "Scenes")
+4. Right-click inside the Scenes folder
+5. Click: Create > Scene
+6. A new scene appears named "New Scene"
+7. Rename it to "SplashScene" (click on name and type)
+8. Press Enter to confirm
+
+REPEAT for other scenes:
+- Create another scene, name it "MainMenuScene"
+- Create another scene, name it "GameplayScene"
+
+Your Scenes folder should now have:
+📂 Scenes/
+├── SplashScene.unity
+├── MainMenuScene.unity
+└── GameplayScene.unity
+
+═══════════════════════════════════════════════════════════════
+HOW TO OPEN A SCENE:
+═══════════════════════════════════════════════════════════════
+
+Double-click on any scene file to open it.
+The scene will load in the "Hierarchy" window (left side of Unity)
+
+═══════════════════════════════════════════════════════════════
+HOW TO ADD SCENES TO BUILD SETTINGS:
+═══════════════════════════════════════════════════════════════
+
+This tells Unity which scenes are part of your game:
+
+1. Go to menu: File > Build Settings
+2. A window opens
+3. In Project window, find your Scenes folder
+4. Drag "SplashScene" into the "Scenes In Build" area
+5. Drag "MainMenuScene" into the "Scenes In Build" area
+6. Drag "GameplayScene" into the "Scenes In Build" area
+
+The order should be:
+   0: Scenes/SplashScene
+   1: Scenes/MainMenuScene
+   2: Scenes/GameplayScene
+
+7. Click "X" to close Build Settings window
+
+DONE! Scenes are created!
+📋 STEP 6: UNDERSTANDING UNITY INTERFACE
+
+text
+
+═══════════════════════════════════════════════════════════════
+UNITY INTERFACE EXPLANATION (For Beginners)
+═══════════════════════════════════════════════════════════════
+
+When you open Unity, you see several windows:
+
+┌─────────────────────────────────────────────────────────────┐
+│  TOOLBAR (Top)                                              │
+│  [Play] [Pause] [Step] buttons and tools                   │
+├──────────────────┬────────────────────┬────────────────────┤
+│                  │                    │                    │
+│  HIERARCHY       │   SCENE VIEW       │   INSPECTOR        │
+│  (Left side)     │   (Center)         │   (Right side)     │
+│                  │                    │                    │
+│  Shows all       │   Visual view of   │   Shows settings   │
+│  objects in      │   your game        │   of selected      │
+│  your scene      │                    │   object           │
+│                  │                    │                    │
+├──────────────────┴────────────────────┴────────────────────┤
+│  PROJECT WINDOW (Bottom)                                    │
+│  Shows all your files and folders                          │
+└─────────────────────────────────────────────────────────────┘
+
+IMPORTANT TERMS:
+- GameObject = Any object in your game (camera, planet, button)
+- Component = A feature added to a GameObject (script, image, sound)
+- Prefab = A saved template of a GameObject you can reuse
+- Inspector = Where you change settings of selected objects
+📋 STEP 7: SETUP GAMEPLAY SCENE (Super Detailed)
+
+text
+
+═══════════════════════════════════════════════════════════════
+OPEN GAMEPLAY SCENE
+═══════════════════════════════════════════════════════════════
+
+1. In Project window (bottom), go to Assets > Scenes
+2. Double-click "GameplayScene" to open it
+3. You should see "GameplayScene" in Hierarchy (left side)
+4. There should be a "Main Camera" already in the scene
+
+═══════════════════════════════════════════════════════════════
+CONFIGURE THE CAMERA
+═══════════════════════════════════════════════════════════════
+
+1. In Hierarchy (left), click on "Main Camera"
+2. Look at Inspector (right side) - it shows camera settings
+
+3. Find "Transform" component at top of Inspector:
+   - Position: Set to X=0, Y=0, Z=-10
+   - Rotation: Set to X=0, Y=0, Z=0
+   - Scale: Leave as X=1, Y=1, Z=1
+
+4. Find "Camera" component below Transform:
+   - Clear Flags: Click dropdown, select "Solid Color"
+   - Background: Click the color box, set to dark blue
+     (R=10, G=10, B=26) or hex #0A0A1A
+   - Projection: Select "Orthographic"
+   - Size: Set to 10
+   - Clipping Planes Near: 0.1
+   - Clipping Planes Far: 100
+
+5. Press Ctrl+S to save the scene
+📋 STEP 8: CREATE EMPTY GAMEOBJECTS FOR ORGANIZATION
+
+text
+
+═══════════════════════════════════════════════════════════════
+WHAT IS AN EMPTY GAMEOBJECT?
+═══════════════════════════════════════════════════════════════
+
+An Empty GameObject is like an invisible container.
+We use them to:
+- Organize our scene (like folders)
+- Attach scripts to them
+- Group related objects together
+
+═══════════════════════════════════════════════════════════════
+CREATE MANAGERS CONTAINER
+═══════════════════════════════════════════════════════════════
+
+1. Right-click in Hierarchy (left window, empty area)
+2. Click: Create Empty
+3. A new "GameObject" appears
+4. It's selected - look at Inspector (right)
+5. At the very top of Inspector, you see the name "GameObject"
+6. Click on that name and change it to "--- MANAGERS ---"
+7. Press Enter
+
+8. With "--- MANAGERS ---" selected, look at Transform in Inspector:
+   - Set Position to X=0, Y=0, Z=0
+   
+═══════════════════════════════════════════════════════════════
+CREATE GAMEMANAGER
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "--- MANAGERS ---" in Hierarchy
+2. Click: Create Empty
+3. This creates a child object under --- MANAGERS ---
+4. Rename it to "GameManager"
+5. Set Position to X=0, Y=0, Z=0
+
+Now we need to add the GameManager script:
+
+6. With "GameManager" selected in Hierarchy
+7. Look at Inspector (right side)
+8. Scroll down and click "Add Component" button
+9. In search box, type "GameManager"
+10. If it appears, click on it to add
+    (If it doesn't appear, the script file isn't created yet - we'll fix this later)
+
+═══════════════════════════════════════════════════════════════
+CREATE ALL MANAGER OBJECTS (Repeat the process)
+═══════════════════════════════════════════════════════════════
+
+Under "--- MANAGERS ---", create these Empty GameObjects:
+(Right-click on --- MANAGERS --- > Create Empty > Rename)
+
+1. GameManager
+2. LevelManager  
+3. InputManager
+4. SelectionManager
+5. SpaceshipSpawner
+6. EnemyAI
+7. AbilityManager
+
+Your Hierarchy should look like:
+
+📦 GameplayScene
+├── Main Camera
+└── --- MANAGERS ---
+    ├── GameManager
+    ├── LevelManager
+    ├── InputManager
+    ├── SelectionManager
+    ├── SpaceshipSpawner
+    ├── EnemyAI
+    └── AbilityManager
+
+═══════════════════════════════════════════════════════════════
+CREATE GAMEPLAY CONTAINER
+═══════════════════════════════════════════════════════════════
+
+1. Right-click in empty area of Hierarchy (not on any object)
+2. Create Empty
+3. Rename to "--- GAMEPLAY ---"
+4. Set Position to X=0, Y=0, Z=0
+
+5. Right-click on "--- GAMEPLAY ---"
+6. Create Empty
+7. Rename to "LevelContainer"
+   (This is where planets will spawn)
+
+8. Right-click on "--- GAMEPLAY ---" again
+9. Create Empty
+10. Rename to "ShipPool"
+    (This is where spaceships will spawn)
+
+═══════════════════════════════════════════════════════════════
+CREATE BACKGROUND CONTAINER
+═══════════════════════════════════════════════════════════════
+
+1. Right-click in empty area of Hierarchy
+2. Create Empty
+3. Rename to "--- BACKGROUND ---"
+
+4. Right-click on "--- BACKGROUND ---"
+5. Click: 2D Object > Sprite > Square
+   (This creates a sprite object)
+6. Rename it to "SpaceBackground"
+
+7. With SpaceBackground selected, in Inspector:
+   - Transform Position: X=0, Y=0, Z=5 (behind everything)
+   - Transform Scale: X=30, Y=50, Z=1 (big enough to fill screen)
+   
+8. Find "Sprite Renderer" component in Inspector:
+   - Color: Click the white box, set to dark color
+     (R=5, G=5, B=15) or very dark blue
+   - Sorting Layer: Click dropdown, if "Background" exists select it
+     (If not, we'll set this up later)
+
+═══════════════════════════════════════════════════════════════
+CREATE UI CONTAINER
+═══════════════════════════════════════════════════════════════
+
+1. Right-click in empty area of Hierarchy
+2. Click: UI > Canvas
+3. A "Canvas" and "EventSystem" are created automatically
+4. Rename "Canvas" to "GameplayCanvas"
+
+5. Click on "GameplayCanvas" in Hierarchy
+6. In Inspector, find "Canvas" component:
+   - Render Mode: Should be "Screen Space - Overlay" (default)
+
+7. Find "Canvas Scaler" component:
+   - UI Scale Mode: Click dropdown, select "Scale With Screen Size"
+   - Reference Resolution: X=1080, Y=1920
+   - Screen Match Mode: "Match Width Or Height"
+   - Match: Drag slider to 0.5 (middle)
+
+8. Now create UI panels under GameplayCanvas:
+   
+   a) Right-click on "GameplayCanvas"
+   b) Click: Create Empty
+   c) Rename to "GameplayUI"
+   d) With GameplayUI selected, in Inspector click "Add Component"
+   e) Search and add "Canvas Group"
+   
+   Repeat to create:
+   - PauseMenuUI (Create Empty under GameplayCanvas)
+   - LevelCompleteUI (Create Empty under GameplayCanvas)
+   - PopupManager (Create Empty under GameplayCanvas)
+
+═══════════════════════════════════════════════════════════════
+FINAL HIERARCHY SHOULD LOOK LIKE THIS:
+═══════════════════════════════════════════════════════════════
+
+📦 GameplayScene
+├── Main Camera
+├── --- MANAGERS ---
+│   ├── GameManager
+│   ├── LevelManager
+│   ├── InputManager
+│   ├── SelectionManager
+│   ├── SpaceshipSpawner
+│   ├── EnemyAI
+│   └── AbilityManager
+├── --- GAMEPLAY ---
+│   ├── LevelContainer
+│   └── ShipPool
+├── --- BACKGROUND ---
+│   └── SpaceBackground
+├── GameplayCanvas
+│   ├── GameplayUI
+│   ├── PauseMenuUI
+│   ├── LevelCompleteUI
+│   └── PopupManager
+└── EventSystem
+
+SAVE THE SCENE: Press Ctrl+S
+📋 STEP 9: ADDING SCRIPTS TO GAMEOBJECTS
+
+text
+
+═══════════════════════════════════════════════════════════════
+FIRST: MAKE SURE SCRIPTS EXIST
+═══════════════════════════════════════════════════════════════
+
+Before adding scripts to objects, the script files must exist.
+
+1. In Project window, go to Assets > Scripts > Core
+2. You should see your script files like:
+   - GameManager.cs
+   - InputManager.cs
+   - etc.
+
+If you haven't created the script files yet:
+1. Right-click in the Scripts/Core folder
+2. Click: Create > C# Script
+3. Name it exactly as shown (e.g., "GameManager")
+4. Double-click to open in code editor
+5. Delete all the code
+6. Copy-paste the code I provided earlier
+7. Save the file (Ctrl+S)
+8. Go back to Unity and wait for it to compile (spinning icon in bottom right)
+
+═══════════════════════════════════════════════════════════════
+HOW TO ADD A SCRIPT TO A GAMEOBJECT
+═══════════════════════════════════════════════════════════════
+
+Method 1: Drag and Drop
+-----------------------
+1. In Hierarchy, click on "GameManager" object
+2. In Project window, find "GameManager.cs" script
+3. Drag the script from Project window
+4. Drop it onto the Inspector window (right side)
+5. The script is now attached!
+
+Method 2: Add Component Button
+------------------------------
+1. In Hierarchy, click on "GameManager" object
+2. In Inspector, scroll down
+3. Click "Add Component" button
+4. Type "GameManager" in search box
+5. Click on "GameManager" when it appears
+6. The script is now attached!
+
+═══════════════════════════════════════════════════════════════
+ADD ALL SCRIPTS TO THEIR OBJECTS
+═══════════════════════════════════════════════════════════════
+
+Click each object in Hierarchy and add its script:
+
+Object Name          → Script to Add
+─────────────────────────────────────
+GameManager          → GameManager.cs
+LevelManager         → LevelManager.cs
+InputManager         → InputManager.cs
+SelectionManager     → SelectionManager.cs
+SpaceshipSpawner     → SpaceshipSpawner.cs
+EnemyAI              → EnemyAI.cs
+AbilityManager       → AbilityManager.cs
+GameplayUI           → GameplayUI.cs
+PauseMenuUI          → PauseMenuUI.cs
+LevelCompleteUI      → LevelCompleteUI.cs
+PopupManager         → PopupManager.cs
+
+After adding each script, you'll see it appear in Inspector
+with various settings (SerializeField variables)
+📋 STEP 10: CREATE MAIN MENU SCENE
+
+text
+
+═══════════════════════════════════════════════════════════════
+OPEN MAIN MENU SCENE
+═══════════════════════════════════════════════════════════════
+
+1. Save current scene (Ctrl+S)
+2. In Project window, go to Assets > Scenes
+3. Double-click "MainMenuScene" to open it
+
+═══════════════════════════════════════════════════════════════
+SETUP CAMERA (Same as before)
+═══════════════════════════════════════════════════════════════
+
+1. Click "Main Camera" in Hierarchy
+2. In Inspector, set:
+   - Position: X=0, Y=0, Z=-10
+   - Clear Flags: Solid Color
+   - Background: Dark blue (#0A0A1A)
+   - Projection: Orthographic
+   - Size: 10
+
+═══════════════════════════════════════════════════════════════
+CREATE CANVAS FOR UI
+═══════════════════════════════════════════════════════════════
+
+1. Right-click in Hierarchy
+2. Click: UI > Canvas
+3. Rename "Canvas" to "MainMenuCanvas"
+
+4. Select "MainMenuCanvas" in Hierarchy
+5. In Inspector, find "Canvas Scaler":
+   - UI Scale Mode: Scale With Screen Size
+   - Reference Resolution: X=1080, Y=1920
+   - Match: 0.5
+
+═══════════════════════════════════════════════════════════════
+CREATE MAIN MENU UI STRUCTURE
+═══════════════════════════════════════════════════════════════
+
+Under MainMenuCanvas, create:
+
+1. Right-click on "MainMenuCanvas" > Create Empty
+   Rename to "MainMenuUI"
+   Add Component: CanvasGroup
+   Add Component: MainMenuUI (your script)
+
+2. Under MainMenuUI, create UI elements:
+
+   CREATING A BUTTON:
+   ------------------
+   a) Right-click on "MainMenuUI"
+   b) Click: UI > Button - TextMeshPro
+      (If asked to import TMP Essentials, click "Import TMP Essentials")
+   c) Rename the button to "PlayButton"
+   d) Click the arrow next to PlayButton to expand it
+   e) Click on "Text (TMP)" child object
+   f) In Inspector, find "TextMeshPro - Text" component
+   g) Change "Text Input" field to "PLAY"
+   
+   CREATING TEXT:
+   --------------
+   a) Right-click on "MainMenuUI"
+   b) Click: UI > Text - TextMeshPro
+   c) Rename to "GameTitle"
+   d) In Inspector, find "TextMeshPro - Text" component
+   e) Change text to "SPACE CONQUEST"
+   f) Adjust font size (try 72)
+   g) Alignment: Center
+
+═══════════════════════════════════════════════════════════════
+CREATE ALL MAIN MENU BUTTONS
+═══════════════════════════════════════════════════════════════
+
+Create these buttons under MainMenuUI:
+(Right-click MainMenuUI > UI > Button - TextMeshPro > Rename)
+
+1. PlayButton        - Text: "PLAY"
+2. ShipsButton       - Text: "SHIPS"
+3. UpgradesButton    - Text: "UPGRADES"
+4. PlanetsButton     - Text: "PLANETS"
+5. AbilitiesButton   - Text: "ABILITIES"
+6. ShopButton        - Text: "SHOP"
+7. CardsButton       - Text: "CARDS"
+8. ChestsButton      - Text: "CHESTS"
+9. DailyRewardButton - Text: "DAILY"
+10. SpinWheelButton  - Text: "SPIN"
+11. SettingsButton   - Text: "SETTINGS"
+
+═══════════════════════════════════════════════════════════════
+POSITION THE BUTTONS
+═══════════════════════════════════════════════════════════════
+
+1. Click on a button in Hierarchy
+2. In Inspector, find "Rect Transform" (at top)
+3. You'll see:
+   - Anchors (the crosshair icon)
+   - Position (Pos X, Pos Y)
+   - Width, Height
+
+To position buttons nicely:
+
+PlayButton:
+- Click the Anchor Presets square (top-left of Rect Transform)
+- Hold Alt and click "middle-center"
+- Pos X: 0, Pos Y: 200
+- Width: 400, Height: 100
+
+(Position other buttons below it with different Pos Y values)
+
+═══════════════════════════════════════════════════════════════
+CREATE CURRENCY DISPLAY
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "MainMenuUI" > Create Empty
+2. Rename to "CurrencyDisplay"
+3. Position at top of screen:
+   - Anchor: Top-center
+   - Pos Y: -100
+
+4. Under CurrencyDisplay:
+   
+   a) Right-click > UI > Image
+      Rename to "CoinIcon"
+      (Will add sprite later)
+   
+   b) Right-click > UI > Text - TextMeshPro
+      Rename to "CoinsText"
+      Set text to "0"
+   
+   c) Right-click > UI > Image
+      Rename to "DiamondIcon"
+   
+   d) Right-click > UI > Text - TextMeshPro
+      Rename to "DiamondsText"
+      Set text to "0"
+
+═══════════════════════════════════════════════════════════════
+FINAL MAIN MENU HIERARCHY
+═══════════════════════════════════════════════════════════════
+
+📦 MainMenuScene
+├── Main Camera
+├── MainMenuCanvas
+│   └── MainMenuUI
+│       ├── GameTitle (Text)
+│       ├── CurrencyDisplay
+│       │   ├── CoinIcon
+│       │   ├── CoinsText
+│       │   ├── DiamondIcon
+│       │   └── DiamondsText
+│       ├── PlayButton
+│       ├── ShipsButton
+│       ├── UpgradesButton
+│       ├── PlanetsButton
+│       ├── AbilitiesButton
+│       ├── ShopButton
+│       ├── CardsButton
+│       ├── ChestsButton
+│       ├── DailyRewardButton
+│       ├── SpinWheelButton
+│       └── SettingsButton
+└── EventSystem
+
+SAVE: Press Ctrl+S
+📋 STEP 11: CREATE SPLASH SCENE
+
+text
+
+═══════════════════════════════════════════════════════════════
+OPEN SPLASH SCENE
+═══════════════════════════════════════════════════════════════
+
+1. Save current scene (Ctrl+S)
+2. In Project window, go to Assets > Scenes
+3. Double-click "SplashScene" to open it
+
+═══════════════════════════════════════════════════════════════
+SETUP CAMERA
+═══════════════════════════════════════════════════════════════
+
+1. Click "Main Camera" in Hierarchy
+2. In Inspector:
+   - Position: X=0, Y=0, Z=-10
+   - Clear Flags: Solid Color
+   - Background: Black (R=0, G=0, B=0)
+   - Projection: Orthographic
+
+═══════════════════════════════════════════════════════════════
+CREATE BOOTSTRAP OBJECT
+═══════════════════════════════════════════════════════════════
+
+1. Right-click in Hierarchy > Create Empty
+2. Rename to "Bootstrap"
+3. Add Component: Bootstrap (your script from 
+
+there is where the previous chat stuck
+
+ok ?

@@ -1,0 +1,2476 @@
+next now this part is also completed also remember to make this is in those parts that you provide everything and we finished this project entirely no error no stuck
+
+claude-opus-4-5-20251101-thinking-32k
+
+Thought for 2 seconds
+
+🚀 PHASE 1 - PART 2: Core Systems Continue
+Great! Let's continue with the next set of scripts.
+
+📜 SCRIPTS PART 2
+8️⃣ SpaceshipSpawner.cs (Gameplay folder)
+csharp
+
+// Location: Assets/Scripts/Gameplay/SpaceshipSpawner.cs
+using UnityEngine;
+using System.Collections.Generic;
+
+namespace SpaceConquest
+{
+/// <summary>
+/// Handles spaceship spawning with object pooling for performance
+/// Object pooling reuses destroyed ships instead of creating new ones
+/// </summary>
+public class SpaceshipSpawner : MonoBehaviour
+{
+// ═══════════════════════════════════════════
+// SINGLETON
+// ═══════════════════════════════════════════
+
+text
+
+    public static SpaceshipSpawner Instance { get; private set; }
+    
+    // ═══════════════════════════════════════════
+    // SERIALIZED FIELDS
+    // ═══════════════════════════════════════════
+    
+    [Header("═══ PREFABS ═══")]
+    [SerializeField] private Spaceship spaceshipPrefab;
+    
+    [Header("═══ SHIP SKINS ═══")]
+    [SerializeField] private Sprite defaultPlayerShipSprite;
+    [SerializeField] private Sprite defaultEnemyShipSprite;
+    [SerializeField] private List<ShipSkinData> availableSkins;
+    
+    [Header("═══ POOL SETTINGS ═══")]
+    [Tooltip("Initial number of ships to create in pool")]
+    [SerializeField] private int initialPoolSize = 100;
+    
+    [Tooltip("Maximum ships allowed in pool")]
+    [SerializeField] private int maxPoolSize = 500;
+    
+    [Header("═══ SPAWN SETTINGS ═══")]
+    [Tooltip("Offset from planet center when spawning")]
+    [SerializeField] private float spawnOffset = 0.8f;
+    
+    [Header("═══ DEBUG ═══")]
+    [SerializeField] private bool showDebugInfo = false;
+    
+    // ═══════════════════════════════════════════
+    // PRIVATE FIELDS
+    // ═══════════════════════════════════════════
+    
+    private Queue<Spaceship> shipPool = new Queue<Spaceship>();
+    private Transform poolContainer;
+    private int totalShipsCreated = 0;
+    
+    // Currently equipped skin
+    private ShipSkinData equippedSkin = null;
+    
+    // ═══════════════════════════════════════════
+    // PROPERTIES
+    // ═══════════════════════════════════════════
+    
+    public int PooledShipsCount => shipPool.Count;
+    public int TotalShipsCreated => totalShipsCreated;
+    public ShipSkinData EquippedSkin => equippedSkin;
+    
+    // ═══════════════════════════════════════════
+    // UNITY LIFECYCLE
+    // ═══════════════════════════════════════════
+    
+    private void Awake()
+    {
+        // Singleton setup
+        if (Instance == null)
+        {
+            Instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+            return;
+        }
+        
+        // Create pool container
+        CreatePoolContainer();
+        
+        // Initialize pool
+        InitializePool();
+        
+        // Load equipped skin
+        LoadEquippedSkin();
+    }
+    
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+    }
+    
+    // ═══════════════════════════════════════════
+    // POOL INITIALIZATION
+    // ═══════════════════════════════════════════
+    
+    /// <summary>
+    /// Create container object to hold pooled ships
+    /// </summary>
+    private void CreatePoolContainer()
+    {
+        GameObject container = new GameObject("ShipPool");
+        container.transform.SetParent(transform);
+        poolContainer = container.transform;
+    }
+    
+    /// <summary>
+    /// Pre-create ships for the pool
+    /// </summary>
+    private void InitializePool()
+    {
+        for (int i = 0; i < initialPoolSize; i++)
+        {
+            Spaceship ship = CreateNewShip();
+            ship.gameObject.SetActive(false);
+            shipPool.Enqueue(ship);
+        }
+        
+        if (showDebugInfo)
+            Debug.Log($"[SpaceshipSpawner] Pool initialized with {initialPoolSize} ships");
+    }
+    
+    /// <summary>
+    /// Create a new spaceship instance
+    /// </summary>
+    private Spaceship CreateNewShip()
+    {
+        if (spaceshipPrefab == null)
+        {
+            Debug.LogError("[SpaceshipSpawner] Spaceship prefab is not assigned!");
+            return null;
+        }
+        
+        Spaceship newShip = Instantiate(spaceshipPrefab, poolContainer);
+        newShip.name = $"Spaceship_{totalShipsCreated}";
+        totalShipsCreated++;
+        
+        return newShip;
+    }
+    
+    // ═══════════════════════════════════════════
+    // SPAWNING
+    // ═══════════════════════════════════════════
+    
+    /// <summary>
+    /// Spawn a spaceship from source planet to target planet
+    /// </summary>
+    public Spaceship SpawnShip(Planet source, Planet target)
+    {
+        if (source == null || target == null) return null;
+        
+        // Get ship from pool
+        Spaceship ship = GetFromPool();
+        if (ship == null) return null;
+        
+        // Calculate spawn position (offset from planet center towards target)
+        Vector3 direction = (target.transform.position - source.transform.position).normalized;
+        Vector3 spawnPosition = source.transform.position + direction * spawnOffset;
+        
+        // Position and activate ship
+        ship.transform.position = spawnPosition;
+        ship.transform.SetParent(null); // Remove from pool container
+        ship.gameObject.SetActive(true);
+        
+        // Apply skin
+        ApplySkinToShip(ship, source.Owner);
+        
+        if (showDebugInfo)
+            Debug.Log($"[SpaceshipSpawner] Spawned ship from {source.name} to {target.name}");
+        
+        return ship;
+    }
+    
+    /// <summary>
+    /// Get a ship from the pool, or create new if empty
+    /// </summary>
+    private Spaceship GetFromPool()
+    {
+        if (shipPool.Count > 0)
+        {
+            return shipPool.Dequeue();
+        }
+        
+        // Pool is empty, create new ship if under max
+        if (totalShipsCreated < maxPoolSize)
+        {
+            return CreateNewShip();
+        }
+        
+        Debug.LogWarning("[SpaceshipSpawner] Max pool size reached!");
+        return null;
+    }
+    
+    /// <summary>
+    /// Return a ship to the pool for reuse
+    /// </summary>
+    public void ReturnToPool(Spaceship ship)
+    {
+        if (ship == null) return;
+        
+        // Reset ship state
+        ship.gameObject.SetActive(false);
+        ship.transform.SetParent(poolContainer);
+        ship.transform.localPosition = Vector3.zero;
+        
+        // Add back to pool
+        shipPool.Enqueue(ship);
+        
+        if (showDebugInfo)
+            Debug.Log($"[SpaceshipSpawner] Ship returned to pool. Pool size: {shipPool.Count}");
+    }
+    
+    /// <summary>
+    /// Clear the entire pool (for level cleanup)
+    /// </summary>
+    public void ClearPool()
+    {
+        while (shipPool.Count > 0)
+        {
+            Spaceship ship = shipPool.Dequeue();
+            if (ship != null)
+            {
+                Destroy(ship.gameObject);
+            }
+        }
+        
+        totalShipsCreated = 0;
+        
+        // Reinitialize pool
+        InitializePool();
+    }
+    
+    // ═══════════════════════════════════════════
+    // SKIN SYSTEM
+    // ═══════════════════════════════════════════
+    
+    /// <summary>
+    /// Apply the appropriate skin to a ship
+    /// </summary>
+    private void ApplySkinToShip(Spaceship ship, OwnerType owner)
+    {
+        Sprite skinToUse;
+        
+        if (owner == OwnerType.Player && equippedSkin != null)
+        {
+            skinToUse = equippedSkin.shipSprite;
+        }
+        else if (owner == OwnerType.Player)
+        {
+            skinToUse = defaultPlayerShipSprite;
+        }
+        else
+        {
+            skinToUse = defaultEnemyShipSprite;
+        }
+        
+        if (skinToUse != null)
+        {
+            ship.SetSkin(skinToUse);
+        }
+    }
+    
+    /// <summary>
+    /// Equip a new ship skin
+    /// </summary>
+    public void EquipSkin(ShipSkinData skin)
+    {
+        equippedSkin = skin;
+        SaveEquippedSkin();
+        
+        if (showDebugInfo)
+            Debug.Log($"[SpaceshipSpawner] Equipped skin: {skin?.skinName ?? "Default"}");
+    }
+    
+    /// <summary>
+    /// Load equipped skin from save
+    /// </summary>
+    private void LoadEquippedSkin()
+    {
+        string equippedSkinID = PlayerPrefs.GetString("EquippedShipSkin", "");
+        
+        if (!string.IsNullOrEmpty(equippedSkinID))
+        {
+            equippedSkin = availableSkins.Find(s => s.skinID == equippedSkinID);
+        }
+    }
+    
+    /// <summary>
+    /// Save equipped skin to PlayerPrefs
+    /// </summary>
+    private void SaveEquippedSkin()
+    {
+        string skinID = equippedSkin?.skinID ?? "";
+        PlayerPrefs.SetString("EquippedShipSkin", skinID);
+        PlayerPrefs.Save();
+    }
+    
+    /// <summary>
+    /// Get all available skins
+    /// </summary>
+    public List<ShipSkinData> GetAllSkins()
+    {
+        return availableSkins;
+    }
+    
+    /// <summary>
+    /// Check if a skin is unlocked
+    /// </summary>
+    public bool IsSkinUnlocked(ShipSkinData skin)
+    {
+        if (skin == null) return false;
+        if (skin.unlockedByDefault) return true;
+        
+        return PlayerPrefs.GetInt($"Skin_{skin.skinID}_Unlocked", 0) == 1;
+    }
+    
+    /// <summary>
+    /// Unlock a skin
+    /// </summary>
+    public void UnlockSkin(ShipSkinData skin)
+    {
+        if (skin == null) return;
+        
+        PlayerPrefs.SetInt($"Skin_{skin.skinID}_Unlocked", 1);
+        PlayerPrefs.Save();
+        
+        if (showDebugInfo)
+            Debug.Log($"[SpaceshipSpawner] Unlocked skin: {skin.skinName}");
+    }
+}
+}
+9️⃣ ShipSkinData.cs (Data folder)
+csharp
+
+// Location: Assets/Scripts/Data/ShipSkinData.cs
+using UnityEngine;
+
+namespace SpaceConquest
+{
+/// <summary>
+/// ScriptableObject containing ship skin data
+/// Create instances: Right-click > Create > SpaceConquest > Ship Skin
+/// </summary>
+[CreateAssetMenu(fileName = "NewShipSkin", menuName = "SpaceConquest/Ship Skin")]
+public class ShipSkinData : ScriptableObject
+{
+[Header("═══ IDENTITY ═══")]
+public string skinID = "ship_default";
+public string skinName = "Default Ship";
+
+text
+
+    [TextArea(2, 3)]
+    public string description = "Standard issue spacecraft.";
+    
+    [Header("═══ VISUAL ═══")]
+    public Sprite shipSprite;
+    public Sprite iconSprite;
+    
+    [Tooltip("Color tint for the trail")]
+    public Color trailColor = Color.cyan;
+    
+    [Header("═══ RARITY ═══")]
+    public CardRarity rarity = CardRarity.Common;
+    
+    [Header("═══ UNLOCK ═══")]
+    public bool unlockedByDefault = false;
+    public bool unlockWithAd = false;
+    
+    [Tooltip("Cost in coins (0 = can't buy with coins)")]
+    public int costCoins = 0;
+    
+    [Tooltip("Cost in diamonds (0 = can't buy with diamonds)")]
+    public int costDiamonds = 0;
+    
+    /// <summary>
+    /// Get the color associated with this rarity
+    /// </summary>
+    public Color GetRarityColor()
+    {
+        return rarity switch
+        {
+            CardRarity.Common => new Color(0.7f, 0.7f, 0.7f),      // Gray
+            CardRarity.Uncommon => new Color(0.2f, 0.8f, 0.2f),    // Green
+            CardRarity.Rare => new Color(0.2f, 0.4f, 1f),          // Blue
+            CardRarity.Epic => new Color(0.6f, 0.2f, 0.8f),        // Purple
+            CardRarity.Legendary => new Color(1f, 0.8f, 0f),       // Gold
+            _ => Color.white
+        };
+    }
+}
+}
+🔟 InputManager.cs (Core folder)
+csharp
+
+// Location: Assets/Scripts/Core/InputManager.cs
+using UnityEngine;
+using System.Collections.Generic;
+
+namespace SpaceConquest
+{
+/// <summary>
+/// Handles all touch/mouse input for the game
+/// Manages dragging, tapping, and multi-planet selection
+/// </summary>
+public class InputManager : MonoBehaviour
+{
+// ═══════════════════════════════════════════
+// SINGLETON
+// ═══════════════════════════════════════════
+
+text
+
+    public static InputManager Instance { get; private set; }
+    
+    // ═══════════════════════════════════════════
+    // SERIALIZED FIELDS
+    // ═══════════════════════════════════════════
+    
+    [Header("═══ REFERENCES ═══")]
+    [SerializeField] private Camera mainCamera;
+    [SerializeField] private SelectionManager selectionManager;
+    
+    [Header("═══ SETTINGS ═══")]
+    [Tooltip("How far to drag before it counts as a drag, not a tap")]
+    [SerializeField] private float dragThreshold = 0.3f;
+    
+    [Tooltip("Layer mask for planet detection")]
+    [SerializeField] private LayerMask planetLayerMask;
+    
+    [Tooltip("Maximum distance to detect planet from touch")]
+    [SerializeField] private float planetDetectionRadius = 1.5f;
+    
+    [Header("═══ DEBUG ═══")]
+    [SerializeField] private bool showDebugInfo = false;
+    [SerializeField] private bool showDragLine = true;
+    [SerializeField] private LineRenderer dragLineRenderer;
+    
+    // ═══════════════════════════════════════════
+    // PRIVATE FIELDS
+    // ═══════════════════════════════════════════
+    
+    private bool isDragging = false;
+    private bool isValidDrag = false;
+    private Vector3 dragStartPosition;
+    private Vector3 currentDragPosition;
+    private Planet dragStartPlanet;
+    private List<Planet> selectedPlanets = new List<Planet>();
+    
+    // Touch tracking
+    private int activeTouchId = -1;
+    
+    // ═══════════════════════════════════════════
+    // PROPERTIES
+    // ═══════════════════════════════════════════
+    
+    public bool IsDragging => isDragging;
+    public Planet DragStartPlanet => dragStartPlanet;
+    public List<Planet> SelectedPlanets => selectedPlanets;
+    
+    // ═══════════════════════════════════════════
+    // UNITY LIFECYCLE
+    // ═══════════════════════════════════════════
+    
+    private void Awake()
+    {
+        if (Instance == null)
+        {
+            Instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+            return;
+        }
+    }
+    
+    private void Start()
+    {
+        // Get camera if not assigned
+        if (mainCamera == null)
+        {
+            mainCamera = Camera.main;
+        }
+        
+        // Get selection manager if not assigned
+        if (selectionManager == null)
+        {
+            selectionManager = FindObjectOfType<SelectionManager>();
+        }
+        
+        // Setup drag line
+        if (dragLineRenderer != null)
+        {
+            dragLineRenderer.positionCount = 2;
+            dragLineRenderer.enabled = false;
+        }
+    }
+    
+    private void Update()
+    {
+        if (!GameManager.Instance.IsPlaying) return;
+        
+        // Handle input based on platform
+        #if UNITY_EDITOR || UNITY_STANDALONE
+            HandleMouseInput();
+        #else
+            HandleTouchInput();
+        #endif
+        
+        // Update drag line visual
+        UpdateDragLine();
+    }
+    
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+    }
+    
+    // ═══════════════════════════════════════════
+    // MOUSE INPUT (Editor & Standalone)
+    // ═══════════════════════════════════════════
+    
+    private void HandleMouseInput()
+    {
+        Vector3 mouseWorldPos = GetMouseWorldPosition();
+        
+        // Mouse button down - start drag
+        if (Input.GetMouseButtonDown(0))
+        {
+            OnInputStart(mouseWorldPos);
+        }
+        
+        // Mouse button held - continue drag
+        if (Input.GetMouseButton(0) && isDragging)
+        {
+            OnInputMove(mouseWorldPos);
+        }
+        
+        // Mouse button released - end drag
+        if (Input.GetMouseButtonUp(0))
+        {
+            OnInputEnd(mouseWorldPos);
+        }
+    }
+    
+    /// <summary>
+    /// Get mouse position in world coordinates
+    /// </summary>
+    private Vector3 GetMouseWorldPosition()
+    {
+        Vector3 mousePos = Input.mousePosition;
+        mousePos.z = Mathf.Abs(mainCamera.transform.position.z);
+        return mainCamera.ScreenToWorldPoint(mousePos);
+    }
+    
+    // ═══════════════════════════════════════════
+    // TOUCH INPUT (Mobile)
+    // ═══════════════════════════════════════════
+    
+    private void HandleTouchInput()
+    {
+        if (Input.touchCount == 0) return;
+        
+        Touch touch = Input.GetTouch(0);
+        Vector3 touchWorldPos = GetTouchWorldPosition(touch);
+        
+        switch (touch.phase)
+        {
+            case TouchPhase.Began:
+                activeTouchId = touch.fingerId;
+                OnInputStart(touchWorldPos);
+                break;
+                
+            case TouchPhase.Moved:
+            case TouchPhase.Stationary:
+                if (touch.fingerId == activeTouchId && isDragging)
+                {
+                    OnInputMove(touchWorldPos);
+                }
+                break;
+                
+            case TouchPhase.Ended:
+            case TouchPhase.Canceled:
+                if (touch.fingerId == activeTouchId)
+                {
+                    OnInputEnd(touchWorldPos);
+                    activeTouchId = -1;
+                }
+                break;
+        }
+    }
+    
+    /// <summary>
+    /// Get touch position in world coordinates
+    /// </summary>
+    private Vector3 GetTouchWorldPosition(Touch touch)
+    {
+        Vector3 touchPos = touch.position;
+        touchPos.z = Mathf.Abs(mainCamera.transform.position.z);
+        return mainCamera.ScreenToWorldPoint(touchPos);
+    }
+    
+    // ═══════════════════════════════════════════
+    // INPUT HANDLERS
+    // ═══════════════════════════════════════════
+    
+    /// <summary>
+    /// Called when input starts (touch/click begins)
+    /// </summary>
+    private void OnInputStart(Vector3 worldPosition)
+    {
+        dragStartPosition = worldPosition;
+        currentDragPosition = worldPosition;
+        isDragging = true;
+        isValidDrag = false;
+        
+        // Clear previous selection
+        ClearSelection();
+        
+        // Check if started on a player planet
+        Planet hitPlanet = GetPlanetAtPosition(worldPosition);
+        
+        if (hitPlanet != null && hitPlanet.IsPlayerOwned)
+        {
+            dragStartPlanet = hitPlanet;
+            isValidDrag = true;
+            
+            // Add to selection
+            AddToSelection(hitPlanet);
+            
+            if (showDebugInfo)
+                Debug.Log($"[InputManager] Drag started on planet: {hitPlanet.name}");
+        }
+        else
+        {
+            dragStartPlanet = null;
+        }
+    }
+    
+    /// <summary>
+    /// Called when input moves (drag)
+    /// </summary>
+    private void OnInputMove(Vector3 worldPosition)
+    {
+        currentDragPosition = worldPosition;
+        
+        if (!isValidDrag) return;
+        
+        // Check if dragged over another player planet (for multi-select)
+        Planet hitPlanet = GetPlanetAtPosition(worldPosition);
+        
+        if (hitPlanet != null && hitPlanet.IsPlayerOwned && !selectedPlanets.Contains(hitPlanet))
+        {
+            AddToSelection(hitPlanet);
+            
+            if (showDebugInfo)
+                Debug.Log($"[InputManager] Added planet to selection: {hitPlanet.name}");
+        }
+    }
+    
+    /// <summary>
+    /// Called when input ends (touch/click released)
+    /// </summary>
+    private void OnInputEnd(Vector3 worldPosition)
+    {
+        currentDragPosition = worldPosition;
+        
+        // Calculate drag distance
+        float dragDistance = Vector3.Distance(dragStartPosition, worldPosition);
+        
+        // Check what we released on
+        Planet targetPlanet = GetPlanetAtPosition(worldPosition);
+        
+        if (isValidDrag && dragDistance > dragThreshold && targetPlanet != null)
+        {
+            // Valid attack command
+            if (targetPlanet.IsPlayerOwned && selectedPlanets.Contains(targetPlanet))
+            {
+                // Tapped on already selected planet - this is stop sending
+                HandleTapOnOwnPlanet(targetPlanet);
+            }
+            else
+            {
+                // Attack/Transfer command
+                HandleAttackCommand(targetPlanet);
+            }
+        }
+        else if (isValidDrag && dragDistance <= dragThreshold && dragStartPlanet != null)
+        {
+            // This was a tap, not a drag - stop sending ships
+            HandleTapOnOwnPlanet(dragStartPlanet);
+        }
+        
+        // Reset state
+        isDragging = false;
+        isValidDrag = false;
+        ClearSelection();
+        
+        // Hide drag line
+        if (dragLineRenderer != null)
+        {
+            dragLineRenderer.enabled = false;
+        }
+    }
+    
+    // ═══════════════════════════════════════════
+    // COMMAND HANDLERS
+    // ═══════════════════════════════════════════
+    
+    /// <summary>
+    /// Handle attack command (drag released on target)
+    /// </summary>
+    private void HandleAttackCommand(Planet target)
+    {
+        if (selectedPlanets.Count == 0) return;
+        if (target == null) return;
+        
+        // All selected planets attack the target
+        foreach (Planet planet in selectedPlanets)
+        {
+            if (planet != target) // Don't attack self
+            {
+                planet.StartAttacking(target);
+            }
+        }
+        
+        // Trigger event
+        GameEvents.TriggerAttackCommand(selectedPlanets.ToArray(), target);
+        
+        if (showDebugInfo)
+            Debug.Log($"[InputManager] Attack command: {selectedPlanets.Count} planets → {target.name}");
+    }
+    
+    /// <summary>
+    /// Handle tap on own planet (stop sending)
+    /// </summary>
+    private void HandleTapOnOwnPlanet(Planet planet)
+    {
+        if (planet == null) return;
+        if (!planet.IsPlayerOwned) return;
+        
+        // Stop sending ships from this planet
+        planet.StopAttacking();
+        
+        if (showDebugInfo)
+            Debug.Log($"[InputManager] Stop sending from: {planet.name}");
+    }
+    
+    // ═══════════════════════════════════════════
+    // SELECTION MANAGEMENT
+    // ═══════════════════════════════════════════
+    
+    /// <summary>
+    /// Add a planet to the current selection
+    /// </summary>
+    private void AddToSelection(Planet planet)
+    {
+        if (planet == null) return;
+        if (selectedPlanets.Contains(planet)) return;
+        
+        selectedPlanets.Add(planet);
+        planet.Select();
+        
+        // Notify selection manager
+        selectionManager?.OnPlanetSelected(planet);
+        
+        // Trigger event
+        GameEvents.TriggerPlanetsSelected(selectedPlanets.ToArray());
+    }
+    
+    /// <summary>
+    /// Clear all selected planets
+    /// </summary>
+    private void ClearSelection()
+    {
+        foreach (Planet planet in selectedPlanets)
+        {
+            if (planet != null)
+            {
+                planet.Deselect();
+            }
+        }
+        
+        selectedPlanets.Clear();
+        dragStartPlanet = null;
+        
+        // Notify selection manager
+        selectionManager?.OnSelectionCleared();
+    }
+    
+    // ═══════════════════════════════════════════
+    // PLANET DETECTION
+    // ═══════════════════════════════════════════
+    
+    /// <summary>
+    /// Get planet at world position using overlap circle
+    /// </summary>
+    private Planet GetPlanetAtPosition(Vector3 worldPosition)
+    {
+        // Use 2D overlap circle
+        Collider2D hit = Physics2D.OverlapCircle(worldPosition, planetDetectionRadius, planetLayerMask);
+        
+        if (hit != null)
+        {
+            return hit.GetComponent<Planet>();
+        }
+        
+        // Fallback: Check all planets manually
+        return GetNearestPlanet(worldPosition);
+    }
+    
+    /// <summary>
+    /// Get the nearest planet to a position (fallback detection)
+    /// </summary>
+    private Planet GetNearestPlanet(Vector3 worldPosition)
+    {
+        List<Planet> allPlanets = GameManager.Instance?.AllPlanets;
+        if (allPlanets == null) return null;
+        
+        Planet nearest = null;
+        float nearestDistance = planetDetectionRadius;
+        
+        foreach (Planet planet in allPlanets)
+        {
+            float distance = Vector3.Distance(worldPosition, planet.transform.position);
+            
+            // Account for planet size
+            float planetRadius = planet.PlanetData?.GetBaseScale() ?? 1f;
+            distance -= planetRadius * 0.5f;
+            
+            if (distance < nearestDistance)
+            {
+                nearestDistance = distance;
+                nearest = planet;
+            }
+        }
+        
+        return nearest;
+    }
+    
+    // ═══════════════════════════════════════════
+    // DRAG LINE VISUAL
+    // ═══════════════════════════════════════════
+    
+    /// <summary>
+    /// Update the visual drag line
+    /// </summary>
+    private void UpdateDragLine()
+    {
+        if (dragLineRenderer == null) return;
+        if (!showDragLine) return;
+        
+        if (isDragging && isValidDrag && dragStartPlanet != null)
+        {
+            dragLineRenderer.enabled = true;
+            dragLineRenderer.SetPosition(0, dragStartPlanet.transform.position);
+            dragLineRenderer.SetPosition(1, currentDragPosition);
+            
+            // Color based on valid target
+            Planet targetPlanet = GetPlanetAtPosition(currentDragPosition);
+            if (targetPlanet != null && targetPlanet != dragStartPlanet)
+            {
+                dragLineRenderer.startColor = Color.green;
+                dragLineRenderer.endColor = Color.green;
+            }
+            else
+            {
+                dragLineRenderer.startColor = Color.white;
+                dragLineRenderer.endColor = Color.gray;
+            }
+        }
+        else
+        {
+            dragLineRenderer.enabled = false;
+        }
+    }
+    
+    // ═══════════════════════════════════════════
+    // UTILITY
+    // ═══════════════════════════════════════════
+    
+    /// <summary>
+    /// Check if a position is over UI
+    /// </summary>
+    public bool IsPointerOverUI()
+    {
+        return UnityEngine.EventSystems.EventSystem.current?.IsPointerOverGameObject() ?? false;
+    }
+}
+}
+1️⃣1️⃣ SelectionManager.cs (Gameplay folder)
+csharp
+
+// Location: Assets/Scripts/Gameplay/SelectionManager.cs
+using UnityEngine;
+using System.Collections.Generic;
+
+namespace SpaceConquest
+{
+/// <summary>
+/// Manages visual feedback for planet selection
+/// Shows selection indicators and handles multi-select visuals
+/// </summary>
+public class SelectionManager : MonoBehaviour
+{
+// ═══════════════════════════════════════════
+// SINGLETON
+// ═══════════════════════════════════════════
+
+text
+
+    public static SelectionManager Instance { get; private set; }
+    
+    // ═══════════════════════════════════════════
+    // SERIALIZED FIELDS
+    // ═══════════════════════════════════════════
+    
+    [Header("═══ VISUAL PREFABS ═══")]
+    [SerializeField] private GameObject selectionIndicatorPrefab;
+    [SerializeField] private GameObject attackLinePrefab;
+    
+    [Header("═══ SELECTION COLORS ═══")]
+    [SerializeField] private Color selectionColor = new Color(1f, 1f, 1f, 0.5f);
+    [SerializeField] private Color validTargetColor = new Color(0f, 1f, 0f, 0.5f);
+    [SerializeField] private Color invalidTargetColor = new Color(1f, 0f, 0f, 0.5f);
+    
+    [Header("═══ ANIMATION ═══")]
+    [SerializeField] private float pulseSpeed = 2f;
+    [SerializeField] private float pulseAmount = 0.2f;
+    
+    // ═══════════════════════════════════════════
+    // PRIVATE FIELDS
+    // ═══════════════════════════════════════════
+    
+    private List<Planet> currentSelection = new List<Planet>();
+    private Dictionary<Planet, GameObject> selectionIndicators = new Dictionary<Planet, GameObject>();
+    private List<LineRenderer> attackLines = new List<LineRenderer>();
+    
+    private Transform indicatorContainer;
+    
+    // ═══════════════════════════════════════════
+    // PROPERTIES
+    // ═══════════════════════════════════════════
+    
+    public List<Planet> CurrentSelection => currentSelection;
+    public int SelectionCount => currentSelection.Count;
+    
+    // ═══════════════════════════════════════════
+    // UNITY LIFECYCLE
+    // ═══════════════════════════════════════════
+    
+    private void Awake()
+    {
+        if (Instance == null)
+        {
+            Instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+            return;
+        }
+        
+        // Create container for indicators
+        GameObject container = new GameObject("SelectionIndicators");
+        container.transform.SetParent(transform);
+        indicatorContainer = container.transform;
+    }
+    
+    private void Update()
+    {
+        // Animate selection indicators
+        AnimateSelectionIndicators();
+    }
+    
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+    }
+    
+    // ═══════════════════════════════════════════
+    // SELECTION CALLBACKS
+    // ═══════════════════════════════════════════
+    
+    /// <summary>
+    /// Called when a planet is selected
+    /// </summary>
+    public void OnPlanetSelected(Planet planet)
+    {
+        if (planet == null) return;
+        if (currentSelection.Contains(planet)) return;
+        
+        currentSelection.Add(planet);
+        
+        // Create visual indicator
+        CreateSelectionIndicator(planet);
+    }
+    
+    /// <summary>
+    /// Called when selection is cleared
+    /// </summary>
+    public void OnSelectionCleared()
+    {
+        currentSelection.Clear();
+        
+        // Remove all indicators
+        foreach (var kvp in selectionIndicators)
+        {
+            if (kvp.Value != null)
+            {
+                Destroy(kvp.Value);
+            }
+        }
+        selectionIndicators.Clear();
+        
+        // Clear attack lines
+        ClearAttackLines();
+    }
+    
+    // ═══════════════════════════════════════════
+    // VISUAL INDICATORS
+    // ═══════════════════════════════════════════
+    
+    /// <summary>
+    /// Create a selection indicator around a planet
+    /// </summary>
+    private void CreateSelectionIndicator(Planet planet)
+    {
+        if (selectionIndicatorPrefab == null) return;
+        if (selectionIndicators.ContainsKey(planet)) return;
+        
+        GameObject indicator = Instantiate(selectionIndicatorPrefab, indicatorContainer);
+        indicator.transform.position = planet.transform.position;
+        
+        // Scale to planet size
+        float scale = planet.PlanetData?.GetBaseScale() ?? 1f;
+        indicator.transform.localScale = Vector3.one * scale * 1.5f;
+        
+        // Set color
+        SpriteRenderer sr = indicator.GetComponent<SpriteRenderer>();
+        if (sr != null)
+        {
+            sr.color = selectionColor;
+        }
+        
+        selectionIndicators[planet] = indicator;
+    }
+    
+    /// <summary>
+    /// Animate all selection indicators with pulse effect
+    /// </summary>
+    private void AnimateSelectionIndicators()
+    {
+        float pulse = 1f + Mathf.Sin(Time.time * pulseSpeed) * pulseAmount;
+        
+        foreach (var kvp in selectionIndicators)
+        {
+            if (kvp.Value != null && kvp.Key != null)
+            {
+                float baseScale = kvp.Key.PlanetData?.GetBaseScale() ?? 1f;
+                kvp.Value.transform.localScale = Vector3.one * baseScale * 1.5f * pulse;
+            }
+        }
+    }
+    
+    /// <summary>
+    /// Show attack lines from selected planets to target
+    /// </summary>
+    public void ShowAttackLines(Planet target)
+    {
+        ClearAttackLines();
+        
+        if (target == null) return;
+        if (attackLinePrefab == null) return;
+        
+        foreach (Planet planet in currentSelection)
+        {
+            if (planet == null || planet == target) continue;
+            
+            GameObject lineObj = Instantiate(attackLinePrefab, indicatorContainer);
+            LineRenderer line = lineObj.GetComponent<LineRenderer>();
+            
+            if (line != null)
+            {
+                line.positionCount = 2;
+                line.SetPosition(0, planet.transform.position);
+                line.SetPosition(1, target.transform.position);
+                
+                // Color based on target type
+                Color lineColor = target.IsPlayerOwned ? validTargetColor : validTargetColor;
+                line.startColor = lineColor;
+                line.endColor = lineColor;
+                
+                attackLines.Add(line);
+            }
+        }
+    }
+    
+    /// <summary>
+    /// Clear all attack line visuals
+    /// </summary>
+    private void ClearAttackLines()
+    {
+        foreach (LineRenderer line in attackLines)
+        {
+            if (line != null)
+            {
+                Destroy(line.gameObject);
+            }
+        }
+        attackLines.Clear();
+    }
+    
+    /// <summary>
+    /// Highlight a target planet
+    /// </summary>
+    public void HighlightTarget(Planet target, bool isValid)
+    {
+        // Could add a highlight effect on the target planet
+        // For now, handled by the Planet's own selection state
+    }
+    
+    // ═══════════════════════════════════════════
+    // UTILITY
+    // ═══════════════════════════════════════════
+    
+    /// <summary>
+    /// Get total ships from all selected planets
+    /// </summary>
+    public int GetTotalSelectedShips()
+    {
+        int total = 0;
+        foreach (Planet planet in currentSelection)
+        {
+            if (planet != null)
+            {
+                total += planet.ShipCount;
+            }
+        }
+        return total;
+    }
+}
+}
+1️⃣2️⃣ EnemyAI.cs (AI folder)
+csharp
+
+// Location: Assets/Scripts/AI/EnemyAI.cs
+using UnityEngine;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace SpaceConquest
+{
+/// <summary>
+/// Intelligent Enemy AI System
+/// Controls all enemy decision-making and actions
+/// Scales difficulty based on level progression
+/// </summary>
+public class EnemyAI : MonoBehaviour
+{
+// ═══════════════════════════════════════════
+// SINGLETON
+// ═══════════════════════════════════════════
+
+text
+
+    public static EnemyAI Instance { get; private set; }
+    
+    // ═══════════════════════════════════════════
+    // SERIALIZED FIELDS
+    // ═══════════════════════════════════════════
+    
+    [Header("═══ AI TIMING ═══")]
+    [Tooltip("Base time between AI decisions (seconds)")]
+    [SerializeField] private float baseDecisionInterval = 2f;
+    
+    [Tooltip("Minimum decision interval at highest difficulty")]
+    [SerializeField] private float minDecisionInterval = 0.5f;
+    
+    [Header("═══ AI PARAMETERS ═══")]
+    [Tooltip("Minimum strength advantage to attack (1.0 = equal)")]
+    [SerializeField] private float attackThreshold = 0.7f;
+    
+    [Tooltip("How much AI values capturing neutrals vs attacking player")]
+    [SerializeField] private float neutralPriority = 0.6f;
+    
+    [Header("═══ DIFFICULTY SCALING ═══")]
+    [SerializeField] private bool scaleWithLevel = true;
+    
+    [Header("═══ DEBUG ═══")]
+    [SerializeField] private bool showDebugInfo = false;
+    
+    // ═══════════════════════════════════════════
+    // PRIVATE FIELDS
+    // ═══════════════════════════════════════════
+    
+    private AIDifficulty currentDifficulty = AIDifficulty.Passive;
+    private float decisionInterval;
+    private Coroutine aiLoopCoroutine;
+    
+    // Track which enemies are active
+    private List<OwnerType> activeEnemies = new List<OwnerType>();
+    
+    // ═══════════════════════════════════════════
+    // PROPERTIES
+    // ═══════════════════════════════════════════
+    
+    public AIDifficulty CurrentDifficulty => currentDifficulty;
+    
+    // ═══════════════════════════════════════════
+    // UNITY LIFECYCLE
+    // ═══════════════════════════════════════════
+    
+    private void Awake()
+    {
+        if (Instance == null)
+        {
+            Instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+            return;
+        }
+    }
+    
+    private void Start()
+    {
+        // Subscribe to events
+        GameEvents.OnGameStateChanged += HandleGameStateChanged;
+        GameEvents.OnLevelStarted += HandleLevelStarted;
+    }
+    
+    private void OnDestroy()
+    {
+        GameEvents.OnGameStateChanged -= HandleGameStateChanged;
+        GameEvents.OnLevelStarted -= HandleLevelStarted;
+        
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+    }
+    
+    // ═══════════════════════════════════════════
+    // EVENT HANDLERS
+    // ═══════════════════════════════════════════
+    
+    private void HandleGameStateChanged(GameState newState)
+    {
+        if (newState == GameState.Playing || newState == GameState.BonusLevel)
+        {
+            StartAI();
+        }
+        else
+        {
+            StopAI();
+        }
+    }
+    
+    private void HandleLevelStarted(int levelNumber)
+    {
+        // Set difficulty based on level
+        SetDifficultyForLevel(levelNumber);
+        
+        // Identify active enemies
+        IdentifyActiveEnemies();
+    }
+    
+    // ═══════════════════════════════════════════
+    // DIFFICULTY SYSTEM
+    // ═══════════════════════════════════════════
+    
+    /// <summary>
+    /// Set AI difficulty based on current level
+    /// </summary>
+    private void SetDifficultyForLevel(int levelNumber)
+    {
+        // Determine difficulty tier
+        if (levelNumber <= 10)
+        {
+            currentDifficulty = AIDifficulty.Passive;
+            decisionInterval = baseDecisionInterval * 1.5f; // Slower
+            attackThreshold = 1.5f; // Only attack when much stronger
+            neutralPriority = 0.8f; // Focus on neutrals
+        }
+        else if (levelNumber <= 30)
+        {
+            currentDifficulty = AIDifficulty.Defensive;
+            decisionInterval = baseDecisionInterval * 1.2f;
+            attackThreshold = 1.2f;
+            neutralPriority = 0.6f;
+        }
+        else if (levelNumber <= 60)
+        {
+            currentDifficulty = AIDifficulty.Aggressive;
+            decisionInterval = baseDecisionInterval;
+            attackThreshold = 0.9f;
+            neutralPriority = 0.4f;
+        }
+        else if (levelNumber <= 100)
+        {
+            currentDifficulty = AIDifficulty.Strategic;
+            decisionInterval = baseDecisionInterval * 0.7f;
+            attackThreshold = 0.7f;
+            neutralPriority = 0.3f;
+        }
+        else
+        {
+            currentDifficulty = AIDifficulty.Brutal;
+            decisionInterval = minDecisionInterval;
+            attackThreshold = 0.5f;
+            neutralPriority = 0.2f;
+        }
+        
+        if (showDebugInfo)
+            Debug.Log($"[EnemyAI] Difficulty set to {currentDifficulty} for level {levelNumber}");
+    }
+    
+    /// <summary>
+    /// Identify which enemy types are active in current level
+    /// </summary>
+    private void IdentifyActiveEnemies()
+    {
+        activeEnemies.Clear();
+        
+        List<Planet> allPlanets = GameManager.Instance?.AllPlanets;
+        if (allPlanets == null) return;
+        
+        foreach (Planet planet in allPlanets)
+        {
+            if (planet.IsEnemyOwned && !activeEnemies.Contains(planet.Owner))
+            {
+                activeEnemies.Add(planet.Owner);
+            }
+        }
+        
+        if (showDebugInfo)
+            Debug.Log($"[EnemyAI] Active enemies: {string.Join(", ", activeEnemies)}");
+    }
+    
+    // ═══════════════════════════════════════════
+    // AI LOOP
+    // ═══════════════════════════════════════════
+    
+    /// <summary>
+    /// Start the AI decision loop
+    /// </summary>
+    public void StartAI()
+    {
+        if (aiLoopCoroutine != null)
+        {
+            StopCoroutine(aiLoopCoroutine);
+        }
+        
+        aiLoopCoroutine = StartCoroutine(AIDecisionLoop());
+        
+        if (showDebugInfo)
+            Debug.Log("[EnemyAI] AI Started");
+    }
+    
+    /// <summary>
+    /// Stop the AI decision loop
+    /// </summary>
+    public void StopAI()
+    {
+        if (aiLoopCoroutine != null)
+        {
+            StopCoroutine(aiLoopCoroutine);
+            aiLoopCoroutine = null;
+        }
+        
+        if (showDebugInfo)
+            Debug.Log("[EnemyAI] AI Stopped");
+    }
+    
+    /// <summary>
+    /// Main AI decision loop coroutine
+    /// </summary>
+    private IEnumerator AIDecisionLoop()
+    {
+        // Initial delay to let level setup
+        yield return new WaitForSeconds(1f);
+        
+        while (true)
+        {
+            if (GameManager.Instance.IsPlaying)
+            {
+                // Each enemy makes decisions
+                foreach (OwnerType enemy in activeEnemies)
+                {
+                    MakeDecision(enemy);
+                    
+                    // Small delay between enemies
+                    yield return new WaitForSeconds(0.1f);
+                }
+            }
+            
+            // Wait for next decision cycle
+            float jitter = Random.Range(-0.3f, 0.3f);
+            yield return new WaitForSeconds(decisionInterval + jitter);
+        }
+    }
+    
+    // ═══════════════════════════════════════════
+    // DECISION MAKING
+    // ═══════════════════════════════════════════
+    
+    /// <summary>
+    /// Make a decision for a specific enemy
+    /// </summary>
+    private void MakeDecision(OwnerType enemy)
+    {
+        // Get this enemy's planets
+        List<Planet> myPlanets = GetPlanetsByOwner(enemy);
+        if (myPlanets.Count == 0) return;
+        
+        // Get potential targets
+        List<Planet> neutralPlanets = GetPlanetsByOwner(OwnerType.Neutral);
+        List<Planet> playerPlanets = GetPlanetsByOwner(OwnerType.Player);
+        List<Planet> otherEnemyPlanets = GetOtherEnemyPlanets(enemy);
+        
+        // Evaluate best action
+        AIAction bestAction = EvaluateBestAction(enemy, myPlanets, neutralPlanets, playerPlanets, otherEnemyPlanets);
+        
+        if (bestAction != null)
+        {
+            ExecuteAction(bestAction);
+        }
+    }
+    
+    /// <summary>
+    /// Evaluate and find the best action to take
+    /// </summary>
+    private AIAction EvaluateBestAction(OwnerType enemy, List<Planet> myPlanets, 
+        List<Planet> neutralPlanets, List<Planet> playerPlanets, List<Planet> otherEnemyPlanets)
+    {
+        List<AIAction> possibleActions = new List<AIAction>();
+        
+        // Evaluate attacking neutrals
+        foreach (Planet neutral in neutralPlanets)
+        {
+            AIAction action = EvaluateAttack(myPlanets, neutral, true);
+            if (action != null)
+            {
+                action.priority *= neutralPriority;
+                possibleActions.Add(action);
+            }
+        }
+        
+        // Evaluate attacking player
+        foreach (Planet playerPlanet in playerPlanets)
+        {
+            AIAction action = EvaluateAttack(myPlanets, playerPlanet, false);
+            if (action != null)
+            {
+                action.priority *= (1f - neutralPriority);
+                possibleActions.Add(action);
+            }
+        }
+        
+        // Evaluate attacking other enemies (if Strategic or higher)
+        if (currentDifficulty >= AIDifficulty.Strategic)
+        {
+            foreach (Planet otherEnemy in otherEnemyPlanets)
+            {
+                AIAction action = EvaluateAttack(myPlanets, otherEnemy, false);
+                if (action != null)
+                {
+                    action.priority *= 0.3f; // Lower priority for enemy vs enemy
+                    possibleActions.Add(action);
+                }
+            }
+        }
+        
+        // Evaluate reinforcing weak planets (if Defensive or higher)
+        if (currentDifficulty >= AIDifficulty.Defensive)
+        {
+            AIAction reinforceAction = EvaluateReinforce(myPlanets);
+            if (reinforceAction != null)
+            {
+                possibleActions.Add(reinforceAction);
+            }
+        }
+        
+        // Sort by priority and return best
+        if (possibleActions.Count > 0)
+        {
+            possibleActions.Sort((a, b) => b.priority.CompareTo(a.priority));
+            return possibleActions[0];
+        }
+        
+        return null;
+    }
+    
+    /// <summary>
+    /// Evaluate an attack action
+    /// </summary>
+    private AIAction EvaluateAttack(List<Planet> myPlanets, Planet target, bool isNeutral)
+    {
+        // Find best attacker(s) for this target
+        List<Planet> attackers = new List<Planet>();
+        int totalAttackerShips = 0;
+        
+        // Sort my planets by distance to target
+        var sortedPlanets = myPlanets
+            .Where(p => !p.IsSendingShips) // Don't use planets already attacking
+            .OrderBy(p => p.GetDistanceTo(target))
+            .ToList();
+        
+        foreach (Planet planet in sortedPlanets)
+        {
+            // Check if this planet has enough ships
+            int available = planet.ShipCount;
+            
+            // Keep some ships for defense (based on difficulty)
+            int reserve = currentDifficulty switch
+            {
+                AIDifficulty.Passive => available / 2,
+                AIDifficulty.Defensive => available / 3,
+                AIDifficulty.Aggressive => available / 4,
+                AIDifficulty.Strategic => available / 5,
+                AIDifficulty.Brutal => 0,
+                _ => available / 3
+            };
+            
+            int toSend = available - reserve;
+            if (toSend > 5)
+            {
+                attackers.Add(planet);
+                totalAttackerShips += toSend;
+            }
+            
+            // Stop if we have enough
+            if (totalAttackerShips >= target.ShipCount * attackThreshold)
+            {
+                break;
+            }
+        }
+        
+        // Check if attack is viable
+        if (attackers.Count == 0) return null;
+        
+        float strengthRatio = (float)totalAttackerShips / Mathf.Max(1, target.ShipCount);
+        
+        if (strengthRatio < attackThreshold)
+        {
+            // Not strong enough
+            return null;
+        }
+        
+        // Calculate priority
+        float priority = strengthRatio;
+        
+        // Bonus for being close
+        float avgDistance = attackers.Average(p => p.GetDistanceTo(target));
+        priority += (10f - avgDistance) * 0.1f;
+        
+        // Bonus for high-value targets
+        float targetValue = target.PlanetData?.productionRate ?? 1f;
+        priority += targetValue * 0.5f;
+        
+        // Penalty for attacking player's strong planets (unless aggressive)
+        if (!isNeutral && target.ShipCount > 50 && currentDifficulty < AIDifficulty.Aggressive)
+        {
+            priority *= 0.5f;
+        }
+        
+        return new AIAction
+        {
+            actionType = AIActionType.Attack,
+            attackers = attackers,
+            target = target,
+            priority = priority
+        };
+    }
+    
+    /// <summary>
+    /// Evaluate reinforcing a weak planet
+    /// </summary>
+    private AIAction EvaluateReinforce(List<Planet> myPlanets)
+    {
+        if (myPlanets.Count < 2) return null;
+        
+        // Find weakest planet
+        Planet weakest = myPlanets.OrderBy(p => p.ShipCount).FirstOrDefault();
+        if (weakest == null || weakest.ShipCount > 30) return null;
+        
+        // Find strongest planet that can reinforce
+        Planet strongest = myPlanets
+            .Where(p => p != weakest && !p.IsSendingShips && p.ShipCount > 40)
+            .OrderByDescending(p => p.ShipCount)
+            .FirstOrDefault();
+        
+        if (strongest == null) return null;
+        
+        return new AIAction
+        {
+            actionType = AIActionType.Reinforce,
+            attackers = new List<Planet> { strongest },
+            target = weakest,
+            priority = 0.3f // Lower priority than attacks
+        };
+    }
+    
+    /// <summary>
+    /// Execute an AI action
+    /// </summary>
+    private void ExecuteAction(AIAction action)
+    {
+        if (action.attackers == null || action.target == null) return;
+        
+        foreach (Planet attacker in action.attackers)
+        {
+            if (attacker != null && !attacker.IsSendingShips)
+            {
+                attacker.StartAttacking(action.target);
+                
+                if (showDebugInfo)
+                    Debug.Log($"[EnemyAI] {attacker.Owner} attacking {action.target.name} from {attacker.name}");
+            }
+        }
+    }
+    
+    // ═══════════════════════════════════════════
+    // HELPER METHODS
+    // ═══════════════════════════════════════════
+    
+    /// <summary>
+    /// Get all planets owned by a specific owner
+    /// </summary>
+    private List<Planet> GetPlanetsByOwner(OwnerType owner)
+    {
+        return GameManager.Instance?.AllPlanets?
+            .Where(p => p.Owner == owner)
+            .ToList() ?? new List<Planet>();
+    }
+    
+    /// <summary>
+    /// Get planets owned by enemies other than the specified one
+    /// </summary>
+    private List<Planet> GetOtherEnemyPlanets(OwnerType excludeEnemy)
+    {
+        return GameManager.Instance?.AllPlanets?
+            .Where(p => p.IsEnemyOwned && p.Owner != excludeEnemy)
+            .ToList() ?? new List<Planet>();
+    }
+}
+
+// ═══════════════════════════════════════════
+// AI ACTION DATA
+// ═══════════════════════════════════════════
+
+/// <summary>
+/// Types of actions AI can take
+/// </summary>
+public enum AIActionType
+{
+    Attack,
+    Reinforce,
+    Defend
+}
+
+/// <summary>
+/// Represents a potential AI action
+/// </summary>
+public class AIAction
+{
+    public AIActionType actionType;
+    public List<Planet> attackers;
+    public Planet target;
+    public float priority;
+}
+}
+1️⃣3️⃣ LevelManager.cs (Managers folder)
+csharp
+
+// Location: Assets/Scripts/Managers/LevelManager.cs
+using UnityEngine;
+using System.Collections.Generic;
+
+namespace SpaceConquest
+{
+/// <summary>
+/// Manages level loading, generation, and progression
+/// </summary>
+public class LevelManager : MonoBehaviour
+{
+// ═══════════════════════════════════════════
+// SINGLETON
+// ═══════════════════════════════════════════
+
+text
+
+    public static LevelManager Instance { get; private set; }
+    
+    // ═══════════════════════════════════════════
+    // SERIALIZED FIELDS
+    // ═══════════════════════════════════════════
+    
+    [Header("═══ PREFABS ═══")]
+    [SerializeField] private GameObject planetPrefab;
+    
+    [Header("═══ PLANET DATA ═══")]
+    [SerializeField] private List<PlanetData> allPlanetTypes;
+    [SerializeField] private PlanetData earthPlanet; // Player always starts with Earth
+    
+    [Header("═══ LEVEL BOUNDS ═══")]
+    [SerializeField] private float levelWidth = 8f;
+    [SerializeField] private float levelHeight = 12f;
+    [SerializeField] private float minPlanetDistance = 2.5f;
+    [SerializeField] private float edgePadding = 1.5f;
+    
+    [Header("═══ GENERATION SETTINGS ═══")]
+    [SerializeField] private int basePlanetCount = 4;
+    [SerializeField] private int maxPlanetCount = 8;
+    [SerializeField] private int minEnemies = 2;
+    [SerializeField] private int maxEnemies = 4;
+    
+    [Header("═══ DEBUG ═══")]
+    [SerializeField] private bool showDebugInfo = false;
+    [SerializeField] private bool showLevelBounds = true;
+    
+    // ═══════════════════════════════════════════
+    // PRIVATE FIELDS
+    // ═══════════════════════════════════════════
+    
+    private LevelData currentLevelData;
+    private Transform levelContainer;
+    private LevelGenerator levelGenerator;
+    
+    // ═══════════════════════════════════════════
+    // PROPERTIES
+    // ═══════════════════════════════════════════
+    
+    public LevelData CurrentLevelData => currentLevelData;
+    public List<PlanetData> AllPlanetTypes => allPlanetTypes;
+    public PlanetData EarthPlanet => earthPlanet;
+    
+    // ═══════════════════════════════════════════
+    // UNITY LIFECYCLE
+    // ═══════════════════════════════════════════
+    
+    private void Awake()
+    {
+        if (Instance == null)
+        {
+            Instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+            return;
+        }
+        
+        // Initialize level generator
+        levelGenerator = new LevelGenerator(this);
+    }
+    
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+    }
+    
+    private void OnDrawGizmos()
+    {
+        if (!showLevelBounds) return;
+        
+        Gizmos.color = Color.yellow;
+        Vector3 center = Vector3.zero;
+        Vector3 size = new Vector3(levelWidth, levelHeight, 0.1f);
+        Gizmos.DrawWireCube(center, size);
+        
+        // Draw padded bounds
+        Gizmos.color = Color.green;
+        Vector3 paddedSize = new Vector3(levelWidth - edgePadding * 2, levelHeight - edgePadding * 2, 0.1f);
+        Gizmos.DrawWireCube(center, paddedSize);
+    }
+    
+    // ═══════════════════════════════════════════
+    // LEVEL LOADING
+    // ═══════════════════════════════════════════
+    
+    /// <summary>
+    /// Load a level by number
+    /// </summary>
+    public void LoadLevel(int levelNumber, bool isBonusLevel = false)
+    {
+        // Clear previous level
+        ClearLevel();
+        
+        // Create level container
+        CreateLevelContainer();
+        
+        // Generate level data
+        if (isBonusLevel)
+        {
+            currentLevelData = levelGenerator.GenerateBonusLevel(levelNumber);
+        }
+        else
+        {
+            currentLevelData = levelGenerator.GenerateLevel(levelNumber);
+        }
+        
+        // Spawn planets
+        SpawnPlanets();
+        
+        if (showDebugInfo)
+            Debug.Log($"[LevelManager] Level {levelNumber} loaded with {currentLevelData.planets.Length} planets");
+    }
+    
+    /// <summary>
+    /// Clear current level
+    /// </summary>
+    public void ClearLevel()
+    {
+        if (levelContainer != null)
+        {
+            Destroy(levelContainer.gameObject);
+        }
+        
+        // Clear ship pool
+        SpaceshipSpawner.Instance?.ClearPool();
+        
+        currentLevelData = null;
+    }
+    
+    /// <summary>
+    /// Create container for level objects
+    /// </summary>
+    private void CreateLevelContainer()
+    {
+        GameObject container = new GameObject($"Level_{GameManager.Instance.CurrentLevel}");
+        levelContainer = container.transform;
+    }
+    
+    // ═══════════════════════════════════════════
+    // PLANET SPAWNING
+    // ═══════════════════════════════════════════
+    
+    /// <summary>
+    /// Spawn all planets for current level
+    /// </summary>
+    private void SpawnPlanets()
+    {
+        if (currentLevelData == null) return;
+        if (planetPrefab == null)
+        {
+            Debug.LogError("[LevelManager] Planet prefab not assigned!");
+            return;
+        }
+        
+        foreach (PlanetPlacement placement in currentLevelData.planets)
+        {
+            SpawnPlanet(placement);
+        }
+    }
+    
+    /// <summary>
+    /// Spawn a single planet
+    /// </summary>
+    private Planet SpawnPlanet(PlanetPlacement placement)
+    {
+        // Create planet object
+        Vector3 position = new Vector3(placement.position.x, placement.position.y, 0);
+        GameObject planetObj = Instantiate(planetPrefab, position, Quaternion.identity, levelContainer);
+        
+        // Get Planet component
+        Planet planet = planetObj.GetComponent<Planet>();
+        if (planet == null)
+        {
+            planet = planetObj.AddComponent<Planet>();
+        }
+        
+        // Initialize planet
+        planet.Initialize(placement.planetData, placement.startingOwner, placement.GetStartingShips());
+        
+        // Name for debugging
+        planetObj.name = $"Planet_{placement.planetData.planetName}_{placement.startingOwner}";
+        
+        return planet;
+    }
+    
+    // ═══════════════════════════════════════════
+    // UTILITY
+    // ═══════════════════════════════════════════
+    
+    /// <summary>
+    /// Get level bounds for positioning
+    /// </summary>
+    public Bounds GetLevelBounds()
+    {
+        float halfWidth = (levelWidth - edgePadding * 2) / 2;
+        float halfHeight = (levelHeight - edgePadding * 2) / 2;
+        
+        return new Bounds(Vector3.zero, new Vector3(halfWidth * 2, halfHeight * 2, 1));
+    }
+    
+    /// <summary>
+    /// Get minimum distance between planets
+    /// </summary>
+    public float GetMinPlanetDistance()
+    {
+        return minPlanetDistance;
+    }
+    
+    /// <summary>
+    /// Get generation settings
+    /// </summary>
+    public (int basePlanets, int maxPlanets, int minEnemies, int maxEnemies) GetGenerationSettings()
+    {
+        return (basePlanetCount, maxPlanetCount, minEnemies, maxEnemies);
+    }
+    
+    /// <summary>
+    /// Get a random planet type suitable for the given owner
+    /// </summary>
+    public PlanetData GetRandomPlanetType(OwnerType owner, int levelNumber)
+    {
+        if (allPlanetTypes == null || allPlanetTypes.Count == 0)
+        {
+            Debug.LogError("[LevelManager] No planet types available!");
+            return null;
+        }
+        
+        // Player always uses Earth (or their equipped planet)
+        if (owner == OwnerType.Player)
+        {
+            return earthPlanet ?? allPlanetTypes[0];
+        }
+        
+        // For enemies and neutrals, weight by level
+        List<PlanetData> suitable = new List<PlanetData>();
+        
+        foreach (PlanetData data in allPlanetTypes)
+        {
+            // Skip Earth for enemies
+            if (data == earthPlanet) continue;
+            
+            // Filter by level (higher levels get bigger planets for enemies)
+            if (owner != OwnerType.Neutral)
+            {
+                if (levelNumber < 20 && data.size > PlanetSize.Small) continue;
+                if (levelNumber < 40 && data.size > PlanetSize.Medium) continue;
+            }
+            
+            suitable.Add(data);
+        }
+        
+        if (suitable.Count == 0)
+        {
+            suitable = new List<PlanetData>(allPlanetTypes);
+        }
+        
+        return suitable[Random.Range(0, suitable.Count)];
+    }
+    
+    /// <summary>
+    /// Get total stars earned for a range of levels
+    /// </summary>
+    public int GetTotalStars(int fromLevel, int toLevel)
+    {
+        int total = 0;
+        for (int i = fromLevel; i <= toLevel; i++)
+        {
+            total += PlayerPrefs.GetInt($"Level_{i}_Stars", 0);
+        }
+        return total;
+    }
+    
+    /// <summary>
+    /// Get highest unlocked level
+    /// </summary>
+    public int GetHighestUnlockedLevel()
+    {
+        return PlayerPrefs.GetInt("HighestLevel", 1);
+    }
+}
+}
+1️⃣4️⃣ LevelGenerator.cs (Managers folder)
+csharp
+
+// Location: Assets/Scripts/Managers/LevelGenerator.cs
+using UnityEngine;
+using System.Collections.Generic;
+
+namespace SpaceConquest
+{
+/// <summary>
+/// Procedural level generation system
+/// Creates balanced, progressively difficult levels
+/// </summary>
+public class LevelGenerator
+{
+// ═══════════════════════════════════════════
+// REFERENCES
+// ═══════════════════════════════════════════
+
+text
+
+    private LevelManager levelManager;
+    
+    // ═══════════════════════════════════════════
+    // CONSTRUCTOR
+    // ═══════════════════════════════════════════
+    
+    public LevelGenerator(LevelManager manager)
+    {
+        levelManager = manager;
+    }
+    
+    // ═══════════════════════════════════════════
+    // LEVEL GENERATION
+    // ═══════════════════════════════════════════
+    
+    /// <summary>
+    /// Generate a regular level
+    /// </summary>
+    public LevelData GenerateLevel(int levelNumber)
+    {
+        LevelData data = ScriptableObject.CreateInstance<LevelData>();
+        data.levelNumber = levelNumber;
+        data.isBonusLevel = false;
+        
+        // Calculate difficulty
+        SetDifficultySettings(data, levelNumber);
+        
+        // Calculate planet count
+        var settings = levelManager.GetGenerationSettings();
+        int planetCount = CalculatePlanetCount(levelNumber, settings.basePlanets, settings.maxPlanets);
+        
+        // Calculate enemy count (always 2-4 as requested)
+        int enemyCount = CalculateEnemyCount(levelNumber, settings.minEnemies, settings.maxEnemies);
+        
+        // Neutral count = total - player - enemies
+        int neutralCount = planetCount - 1 - enemyCount;
+        neutralCount = Mathf.Max(1, neutralCount);
+        
+        // Generate positions
+        List<Vector2> positions = GeneratePositions(planetCount);
+        
+        // Create placements
+        List<PlanetPlacement> placements = new List<PlanetPlacement>();
+        
+        // Player planet (always Earth)
+        placements.Add(CreatePlacement(
+            levelManager.EarthPlanet,
+            positions[0],
+            OwnerType.Player,
+            CalculateStartingShips(levelNumber, OwnerType.Player)
+        ));
+        
+        // Enemy planets
+        OwnerType[] enemyTypes = { OwnerType.Enemy1, OwnerType.Enemy2, OwnerType.Enemy3, OwnerType.Enemy4 };
+        for (int i = 0; i < enemyCount; i++)
+        {
+            OwnerType enemyType = enemyTypes[i % enemyTypes.Length];
+            PlanetData planetData = levelManager.GetRandomPlanetType(enemyType, levelNumber);
+            
+            placements.Add(CreatePlacement(
+                planetData,
+                positions[1 + i],
+                enemyType,
+                CalculateStartingShips(levelNumber, enemyType)
+            ));
+        }
+        
+        // Neutral planets
+        for (int i = 0; i < neutralCount; i++)
+        {
+            int posIndex = 1 + enemyCount + i;
+            if (posIndex >= positions.Count) break;
+            
+            PlanetData planetData = levelManager.GetRandomPlanetType(OwnerType.Neutral, levelNumber);
+            
+            placements.Add(CreatePlacement(
+                planetData,
+                positions[posIndex],
+                OwnerType.Neutral,
+                planetData.startingUnitsNeutral
+            ));
+        }
+        
+        data.planets = placements.ToArray();
+        
+        // Set rewards
+        data.baseCoinsReward = 30 + (levelNumber * 2);
+        data.baseDiamondsReward = Random.Range(1, 4);
+        
+        // Set par time
+        data.parTimeSeconds = 60f + (levelNumber * 2f);
+        
+        Debug.Log($"[LevelGenerator] Generated Level {levelNumber}: {planetCount} planets, {enemyCount} enemies");
+        
+        return data;
+    }
+    
+    /// <summary>
+    /// Generate a bonus level
+    /// </summary>
+    public LevelData GenerateBonusLevel(int levelNumber)
+    {
+        LevelData data = ScriptableObject.CreateInstance<LevelData>();
+        data.levelNumber = levelNumber;
+        data.isBonusLevel = true;
+        data.timeLimitSeconds = 90f;
+        
+        // Bonus levels are harder
+        SetDifficultySettings(data, levelNumber + 20);
+        
+        // More planets in bonus levels
+        int planetCount = Random.Range(6, 9);
+        int enemyCount = Random.Range(3, 5);
+        int neutralCount = planetCount - 1 - enemyCount;
+        
+        // Generate positions
+        List<Vector2> positions = GeneratePositions(planetCount);
+        
+        // Create placements (similar to regular level)
+        List<PlanetPlacement> placements = new List<PlanetPlacement>();
+        
+        // Player
+        placements.Add(CreatePlacement(
+            levelManager.EarthPlanet,
+            positions[0],
+            OwnerType.Player,
+            50 // More ships for bonus level
+        ));
+        
+        // Enemies
+        OwnerType[] enemyTypes = { OwnerType.Enemy1, OwnerType.Enemy2, OwnerType.Enemy3, OwnerType.Enemy4 };
+        for (int i = 0; i < enemyCount; i++)
+        {
+            OwnerType enemyType = enemyTypes[i % enemyTypes.Length];
+            PlanetData planetData = levelManager.GetRandomPlanetType(enemyType, levelNumber);
+            
+            placements.Add(CreatePlacement(
+                planetData,
+                positions[1 + i],
+                enemyType,
+                50 // Same as player for fairness
+            ));
+        }
+        
+        // Neutrals
+        for (int i = 0; i < neutralCount; i++)
+        {
+            int posIndex = 1 + enemyCount + i;
+            if (posIndex >= positions.Count) break;
+            
+            PlanetData planetData = levelManager.GetRandomPlanetType(OwnerType.Neutral, levelNumber);
+            
+            placements.Add(CreatePlacement(
+                planetData,
+                positions[posIndex],
+                OwnerType.Neutral,
+                Random.Range(20, 50)
+            ));
+        }
+        
+        data.planets = placements.ToArray();
+        
+        // Higher rewards for bonus
+        data.baseCoinsReward = 100 + (levelNumber * 3);
+        data.baseDiamondsReward = Random.Range(10, 21);
+        
+        Debug.Log($"[LevelGenerator] Generated BONUS Level {levelNumber}: {planetCount} planets, {enemyCount} enemies");
+        
+        return data;
+    }
+    
+    // ═══════════════════════════════════════════
+    // CALCULATION METHODS
+    // ═══════════════════════════════════════════
+    
+    /// <summary>
+    /// Calculate planet count based on level
+    /// </summary>
+    private int CalculatePlanetCount(int levelNumber, int basePlanets, int maxPlanets)
+    {
+        // Gradually increase planets: 4 → 8
+        float progress = Mathf.Min(1f, (levelNumber - 1) / 50f);
+        int count = basePlanets + Mathf.FloorToInt(progress * (maxPlanets - basePlanets));
+        
+        // Add some randomness
+        count += Random.Range(-1, 2);
+        
+        return Mathf.Clamp(count, basePlanets, maxPlanets);
+    }
+    
+    /// <summary>
+    /// Calculate enemy count based on level
+    /// </summary>
+    private int CalculateEnemyCount(int levelNumber, int minEnemies, int maxEnemies)
+    {
+        // Start with 2, increase over time
+        // Levels 1-25: mostly 2 enemies
+        // Levels 26-50: 2-3 enemies
+        // Levels 51-75: 2-4 enemies
+        // Levels 76+: 3-4 enemies
+        
+        if (levelNumber <= 25)
+        {
+            return Random.value < 0.8f ? 2 : 3;
+        }
+        else if (levelNumber <= 50)
+        {
+            return Random.value < 0.6f ? 2 : 3;
+        }
+        else if (levelNumber <= 75)
+        {
+            float r = Random.value;
+            if (r < 0.3f) return 2;
+            if (r < 0.7f) return 3;
+            return 4;
+        }
+        else
+        {
+            return Random.value < 0.5f ? 3 : 4;
+        }
+    }
+    
+    /// <summary>
+    /// Calculate starting ships based on level and owner
+    /// </summary>
+    private int CalculateStartingShips(int levelNumber, OwnerType owner)
+    {
+        // Base starting ships (same for player and enemy as requested)
+        int baseShips = 40;
+        
+        // Scale up slightly with level
+        int levelBonus = Mathf.FloorToInt(levelNumber * 0.2f);
+        
+        int total = baseShips + levelBonus;
+        
+        // Apply player upgrades
+        if (owner == OwnerType.Player && UpgradeManager.Instance != null)
+        {
+            total += UpgradeManager.Instance.GetStartingShipsBonus();
+        }
+        
+        return total;
+    }
+    
+    /// <summary>
+    /// Set difficulty settings based on level
+    /// </summary>
+    private void SetDifficultySettings(LevelData data, int levelNumber)
+    {
+        // AI Difficulty
+        if (levelNumber <= 10)
+        {
+            data.aiDifficulty = AIDifficulty.Passive;
+            data.enemyProductionMultiplier = 0.8f;
+            data.enemySpeedMultiplier = 0.8f;
+        }
+        else if (levelNumber <= 30)
+        {
+            data.aiDifficulty = AIDifficulty.Defensive;
+            data.enemyProductionMultiplier = 0.9f;
+            data.enemySpeedMultiplier = 0.9f;
+        }
+        else if (levelNumber <= 60)
+        {
+            data.aiDifficulty = AIDifficulty.Aggressive;
+            data.enemyProductionMultiplier = 1.0f;
+            data.enemySpeedMultiplier = 1.0f;
+        }
+        else if (levelNumber <= 100)
+        {
+            data.aiDifficulty = AIDifficulty.Strategic;
+            data.enemyProductionMultiplier = 1.1f;
+            data.enemySpeedMultiplier = 1.1f;
+        }
+        else
+        {
+            data.aiDifficulty = AIDifficulty.Brutal;
+            data.enemyProductionMultiplier = 1.0f + (levelNumber - 100) * 0.01f;
+            data.enemySpeedMultiplier = 1.0f + (levelNumber - 100) * 0.01f;
+        }
+        
+        // Difficulty rating (1-5 stars)
+        data.difficultyRating = Mathf.Clamp(1 + levelNumber / 25, 1, 5);
+    }
+    
+    // ═══════════════════════════════════════════
+    // POSITION GENERATION
+    // ═══════════════════════════════════════════
+    
+    /// <summary>
+    /// Generate random positions for planets
+    /// Uses Poisson Disk Sampling for even distribution
+    /// </summary>
+    private List<Vector2> GeneratePositions(int count)
+    {
+        List<Vector2> positions = new List<Vector2>();
+        Bounds bounds = levelManager.GetLevelBounds();
+        float minDist = levelManager.GetMinPlanetDistance();
+        
+        int maxAttempts = 100;
+        
+        // Player planet position (bottom-center area)
+        Vector2 playerPos = new Vector2(
+            Random.Range(-bounds.extents.x * 0.3f, bounds.extents.x * 0.3f),
+            -bounds.extents.y * 0.6f
+        );
+        positions.Add(playerPos);
+        
+        // Enemy planet positions (top area, spread out)
+        // Generate one enemy position at opposite side from player
+        Vector2 enemyPos = new Vector2(
+            Random.Range(-bounds.extents.x * 0.5f, bounds.extents.x * 0.5f),
+            bounds.extents.y * 0.6f
+        );
+        positions.Add(enemyPos);
+        
+        // Generate remaining positions
+        int attempts = 0;
+        while (positions.Count < count && attempts < maxAttempts * count)
+        {
+            attempts++;
+            
+            Vector2 candidate = new Vector2(
+                Random.Range(-bounds.extents.x, bounds.extents.x),
+                Random.Range(-bounds.extents.y, bounds.extents.y)
+            );
+            
+            // Check distance from all existing positions
+            bool valid = true;
+            foreach (Vector2 existing in positions)
+            {
+                if (Vector2.Distance(candidate, existing) < minDist)
+                {
+                    valid = false;
+                    break;
+                }
+            }
+            
+            if (valid)
+            {
+                positions.Add(candidate);
+            }
+        }
+        
+        // If we couldn't generate enough, add remaining with reduced constraints
+        if (positions.Count < count)
+        {
+            float reducedMinDist = minDist * 0.7f;
+            attempts = 0;
+            
+            while (positions.Count < count && attempts < maxAttempts)
+            {
+                attempts++;
+                
+                Vector2 candidate = new Vector2(
+                    Random.Range(-bounds.extents.x, bounds.extents.x),
+                    Random.Range(-bounds.extents.y, bounds.extents.y)
+                );
+                
+                bool valid = true;
+                foreach (Vector2 existing in positions)
+                {
+                    if (Vector2.Distance(candidate, existing) < reducedMinDist)
+                    {
+                        valid = false;
+                        break;
+                    }
+                }
+                
+                if (valid)
+                {
+                    positions.Add(candidate);
+                }
+            }
+        }
+        
+        return positions;
+    }
+    
+    // ═══════════════════════════════════════════
+    // HELPER METHODS
+    // ═══════════════════════════════════════════
+    
+    /// <summary>
+    /// Create a planet placement
+    /// </summary>
+    private PlanetPlacement CreatePlacement(PlanetData data, Vector2 position, OwnerType owner, int ships)
+    {
+        return new PlanetPlacement
+        {
+            planetData = data,
+            position = position,
+            startingOwner = owner,
+            startingShips = ships
+        };
+    }
+}
+}
+✅ PART 2 COMPLETE!
+Scripts provided in this part:
+
+Script Location Purpose
+8 SpaceshipSpawner.cs Gameplay/ Object pooling for ships
+9 ShipSkinData.cs Data/ Ship skin ScriptableObject
+10 InputManager.cs Core/ Touch/drag controls
+11 SelectionManager.cs Gameplay/ Multi-planet selection visuals
+12 EnemyAI.cs AI/ Intelligent enemy AI
+13 LevelManager.cs Managers/ Level loading & management
+14 LevelGenerator.cs Managers/ Procedural level generation
+📝 NEXT PART WILL INCLUDE:
+CurrencyManager.cs - Coins & Diamonds
+UpgradeManager.cs - Player upgrades
+AbilityManager.cs - Special abilities
+AudioManager.cs - Sound system
+SaveManager.cs - Save/Load system
+UIManager.cs - UI controller
+MainMenuUI.cs - Main menu
+GameplayUI.cs - In-game HUD
+Ready for Part 3? Reply "next" and I'll continue! 🚀
+
+sure you can make the response into parts so we both can work on it perfectly i mak ethose folders and files now move to next step
+
+claude-opus-4-5-20251101-thinking-32k
+
+Thought for 6 seconds
+
+🎮 PERFECT! I HAVE ALL THE INFORMATION I NEED!
+✅ FINAL SUMMARY CONFIRMED
+Feature Confirmed
+Multi-planet attack ✅ All selected attack together
+Upgrades ✅ Separate menu
+Free planet ✅ Earth free, 1 skin with ad
+Win condition ✅ All enemies defeated
+Lose condition ✅ 0 planets + 0 flying ships
+Camera ✅ Fixed
+Production ✅ Stops when sending
+Ship trails ✅ Blue player, Red enemy
+Neutral production ✅ Don't produce
+Time limit ✅ Unlimited + Bonus levels with timer
+Enemies ✅ Min 2, Max 4
+Starting ships ✅ Player = Enemy same
+AI ✅ Intelligent, scales with level
+
+ok ?

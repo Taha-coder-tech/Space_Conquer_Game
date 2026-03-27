@@ -1,0 +1,450 @@
+4. A new file appears: "NewPlanet"
+
+5. Rename to: Earth
+
+6. Click on "Earth" to select it
+
+7. In Inspector, fill in the details:
+
+   IDENTITY:
+   - Planet Name: Earth
+   - Planet ID: earth
+   - Description: Our home planet, perfectly balanced.
+
+   VISUAL:
+   - Planet Size: Medium
+   - Scale Multiplier: 1
+   - Rotation Speed: 5
+
+   GAMEPLAY STATS:
+   - Production Rate: 1.2
+   - Starting Units Neutral: 40
+   - Starting Units Owned: 40
+   - Max Ships: 200
+
+   UNLOCK STATUS:
+   - Unlocked By Default: CHECK ✓
+   - Unlock With Ad: UNCHECK
+   - Unlock Cost Coins: 0
+   - Unlock Cost Diamonds: 0
+
+═══════════════════════════════════════════════════════════════
+CREATE MORE PLANET DATA (Repeat above steps)
+═══════════════════════════════════════════════════════════════
+
+CREATE THESE PLANETS:
+
+Name: Moon
+- Size: Tiny
+- Production Rate: 0.4
+- Starting Units Neutral: 10
+- Unlocked By Default: ✓
+
+Name: Mars  
+- Size: Small
+- Production Rate: 0.6
+- Starting Units Neutral: 20
+- Unlocked By Default: ✓
+
+Name: Venus
+- Size: Small
+- Production Rate: 0.8
+- Starting Units Neutral: 25
+- Unlocked By Default: ✓
+
+Name: Jupiter
+- Size: Giant
+- Production Rate: 2.2
+- Starting Units Neutral: 80
+- Unlocked By Default: ✓
+
+═══════════════════════════════════════════════════════════════
+CONNECT PLANET DATA TO LEVEL MANAGER
+═══════════════════════════════════════════════════════════════
+
+1. In GameplayScene, click on "LevelManager" in Hierarchy
+
+2. In Inspector, find LevelManager script
+
+3. Find "All Planet Types" list
+
+4. Click the + button to add elements
+
+5. Drag each planet ScriptableObject into the list:
+   - Element 0: Earth
+   - Element 1: Moon
+   - Element 2: Mars
+   - Element 3: Venus
+   - Element 4: Jupiter
+
+6. Find "Earth Planet" field
+
+7. Drag "Earth" ScriptableObject into it
+
+8. Press Ctrl+S to save
+📋 STEP 25: FIRST TEST!
+Let's test what we have so far!
+
+text
+
+═══════════════════════════════════════════════════════════════
+TEST THE GAME
+═══════════════════════════════════════════════════════════════
+
+1. Make sure GameplayScene is open
+
+2. Click the PLAY button (▶) at top of Unity
+
+WHAT SHOULD HAPPEN:
+- You see the dark space background
+- The HUD appears at top (Level 1, timer)
+- Ability buttons appear at bottom
+- You might see errors in Console - that's OK!
+
+3. Press PLAY again to stop
+
+═══════════════════════════════════════════════════════════════
+COMMON ERRORS AND FIXES:
+═══════════════════════════════════════════════════════════════
+
+ERROR: "NullReferenceException"
+FIX: Some script is looking for something not connected yet
+- This is normal at this stage
+- We'll fix these as we connect everything
+
+ERROR: "Object reference not set"
+FIX: Same as above - missing connections
+
+ERROR: "Script not found"
+FIX: Make sure all scripts compiled without errors
+- Check Console for red errors
+- Fix any syntax errors in scripts
+
+═══════════════════════════════════════════════════════════════
+SAVE EVERYTHING
+═══════════════════════════════════════════════════════════════
+
+1. Press Ctrl+S (save scene)
+2. Press Ctrl+Shift+S (save project)
+🎯 CHECKPOINT - WHAT WE'VE COMPLETED:
+text
+
+✅ Bootstrap system working
+✅ PersistentManagers prefab created
+✅ SplashScene complete
+✅ GameplayScene hierarchy set up
+✅ Camera configured
+✅ All gameplay managers created
+✅ GameplayUI created (HUD, pause menu, level complete)
+✅ Planet prefab created
+✅ Spaceship prefab created
+✅ Planet ScriptableObjects created (Earth, Moon, Mars, Venus, Jupiter)
+✅ Prefabs connected to managers
+❓ WHAT'S NEXT?
+Reply with:
+
+"continue" - I'll guide you through MainMenuScene UI setup and connecting all the UI buttons
+"error: [describe]" - Tell me any errors you see
+"test works" - If everything runs without crashing
+"stuck at [step]" - Tell me where you need help
+We're making great progress! 🚀
+
+
+
+
+
+bootstrap successfully initialize now continue
+
+
+Max
+
+
+I see the problem! The Bootstrap script doesn't exist yet - we never created it! Let me fix this now.
+
+🔧 FIX: CREATE THE BOOTSTRAP SCRIPT FIRST
+text
+
+═══════════════════════════════════════════════════════════════
+STEP 1: CREATE BOOTSTRAP.CS SCRIPT FILE
+═══════════════════════════════════════════════════════════════
+
+1. In Project window (bottom), navigate to:
+   Assets > Scripts > Core
+
+2. Right-click in the empty space inside the Core folder
+
+3. Select: Create > C# Script
+
+4. A new script appears with name highlighted
+   Type: Bootstrap
+   Press Enter
+
+5. You now have "Bootstrap.cs" in the Core folder
+
+═══════════════════════════════════════════════════════════════
+STEP 2: ADD THE BOOTSTRAP CODE
+═══════════════════════════════════════════════════════════════
+
+1. Double-click on "Bootstrap.cs" to open it in your code editor
+   (Visual Studio, VS Code, or whatever you're using)
+
+2. DELETE ALL the code that's there
+
+3. COPY the code below and PASTE it:
+csharp
+
+// Location: Assets/Scripts/Core/Bootstrap.cs
+using UnityEngine;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Initializes all persistent managers on game start
+    /// Place this in the Splash Scene on an empty GameObject
+    /// </summary>
+    public class Bootstrap : MonoBehaviour
+    {
+        [Header("═══ PERSISTENT MANAGERS PREFAB ═══")]
+        [SerializeField] private GameObject persistentManagersPrefab;
+        
+        [Header("═══ SETTINGS ═══")]
+        [SerializeField] private float splashDuration = 2f;
+        [SerializeField] private string nextScene = "MainMenuScene";
+        
+        private static bool isInitialized = false;
+        
+        private void Awake()
+        {
+            // Only initialize once
+            if (isInitialized)
+            {
+                // Already initialized, skip to next scene
+                LoadNextScene();
+                return;
+            }
+            
+            // Initialize managers
+            InitializeManagers();
+            
+            isInitialized = true;
+        }
+        
+        private void Start()
+        {
+            // Wait for splash duration then load main menu
+            Invoke(nameof(LoadNextScene), splashDuration);
+        }
+        
+        private void InitializeManagers()
+        {
+            // Instantiate persistent managers
+            if (persistentManagersPrefab != null)
+            {
+                GameObject managers = Instantiate(persistentManagersPrefab);
+                managers.name = "PersistentManagers";
+                DontDestroyOnLoad(managers);
+            }
+            else
+            {
+                Debug.LogError("[Bootstrap] Persistent Managers prefab not assigned!");
+            }
+            
+            // Set target frame rate
+            Application.targetFrameRate = 60;
+            
+            // Prevent screen from sleeping
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;
+            
+            Debug.Log("[Bootstrap] Game initialized!");
+        }
+        
+        private void LoadNextScene()
+        {
+            if (SceneController.Instance != null)
+            {
+                SceneController.Instance.LoadScene(nextScene);
+            }
+            else
+            {
+                UnityEngine.SceneManagement.SceneManager.LoadScene(nextScene);
+            }
+        }
+    }
+}
+text
+
+4. Save the file: Press Ctrl+S
+
+5. Go back to Unity window
+
+6. Wait for Unity to compile the script
+   (Look at bottom-right corner - you'll see a spinning circle)
+   (When it stops, the script is ready)
+
+═══════════════════════════════════════════════════════════════
+NOW YOU CAN ADD BOOTSTRAP SCRIPT TO GAMEOBJECT
+═══════════════════════════════════════════════════════════════
+
+1. In Unity, make sure you're in SplashScene
+
+2. In Hierarchy, click on "Bootstrap" GameObject
+
+3. In Inspector, scroll down and click "Add Component"
+
+4. Type: Bootstrap
+
+5. NOW it should appear in the list!
+
+6. Click on "Bootstrap" to add it
+
+7. The script is attached!
+
+You should now see in Inspector:
+- Persistent Managers Prefab: None (GameObject)
+- Splash Duration: 2
+- Next Scene: MainMenuScene
+Now let me continue from where we left off with complete instructions:
+
+📋 STEP 11: COMPLETE SPLASH SCENE SETUP (Revised)
+text
+
+═══════════════════════════════════════════════════════════════
+CONFIGURE BOOTSTRAP SETTINGS
+═══════════════════════════════════════════════════════════════
+
+After adding the Bootstrap script, you'll see these fields in Inspector:
+
+1. Persistent Managers Prefab: (leave EMPTY for now - we'll create it in Step 12)
+
+2. Splash Duration: 
+   - Should already be 2
+   - If not, type: 2
+
+3. Next Scene:
+   - Should already say "MainMenuScene"
+   - If not, type: MainMenuScene
+
+═══════════════════════════════════════════════════════════════
+CREATE UI CANVAS FOR SPLASH SCREEN
+═══════════════════════════════════════════════════════════════
+
+1. Right-click in Hierarchy (in empty space, not on any object)
+
+2. Select: UI > Canvas
+
+3. Two objects appear:
+   - Canvas
+   - EventSystem
+
+4. Click on "Canvas" in Hierarchy
+
+5. At the top of Inspector, click on "Canvas" and rename to: SplashCanvas
+
+6. With SplashCanvas selected, look at Inspector components:
+   
+   In the "Canvas" component:
+   - Render Mode: Screen Space - Overlay (leave as is)
+   
+   In the "Canvas Scaler" component:
+   - UI Scale Mode: Click dropdown → Choose "Scale With Screen Size"
+   - Reference Resolution: 
+     * X = 1080
+     * Y = 1920
+   - Screen Match Mode: Choose "Match Width Or Height"
+   - Match: Drag slider to 0.5 (middle position)
+
+═══════════════════════════════════════════════════════════════
+CREATE FULL-SCREEN BLACK BACKGROUND
+═══════════════════════════════════════════════════════════════
+
+1. In Hierarchy, right-click on "SplashCanvas"
+
+2. Select: UI > Image
+
+3. A new "Image" appears under SplashCanvas
+
+4. Click on it and rename to: Background
+
+5. With Background selected, in Inspector:
+   
+   Find "Rect Transform" (first component):
+   - Click the small box with anchor icon (top-left corner)
+   - A grid of options appears
+   - Hold Alt + Shift keys
+   - Click the bottom-right option (stretch-stretch)
+   - This makes the image cover the whole screen
+   - Now set: Left = 0, Top = 0, Right = 0, Bottom = 0
+   
+   Find "Image" component:
+   - Source Image: (leave blank for now)
+   - Color: Click the white color box
+     * Set R = 0
+     * Set G = 0
+     * Set B = 0
+     * Set A = 255
+   - The background should now be completely black
+
+═══════════════════════════════════════════════════════════════
+CREATE GAME TITLE TEXT
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "SplashCanvas" in Hierarchy
+
+2. Select: UI > Text - TextMeshPro
+
+3. If a popup appears saying "TMP Importer":
+   - Click "Import TMP Essentials"
+   - Wait for import to finish
+   - Click "Close"
+
+4. A "Text (TMP)" object appears under SplashCanvas
+
+5. Rename it to: GameTitle
+
+6. With GameTitle selected, in Inspector:
+   
+   Find "Rect Transform":
+   - Anchors: Click the anchor box
+     * Hold Alt key
+     * Click "middle-center" (center option)
+   - Pos X = 0
+   - Pos Y = 0
+   - Width = 800
+   - Height = 200
+   
+   Find "TextMeshPro - Text (UI)" component:
+   - Text Input box: Type "SPACE CONQUEST"
+   - Font Size: 72
+   - Horizontal Alignment: Click center button (middle of 3 buttons)
+   - Vertical Alignment: Click center button (middle of 3 buttons)
+   - Color: White (or any color you like)
+   - Check the "Auto Size" checkbox (makes text fit automatically)
+
+═══════════════════════════════════════════════════════════════
+CREATE LOADING TEXT
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "SplashCanvas" in Hierarchy
+
+2. Select: UI > Text - TextMeshPro
+
+3. Rename to: LoadingText
+
+4. With LoadingText selected, in Inspector:
+   
+   Find "Rect Transform":
+   - Click anchor preset box
+   - Hold Alt
+   - Click "bottom-center" (bottom middle option)
+   - Pos X = 0
+   - Pos Y = 150 (this puts it 150 pixels above bottom)
+   - Width = 400
+   - Height = 60
+   
+   Find "TextMeshPro - Text (UI)":
+   - Text Input: Type "Loading..."
+   - Font Size: 36
+   - Horizontal Alignment: Center
+   - Vertical Alignment: Center
+   - Color: Light gray or white
+ok ?

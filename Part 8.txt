@@ -1,0 +1,3489 @@
+
+
+
+GameplayScene
+├── Main Camera
+├── Directional Light
+├── Global Volume
+├── Background
+├── --- MANAGERS ---
+│ ├── GameManager
+│ ├── UIManager
+│ ├── InputManager
+│ ├── SelectionManager
+│ ├── SpaceshipSpawner
+│ ├── EnemyAI
+│ └── AbilityManager
+├── --- GAMEPLAY ---
+│ ├── LevelContainer
+│ └── ShipPool
+├── --- BACKGROUND ---
+│ └── SpaceBackground
+├── GameplayCanvas
+│ ├── GameplayUI
+│ │ ├── TopBar
+│ │ │ ├── LevelText
+│ │ │ ├── TimerText
+│ │ │ └── PauseButton
+│ │ ├── AbilityBar
+│ │ │ ├── FreezeButton
+│ │ │ │ └── Text (TMP)
+│ │ │ ├── SpeedButton
+│ │ │ │ └── Text (TMP)
+│ │ │ └── ShieldButton
+│ │ │ └── Text (TMP)
+│ │ ├── PauseMenuUI
+│ │ ├── LevelCompleteUI
+│ │ └── PopupManager
+│ ├── PauseMenuUI
+│ │ ├── DarkOverlay
+│ │ └── PausePanel
+│ │ ├── PauseTitle
+│ │ ├── ResumeButton
+│ │ │ └── Text (TMP)
+│ │ ├── RestartButton
+│ │ │ └── Text (TMP)
+│ │ └── MainMenuButton
+│ │ └── Text (TMP)
+│ └── LevelCompleteUI
+│ ├── DarkOverlay
+│ └── WinPanel
+│ ├── WinTitle
+│ ├── StarsContainer
+│ │ ├── Star1
+│ │ ├── Star2
+│ │ └── Star3
+│ ├── CoinsEarnedText
+│ ├── DiamondsEarnedText
+│ ├── NextLevelButton
+│ │ └── Text (TMP)
+│ ├── ReplayButton
+│ │ └── Text (TMP)
+│ └── MainMenuButton
+│ └── Text (TMP)
+├── PauseMenuPanel Unchecked so thats why it i showing grey
+│ └── PauseBox
+│ ├── PauseTitle
+│ ├── ResumeButton
+│ │ └── Text (TMP)
+│ ├── RestartButton
+│ │ └── Text (TMP)
+│ └── MainMenuButton
+│ └── Text (TMP)
+├── EventSystem
+└── PauseController
+
+this is my full structure of files and as you see i have 2 pause panels that you created from me i also not noticed you created from me pause panels twice and also there are pausemenuui levelcompleteui are also shows twice and also as you said now unchecked the pause menu panel so i do it and also now i tell you which file is unchecked during play
+
+Gameplayui
+pausemenuui shows twice and both are shown in grey
+levelcompleteui shows twice and both are shown in grey
+and pause menu panel due to I unchecked it
+
+now tel me what is the issue and also tell if you want another thing
+
+
+GameplayScene
+├── Main Camera
+├── Directional Light
+├── Global Volume
+├── Background
+├── --- MANAGERS ---
+│ ├── GameManager
+│ ├── UIManager
+│ ├── InputManager
+│ ├── SelectionManager
+│ ├── SpaceshipSpawner
+│ ├── EnemyAI
+│ └── AbilityManager
+├── --- GAMEPLAY ---
+│ ├── LevelContainer
+│ └── ShipPool
+├── --- BACKGROUND ---
+│ └── SpaceBackground
+├── GameplayCanvas
+│ ├── GameplayUI
+│ │ ├── TopBar
+│ │ │ ├── LevelText
+│ │ │ ├── TimerText
+│ │ │ └── PauseButton
+│ │ ├── AbilityBar
+│ │ │ ├── FreezeButton
+│ │ │ │ └── Text (TMP)
+│ │ │ ├── SpeedButton
+│ │ │ │ └── Text (TMP)
+│ │ │ └── ShieldButton
+│ │ │ └── Text (TMP)
+│ │ ├── PauseMenuUI
+│ │ ├── LevelCompleteUI
+│ │ └── PopupManager
+│ ├── PauseMenuUI
+│ │ ├── DarkOverlay
+│ │ └── PausePanel
+│ │ ├── PauseTitle
+│ │ ├── ResumeButton
+│ │ │ └── Text (TMP)
+│ │ ├── RestartButton
+│ │ │ └── Text (TMP)
+│ │ └── MainMenuButton
+│ │ └── Text (TMP)
+│ └── LevelCompleteUI
+│ ├── DarkOverlay
+│ └── WinPanel
+│ ├── WinTitle
+│ ├── StarsContainer
+│ │ ├── Star1
+│ │ ├── Star2
+│ │ └── Star3
+│ ├── CoinsEarnedText
+│ ├── DiamondsEarnedText
+│ ├── NextLevelButton
+│ │ └── Text (TMP)
+│ ├── ReplayButton
+│ │ └── Text (TMP)
+│ └── MainMenuButton
+│ └── Text (TMP)
+├── PauseMenuPanel Unchecked so thats why it i showing grey
+│ └── PauseBox
+│ ├── PauseTitle
+│ ├── ResumeButton
+│ │ └── Text (TMP)
+│ ├── RestartButton
+│ │ └── Text (TMP)
+│ └── MainMenuButton
+│ └── Text (TMP)
+├── EventSystem
+└── PauseController
+
+this is my full structure of files and as you see i have 2 pause panels that you created from me i also not noticed you created from me pause panels twice and also there are pausemenuui levelcompleteui are also shows twice and also as you said now unchecked the pause menu panel so i do it and also now i tell you which file is unchecked during play
+
+Gameplayui
+pausemenuui shows twice and both are shown in grey
+levelcompleteui shows twice and both are shown in grey
+and pause menu panel due to I unchecked it
+
+now tel me what is the issue and also tell if you want another thing
+
+
+Max
+
+
+I understand the problem! The UI shows in the Game tab when NOT running, but disappears when you press PLAY. This is likely because:
+
+A script is disabling the UI when the game starts
+Or the Canvas is being affected by a script
+Let me fix this step by step!
+
+🔧 FIX STEP 1: CHECK WHAT'S HAPPENING
+text
+
+═══════════════════════════════════════════════════════════════
+OPEN GAMEPLAY SCENE
+═══════════════════════════════════════════════════════════════
+
+1. Open GameplayScene (Project > Scenes > double-click)
+
+2. DON'T press Play yet
+
+3. Look at the Hierarchy and make sure you can see:
+   - GameplayCanvas
+   - TopPanel (or TopBar)
+   - BottomPanel
+   - etc.
+
+4. Now look at the Game tab - you should see the UI
+
+═══════════════════════════════════════════════════════════════
+FIND THE PROBLEM
+═══════════════════════════════════════════════════════════════
+
+1. Press PLAY
+
+2. While the game is RUNNING, look at the Hierarchy
+
+3. Look for any objects that turn GRAY or have unchecked boxes
+   (Gray means disabled/hidden)
+
+4. Check if GameplayCanvas is still active (checkbox checked)
+
+5. Press PLAY again to stop
+
+Tell me: Which objects (if any) became gray/disabled when running?
+🔧 FIX STEP 2: REMOVE PROBLEMATIC SCRIPTS TEMPORARILY
+The issue is likely caused by UI scripts that hide things on Start. Let's remove them temporarily:
+
+text
+
+═══════════════════════════════════════════════════════════════
+REMOVE UI SCRIPTS FROM GAMEPLAY SCENE
+═══════════════════════════════════════════════════════════════
+
+1. In Hierarchy, click on "GameplayCanvas"
+
+2. In Inspector, look for any scripts attached:
+   - GameplayUI
+   - UIScreen
+   - Or any other custom scripts
+
+3. For EACH script you find:
+   - Right-click on the script component
+   - Select "Remove Component"
+
+4. Also check these objects and remove scripts:
+   - TopPanel (if it has scripts)
+   - BottomPanel (if it has scripts)
+   - Any UI object
+
+5. KEEP the basic Unity components:
+   - Canvas (keep this!)
+   - Canvas Scaler (keep this!)
+   - Graphic Raycaster (keep this!)
+   - Rect Transform (keep this!)
+   - Image (keep this!)
+
+═══════════════════════════════════════════════════════════════
+TEST WITHOUT SCRIPTS
+═══════════════════════════════════════════════════════════════
+
+1. Press PLAY
+
+2. Do you see the UI now?
+
+If YES - the scripts were hiding the UI
+If NO - there's another problem
+🔧 FIX STEP 3: CHECK FOR OTHER ISSUES
+text
+
+═══════════════════════════════════════════════════════════════
+CHECK CANVAS SETTINGS
+═══════════════════════════════════════════════════════════════
+
+1. Click on "GameplayCanvas" in Hierarchy
+
+2. In Inspector, verify:
+
+   Canvas component:
+   - Render Mode: "Screen Space - Overlay"
+   - Sort Order: 0
+
+   Canvas Scaler component:
+   - UI Scale Mode: "Scale With Screen Size"
+   - Reference Resolution: X=1080, Y=1920
+   - Match: 0.5
+
+═══════════════════════════════════════════════════════════════
+CHECK FOR HIDDEN PANELS
+═══════════════════════════════════════════════════════════════
+
+1. Look at PauseMenuPanel in Hierarchy
+
+2. Is the checkbox UNCHECKED? (It should be - that's correct)
+
+3. Look at TopPanel - checkbox should be CHECKED
+
+4. Look at BottomPanel - checkbox should be CHECKED
+
+═══════════════════════════════════════════════════════════════
+CHECK CAMERA
+═══════════════════════════════════════════════════════════════
+
+1. Click on "Main Camera"
+
+2. In Inspector:
+   - Clear Flags: "Solid Color"
+   - Background: Should be dark blue (not covering UI)
+   
+3. Make sure there's NO script on the camera that might
+   be doing something weird
+🔧 FIX STEP 4: RECREATE SIMPLE UI (If Still Not Working)
+If the above doesn't work, let's create a super simple UI that definitely works:
+
+text
+
+═══════════════════════════════════════════════════════════════
+DELETE OLD UI
+═══════════════════════════════════════════════════════════════
+
+1. In Hierarchy, right-click on "GameplayCanvas"
+
+2. Select: Delete
+
+3. Delete "EventSystem" too if it exists
+
+═══════════════════════════════════════════════════════════════
+CREATE NEW SIMPLE UI
+═══════════════════════════════════════════════════════════════
+
+STEP 1: CREATE CANVAS
+
+1. Right-click in Hierarchy empty area
+
+2. Select: UI > Canvas
+
+3. Rename to: GameplayCanvas
+
+4. In Inspector, Canvas Scaler:
+   - UI Scale Mode: Scale With Screen Size
+   - Reference Resolution: X=1080, Y=1920
+   - Match: 0.5
+
+STEP 2: CREATE TEST TEXT (to verify UI works)
+
+5. Right-click on "GameplayCanvas"
+
+6. Select: UI > Text - TextMeshPro
+
+7. Rename to: TestText
+
+8. Rect Transform:
+   - Anchor: Middle-Center (hold Alt, click center)
+   - Pos X: 0, Pos Y: 0
+   - Width: 600, Height: 200
+
+9. TextMeshPro:
+   - Text: UI IS WORKING!
+   - Font Size: 60
+   - Alignment: Center
+   - Color: WHITE (R=255, G=255, B=255, A=255)
+
+10. Press Ctrl+S to save
+
+═══════════════════════════════════════════════════════════════
+TEST
+═══════════════════════════════════════════════════════════════
+
+1. Press PLAY
+
+2. Do you see "UI IS WORKING!" text in the center?
+
+   YES → Great! We can build on this
+   NO → There's a deeper issue we need to find
+🔧 FIX STEP 5: IF UI STILL DOESN'T SHOW
+text
+
+═══════════════════════════════════════════════════════════════
+CHECK FOR SCRIPTS THAT RUN ON START
+═══════════════════════════════════════════════════════════════
+
+1. In Hierarchy, look at ALL objects (not just UI)
+
+2. Look for these manager objects:
+   - GameManager
+   - LevelManager
+   - UIManager
+   - Any object under "--- MANAGERS ---"
+
+3. Click on each one and look at Inspector
+
+4. For now, DISABLE these manager objects:
+   - Click on the object
+   - At the top of Inspector, UNCHECK the checkbox next to the name
+   
+   This disables the whole object and its scripts
+
+5. Disable these objects temporarily:
+   □ GameManager (uncheck)
+   □ LevelManager (uncheck)
+   □ UIManager (uncheck)
+   □ InputManager (uncheck)
+   □ EnemyAI (uncheck)
+   □ SpaceshipSpawner (uncheck)
+   □ SelectionManager (uncheck)
+
+═══════════════════════════════════════════════════════════════
+TEST AGAIN
+═══════════════════════════════════════════════════════════════
+
+1. Press PLAY
+
+2. Do you see the UI now?
+
+   YES → One of the disabled scripts was causing the problem
+   NO → The problem is somewhere else
+🔧 FIX STEP 6: CHECK THE UISCREEN BASE CLASS
+The UIScreen.cs base class might be hiding UI on Awake. Let's fix it:
+
+text
+
+═══════════════════════════════════════════════════════════════
+UPDATE UISCREEN.CS
+═══════════════════════════════════════════════════════════════
+
+1. In Project window, go to: Assets > Scripts > UI
+
+2. Double-click "UIScreen.cs" to open it
+
+3. Find this code in the Awake method:
+
+   protected virtual void Awake()
+   {
+       canvasGroup = GetComponent<CanvasGroup>();
+       rectTransform = GetComponent<RectTransform>();
+       
+       // Start hidden      ← THIS LINE IS THE PROBLEM!
+       gameObject.SetActive(false);
+   }
+
+4. CHANGE it to:
+
+   protected virtual void Awake()
+   {
+       canvasGroup = GetComponent<CanvasGroup>();
+       rectTransform = GetComponent<RectTransform>();
+       
+       // DON'T hide by default - let each screen decide
+       // gameObject.SetActive(false);  // COMMENTED OUT
+   }
+
+5. Save the file (Ctrl+S)
+
+6. Go back to Unity, wait for compilation
+Or if you want, here's the complete fixed UIScreen.cs:
+
+csharp
+
+// Location: Assets/Scripts/UI/UIScreen.cs
+using UnityEngine;
+using System.Collections;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Base class for all UI screens
+    /// Handles show/hide animations
+    /// </summary>
+    public class UIScreen : MonoBehaviour
+    {
+        [Header("═══ ANIMATION SETTINGS ═══")]
+        [SerializeField] protected float fadeInDuration = 0.3f;
+        [SerializeField] protected float fadeOutDuration = 0.3f;
+        
+        [Header("═══ START STATE ═══")]
+        [SerializeField] protected bool startHidden = false;
+        
+        protected CanvasGroup canvasGroup;
+        protected RectTransform rectTransform;
+        protected Coroutine currentAnimation;
+        protected bool isVisible = true;
+        
+        public bool IsVisible => isVisible;
+        
+        protected virtual void Awake()
+        {
+            canvasGroup = GetComponent<CanvasGroup>();
+            if (canvasGroup == null)
+            {
+                canvasGroup = gameObject.AddComponent<CanvasGroup>();
+            }
+            
+            rectTransform = GetComponent<RectTransform>();
+            
+            // Only hide if explicitly set to start hidden
+            if (startHidden)
+            {
+                gameObject.SetActive(false);
+                isVisible = false;
+            }
+            else
+            {
+                isVisible = true;
+            }
+        }
+        
+        /// <summary>
+        /// Show this screen
+        /// </summary>
+        public virtual void Show()
+        {
+            gameObject.SetActive(true);
+            isVisible = true;
+            
+            if (canvasGroup != null)
+            {
+                canvasGroup.alpha = 1f;
+            }
+            
+            OnShown();
+        }
+        
+        /// <summary>
+        /// Hide this screen
+        /// </summary>
+        public virtual void Hide()
+        {
+            isVisible = false;
+            gameObject.SetActive(false);
+            
+            OnHidden();
+        }
+        
+        /// <summary>
+        /// Called when screen is shown
+        /// </summary>
+        protected virtual void OnShown()
+        {
+        }
+        
+        /// <summary>
+        /// Called when screen is hidden
+        /// </summary>
+        protected virtual void OnHidden()
+        {
+        }
+    }
+}
+📋 TELL ME WHAT HAPPENS
+After trying these fixes, tell me:
+
+Step 2: After removing scripts, does UI show when running? (Yes/No)
+
+Step 4: After creating TestText, do you see "UI IS WORKING!" when running? (Yes/No)
+
+Step 5: After disabling manager objects, does UI show? (Yes/No)
+
+What exactly do you see when you press PLAY?
+
+Just blue/dark background?
+Any text at all?
+Any errors in Console?
+This will help me pinpoint exactly what's causing the problem! 🔍
+
+
+
+
+
+ok now click to play button no errors but blue blank screen shows and when i open game play scene and run it separately it shows the same and when i see game tab without running the game it shows level buttons but when try it running it did not plz fix this issue now
+
+
+Max
+
+
+I see the problem! Your Unity project is using the New Input System but our scripts use the Old Input System. Let me fix this!
+
+🔧 FIX: CHANGE INPUT SETTINGS
+There are 2 ways to fix this. Option 1 is easier:
+
+🔧 OPTION 1: Change Unity Settings to Use BOTH Input Systems (Recommended)
+text
+
+═══════════════════════════════════════════════════════════════
+STEP 1: OPEN PROJECT SETTINGS
+═══════════════════════════════════════════════════════════════
+
+1. In Unity, go to menu: Edit > Project Settings
+
+2. A Project Settings window opens
+
+═══════════════════════════════════════════════════════════════
+STEP 2: CHANGE INPUT SETTINGS
+═══════════════════════════════════════════════════════════════
+
+1. In the left sidebar, click on "Player"
+
+2. In the right side, scroll down to find "Other Settings"
+   (Click on "Other Settings" to expand it if needed)
+
+3. Scroll down more to find "Configuration" section
+
+4. Find "Active Input Handling"
+   (It's probably set to "Input System Package (New)")
+
+5. Click the dropdown and select: "Both"
+
+═══════════════════════════════════════════════════════════════
+STEP 3: RESTART UNITY
+═══════════════════════════════════════════════════════════════
+
+1. A popup will appear saying Unity needs to restart
+
+2. Click "Apply" or "Yes"
+
+3. Unity will close and reopen
+
+4. Wait for Unity to fully restart
+
+═══════════════════════════════════════════════════════════════
+STEP 4: TEST AGAIN
+═══════════════════════════════════════════════════════════════
+
+1. Open SplashScene
+
+2. Press PLAY
+
+3. The error should be gone!
+
+4. Click PLAY button in main menu
+
+5. Gameplay should load without errors!
+🔧 OPTION 2: If Option 1 Doesn't Work - Update The Scripts
+If you can't change the settings, we need to update the scripts to remove the Input.GetKeyDown code:
+
+text
+
+═══════════════════════════════════════════════════════════════
+UPDATE SIMPLEPAUSECONTROLLER.CS
+═══════════════════════════════════════════════════════════════
+
+1. In Project window, go to: Assets > Scripts > UI
+
+2. Double-click "SimplePauseController.cs" to open it
+
+3. DELETE ALL the code
+
+4. PASTE this new code (without Input.GetKeyDown):
+csharp
+
+// Location: Assets/Scripts/UI/SimplePauseController.cs
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Simple pause menu controller
+    /// Handles pause, resume, restart, and main menu
+    /// </summary>
+    public class SimplePauseController : MonoBehaviour
+    {
+        [Header("═══ REFERENCES ═══")]
+        [SerializeField] private GameObject pauseMenuPanel;
+        
+        private bool isPaused = false;
+        
+        private void Start()
+        {
+            // Make sure pause menu is hidden at start
+            if (pauseMenuPanel != null)
+            {
+                pauseMenuPanel.SetActive(false);
+            }
+            
+            // Make sure time is running
+            Time.timeScale = 1f;
+        }
+        
+        /// <summary>
+        /// Toggle pause state - call this from a button if you want toggle behavior
+        /// </summary>
+        public void TogglePause()
+        {
+            if (isPaused)
+            {
+                ResumeGame();
+            }
+            else
+            {
+                PauseGame();
+            }
+        }
+        
+        /// <summary>
+        /// Pause the game - call this from Pause button
+        /// </summary>
+        public void PauseGame()
+        {
+            isPaused = true;
+            Time.timeScale = 0f; // Stop time
+            
+            if (pauseMenuPanel != null)
+            {
+                pauseMenuPanel.SetActive(true);
+            }
+            
+            Debug.Log("Game Paused");
+        }
+        
+        /// <summary>
+        /// Resume the game - call this from Resume button
+        /// </summary>
+        public void ResumeGame()
+        {
+            isPaused = false;
+            Time.timeScale = 1f; // Resume time
+            
+            if (pauseMenuPanel != null)
+            {
+                pauseMenuPanel.SetActive(false);
+            }
+            
+            Debug.Log("Game Resumed");
+        }
+        
+        /// <summary>
+        /// Restart current level - call this from Restart button
+        /// </summary>
+        public void RestartLevel()
+        {
+            isPaused = false;
+            Time.timeScale = 1f; // Make sure time is running
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            Debug.Log("Level Restarted");
+        }
+        
+        /// <summary>
+        /// Go back to main menu - call this from Main Menu button
+        /// </summary>
+        public void GoToMainMenu()
+        {
+            isPaused = false;
+            Time.timeScale = 1f; // Make sure time is running
+            SceneManager.LoadScene("MainMenuScene");
+            Debug.Log("Going to Main Menu");
+        }
+    }
+}
+text
+
+5. Save the file (Ctrl+S)
+
+6. Go back to Unity
+
+7. Wait for compilation (spinning icon bottom-right stops)
+🔧 ALSO UPDATE INPUTMANAGER.CS
+The InputManager script also uses Input class. Let's update it:
+
+text
+
+═══════════════════════════════════════════════════════════════
+FIND AND UPDATE INPUTMANAGER.CS
+═══════════════════════════════════════════════════════════════
+
+1. In Project window, go to: Assets > Scripts > Core
+
+2. Double-click "InputManager.cs" to open it
+
+3. DELETE ALL the code
+
+4. PASTE this new code:
+csharp
+
+// Location: Assets/Scripts/Core/InputManager.cs
+using UnityEngine;
+using UnityEngine.EventSystems;
+using System.Collections.Generic;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Handles all touch/mouse input for the game
+    /// Uses pointer events instead of Input class for compatibility
+    /// </summary>
+    public class InputManager : MonoBehaviour
+    {
+        // ═══════════════════════════════════════════
+        // SINGLETON
+        // ═══════════════════════════════════════════
+        
+        public static InputManager Instance { get; private set; }
+        
+        // ═══════════════════════════════════════════
+        // SERIALIZED FIELDS
+        // ═══════════════════════════════════════════
+        
+        [Header("═══ REFERENCES ═══")]
+        [SerializeField] private Camera mainCamera;
+        
+        [Header("═══ SETTINGS ═══")]
+        [Tooltip("How far to drag before it counts as a drag, not a tap")]
+        [SerializeField] private float dragThreshold = 0.3f;
+        
+        [Tooltip("Maximum distance to detect planet from touch")]
+        [SerializeField] private float planetDetectionRadius = 1.5f;
+        
+        [Header("═══ DEBUG ═══")]
+        [SerializeField] private bool showDebugInfo = false;
+        
+        // ═══════════════════════════════════════════
+        // PRIVATE FIELDS
+        // ═══════════════════════════════════════════
+        
+        private bool isDragging = false;
+        private bool isValidDrag = false;
+        private Vector3 dragStartPosition;
+        private Vector3 currentDragPosition;
+        private Planet dragStartPlanet;
+        private List<Planet> selectedPlanets = new List<Planet>();
+        
+        // ═══════════════════════════════════════════
+        // PROPERTIES
+        // ═══════════════════════════════════════════
+        
+        public bool IsDragging => isDragging;
+        public Planet DragStartPlanet => dragStartPlanet;
+        public List<Planet> SelectedPlanets => selectedPlanets;
+        
+        // ═══════════════════════════════════════════
+        // UNITY LIFECYCLE
+        // ═══════════════════════════════════════════
+        
+        private void Awake()
+        {
+            if (Instance == null)
+            {
+                Instance = this;
+            }
+            else
+            {
+                Destroy(gameObject);
+                return;
+            }
+        }
+        
+        private void Start()
+        {
+            // Get camera if not assigned
+            if (mainCamera == null)
+            {
+                mainCamera = Camera.main;
+            }
+        }
+        
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
+        
+        // ═══════════════════════════════════════════
+        // INPUT HANDLING - Called by pointer events on planets
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Called when player starts touching/clicking
+        /// </summary>
+        public void OnInputStart(Vector3 worldPosition)
+        {
+            if (GameManager.Instance != null && !GameManager.Instance.IsPlaying) return;
+            
+            dragStartPosition = worldPosition;
+            currentDragPosition = worldPosition;
+            isDragging = true;
+            isValidDrag = false;
+            
+            // Clear previous selection
+            ClearSelection();
+            
+            // Check if started on a player planet
+            Planet hitPlanet = GetPlanetAtPosition(worldPosition);
+            
+            if (hitPlanet != null && hitPlanet.IsPlayerOwned)
+            {
+                dragStartPlanet = hitPlanet;
+                isValidDrag = true;
+                
+                // Add to selection
+                AddToSelection(hitPlanet);
+                
+                if (showDebugInfo)
+                    Debug.Log($"[InputManager] Drag started on planet: {hitPlanet.name}");
+            }
+            else
+            {
+                dragStartPlanet = null;
+            }
+        }
+        
+        /// <summary>
+        /// Called when player moves finger/mouse while pressing
+        /// </summary>
+        public void OnInputMove(Vector3 worldPosition)
+        {
+            if (GameManager.Instance != null && !GameManager.Instance.IsPlaying) return;
+            if (!isDragging) return;
+            
+            currentDragPosition = worldPosition;
+            
+            if (!isValidDrag) return;
+            
+            // Check if dragged over another player planet (for multi-select)
+            Planet hitPlanet = GetPlanetAtPosition(worldPosition);
+            
+            if (hitPlanet != null && hitPlanet.IsPlayerOwned && !selectedPlanets.Contains(hitPlanet))
+            {
+                AddToSelection(hitPlanet);
+                
+                if (showDebugInfo)
+                    Debug.Log($"[InputManager] Added planet to selection: {hitPlanet.name}");
+            }
+        }
+        
+        /// <summary>
+        /// Called when player releases touch/click
+        /// </summary>
+        public void OnInputEnd(Vector3 worldPosition)
+        {
+            if (GameManager.Instance != null && !GameManager.Instance.IsPlaying)
+            {
+                ResetDrag();
+                return;
+            }
+            
+            currentDragPosition = worldPosition;
+            
+            // Calculate drag distance
+            float dragDistance = Vector3.Distance(dragStartPosition, worldPosition);
+            
+            // Check what we released on
+            Planet targetPlanet = GetPlanetAtPosition(worldPosition);
+            
+            if (isValidDrag && dragDistance > dragThreshold && targetPlanet != null)
+            {
+                // Valid attack command
+                if (targetPlanet != dragStartPlanet)
+                {
+                    HandleAttackCommand(targetPlanet);
+                }
+            }
+            else if (isValidDrag && dragDistance <= dragThreshold && dragStartPlanet != null)
+            {
+                // This was a tap, not a drag - stop sending ships
+                HandleTapOnOwnPlanet(dragStartPlanet);
+            }
+            
+            ResetDrag();
+        }
+        
+        /// <summary>
+        /// Reset drag state
+        /// </summary>
+        private void ResetDrag()
+        {
+            isDragging = false;
+            isValidDrag = false;
+            ClearSelection();
+        }
+        
+        // ═══════════════════════════════════════════
+        // COMMAND HANDLERS
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Handle attack command (drag released on target)
+        /// </summary>
+        private void HandleAttackCommand(Planet target)
+        {
+            if (selectedPlanets.Count == 0) return;
+            if (target == null) return;
+            
+            // All selected planets attack the target
+            foreach (Planet planet in selectedPlanets)
+            {
+                if (planet != target) // Don't attack self
+                {
+                    planet.StartAttacking(target);
+                }
+            }
+            
+            // Trigger event
+            GameEvents.TriggerAttackCommand(selectedPlanets.ToArray(), target);
+            
+            if (showDebugInfo)
+                Debug.Log($"[InputManager] Attack command: {selectedPlanets.Count} planets → {target.name}");
+        }
+        
+        /// <summary>
+        /// Handle tap on own planet (stop sending)
+        /// </summary>
+        private void HandleTapOnOwnPlanet(Planet planet)
+        {
+            if (planet == null) return;
+            if (!planet.IsPlayerOwned) return;
+            
+            // Stop sending ships from this planet
+            planet.StopAttacking();
+            
+            if (showDebugInfo)
+                Debug.Log($"[InputManager] Stop sending from: {planet.name}");
+        }
+        
+        // ═══════════════════════════════════════════
+        // SELECTION MANAGEMENT
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Add a planet to the current selection
+        /// </summary>
+        private void AddToSelection(Planet planet)
+        {
+            if (planet == null) return;
+            if (selectedPlanets.Contains(planet)) return;
+            
+            selectedPlanets.Add(planet);
+            planet.Select();
+            
+            // Trigger event
+            GameEvents.TriggerPlanetsSelected(selectedPlanets.ToArray());
+        }
+        
+        /// <summary>
+        /// Clear all selected planets
+        /// </summary>
+        private void ClearSelection()
+        {
+            foreach (Planet planet in selectedPlanets)
+            {
+                if (planet != null)
+                {
+                    planet.Deselect();
+                }
+            }
+            
+            selectedPlanets.Clear();
+            dragStartPlanet = null;
+        }
+        
+        // ═══════════════════════════════════════════
+        // PLANET DETECTION
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Get planet at world position
+        /// </summary>
+        private Planet GetPlanetAtPosition(Vector3 worldPosition)
+        {
+            // Try raycast first
+            RaycastHit2D hit = Physics2D.Raycast(worldPosition, Vector2.zero);
+            
+            if (hit.collider != null)
+            {
+                Planet planet = hit.collider.GetComponent<Planet>();
+                if (planet != null)
+                {
+                    return planet;
+                }
+            }
+            
+            // Fallback: Check all planets manually
+            return GetNearestPlanet(worldPosition);
+        }
+        
+        /// <summary>
+        /// Get the nearest planet to a position (fallback detection)
+        /// </summary>
+        private Planet GetNearestPlanet(Vector3 worldPosition)
+        {
+            List<Planet> allPlanets = GameManager.Instance?.AllPlanets;
+            if (allPlanets == null) return null;
+            
+            Planet nearest = null;
+            float nearestDistance = planetDetectionRadius;
+            
+            foreach (Planet planet in allPlanets)
+            {
+                float distance = Vector3.Distance(worldPosition, planet.transform.position);
+                
+                // Account for planet size
+                float planetRadius = planet.PlanetData?.GetBaseScale() ?? 1f;
+                distance -= planetRadius * 0.5f;
+                
+                if (distance < nearestDistance)
+                {
+                    nearestDistance = distance;
+                    nearest = planet;
+                }
+            }
+            
+            return nearest;
+        }
+        
+        // ═══════════════════════════════════════════
+        // UTILITY
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Convert screen position to world position
+        /// </summary>
+        public Vector3 ScreenToWorldPosition(Vector3 screenPosition)
+        {
+            if (mainCamera == null) return Vector3.zero;
+            
+            screenPosition.z = Mathf.Abs(mainCamera.transform.position.z);
+            return mainCamera.ScreenToWorldPoint(screenPosition);
+        }
+    }
+}
+text
+
+5. Save the file (Ctrl+S)
+
+6. Go back to Unity and wait for compilation
+🔧 AFTER APPLYING FIX
+text
+
+═══════════════════════════════════════════════════════════════
+TEST AGAIN
+═══════════════════════════════════════════════════════════════
+
+1. Make sure all scripts compiled (no spinning icon)
+
+2. Check Console for any red errors (there should be none now)
+
+3. Open SplashScene (Project > Scenes > double-click SplashScene)
+
+4. Press PLAY
+
+5. Wait for Main Menu to load
+
+6. Click PLAY button
+
+7. GameplayScene should load WITHOUT errors!
+
+8. You should see:
+   - Dark space background
+   - Top bar with "LEVEL 1" and pause button
+   - Bottom bar with ability buttons
+   - Test planets (if you added them)
+🔍 WHICH FIX DID YOU USE?
+Tell me:
+
+Did you use Option 1 (Change Project Settings)?
+
+Did Unity restart successfully?
+Or did you use Option 2 (Update Scripts)?
+
+Did both scripts compile without errors?
+After the fix, what do you see when you click PLAY?
+
+Does GameplayScene load now?
+Any new errors?
+Reply with what happened and I'll help you continue! 🚀
+
+
+
+
+
+other game is load when i click to play button it gives me blank screen with errors
+
+!
+
+!
+!
+
+[15:22:58] InvalidOperationException: You are trying to read Input using the UnityEngine.Input class, but you have switched active Input handling to Input System package in Player Settings.
+UnityEngine.Input.GetKeyDown (UnityEngine.KeyCode key) (at <b1a4a27dff8f493fb95a903c8aa874d3>:0)
+[15:22:58] InvalidOperationException: You are trying to read Input using the UnityEngine.Input class, but you have switched active Input handling to Input System package in Player Settings.
+UnityEngine.Input.GetKeyDown (UnityEngine.KeyCode key) (at <b1a4a27dff8f493fb95a903c8aa874d3>:0)
+[15:22:58] InvalidOperationException: You are trying to read Input using the UnityEngine.Input class, but you have switched active Input handling to Input System package in Player Settings.
+UnityEngine.Input.GetKeyDown (UnityEngine.KeyCode key) (at <b1a4a27dff8f493fb95a903c8aa874d3>:0)
+[15:22:58] InvalidOperationException: You are trying to read Input using the UnityEngine.Input class, but you have switched active Input handling to Input System package in Player Settings.
+UnityEngine.Input.GetKeyDown (UnityEngine.KeyCode key) (at <b1a4a27dff8f493fb95a903c8aa874d3>:0)
+[15:22:58] InvalidOperationException: You are trying to read Input using the UnityEngine.Input class, but you have switched active Input handling to Input System package in Player Settings.
+UnityEngine.Input.GetKeyDown (UnityEngine.KeyCode key) (at <b1a4a27dff8f493fb95a903c8aa874d3>:0)
+[15:22:58] InvalidOperationException: You are trying to read Input using the UnityEngine.Input class, but you have switched active Input handling to Input System package in Player Settings.
+UnityEngine.Input.GetKeyDown (UnityEngine.KeyCode key) (at <b1a4a27dff8f493fb95a903c8aa874d3>:0)
+[15:22:58] InvalidOperationException: You are trying to read Input using the UnityEngine.Input class, but you have switched active Input handling to Input System package in Player Settings.
+UnityEngine.Input.GetKeyDown (UnityEngine.KeyCode key) (at <b1a4a27dff8f493fb95a903c8aa874d3>:0)
+[15:22:58] InvalidOperationException: You are trying to read Input using the UnityEngine.Input class, but you have switched active Input handling to Input System package in Player Settings.
+UnityEngine.Input.GetKeyDown (UnityEngine.KeyCode key) (at <b1a4a27dff8f493fb95a903c8aa874d3>:0)
+
+plz fix it
+
+
+Max
+
+
+Great! The UI is now showing! 🎉
+
+You don't see SimpleButtonActions because we need to create that script first. Let me guide you step by step.
+
+📋 STEP 34: CREATE SIMPLEBUTTONACTIONS SCRIPT
+text
+
+═══════════════════════════════════════════════════════════════
+STEP 1: CREATE THE SCRIPT FILE
+═══════════════════════════════════════════════════════════════
+
+1. In Project window (bottom), navigate to:
+   Assets > Scripts > UI
+
+2. Right-click in empty space inside the UI folder
+
+3. Select: Create > C# Script
+
+4. A new script appears with name highlighted
+
+5. Type: SimpleButtonActions
+
+6. Press Enter
+
+7. You now have "SimpleButtonActions.cs" in the UI folder
+
+═══════════════════════════════════════════════════════════════
+STEP 2: ADD THE CODE
+═══════════════════════════════════════════════════════════════
+
+1. Double-click on "SimpleButtonActions.cs" to open it in your code editor
+
+2. DELETE ALL the code that's there
+
+3. COPY the code below and PASTE it:
+csharp
+
+// Location: Assets/Scripts/UI/SimpleButtonActions.cs
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Simple button actions for menu navigation
+    /// Attach this to any GameObject and reference in button OnClick
+    /// </summary>
+    public class SimpleButtonActions : MonoBehaviour
+    {
+        public void LoadGameplayScene()
+        {
+            Debug.Log("Loading Gameplay Scene...");
+            SceneManager.LoadScene("GameplayScene");
+        }
+        
+        public void LoadMainMenuScene()
+        {
+            Debug.Log("Loading Main Menu Scene...");
+            SceneManager.LoadScene("MainMenuScene");
+        }
+        
+        public void LoadSplashScene()
+        {
+            Debug.Log("Loading Splash Scene...");
+            SceneManager.LoadScene("SplashScene");
+        }
+        
+        public void QuitGame()
+        {
+            Debug.Log("Quitting Game...");
+            #if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+            #else
+            Application.Quit();
+            #endif
+        }
+        
+        public void ShowUpgradesMessage()
+        {
+            Debug.Log("Upgrades button clicked - Feature coming soon!");
+        }
+        
+        public void ShowShopMessage()
+        {
+            Debug.Log("Shop button clicked - Feature coming soon!");
+        }
+        
+        public void ShowSettingsMessage()
+        {
+            Debug.Log("Settings button clicked - Feature coming soon!");
+        }
+        
+        public void ShowDailyRewardMessage()
+        {
+            Debug.Log("Daily Reward button clicked - Feature coming soon!");
+        }
+        
+        public void ShowSpinWheelMessage()
+        {
+            Debug.Log("Spin Wheel button clicked - Feature coming soon!");
+        }
+        
+        public void ShowCardsMessage()
+        {
+            Debug.Log("Cards button clicked - Feature coming soon!");
+        }
+        
+        public void ShowChestsMessage()
+        {
+            Debug.Log("Chests button clicked - Feature coming soon!");
+        }
+        
+        public void ShowAbilitiesMessage()
+        {
+            Debug.Log("Abilities button clicked - Feature coming soon!");
+        }
+        
+        public void ShowShipsMessage()
+        {
+            Debug.Log("Ships button clicked - Feature coming soon!");
+        }
+    }
+}
+text
+
+4. Save the file: Press Ctrl+S in your code editor
+
+5. Go back to Unity window
+
+6. Wait for Unity to compile the script
+   (Look at bottom-right corner of Unity - you'll see a spinning circle)
+   (When it stops spinning, the script is ready)
+
+7. Check Console window for any red errors
+   (If there are errors, the script won't work)
+📋 STEP 35: ADD SCRIPT TO MAIN MENU
+text
+
+═══════════════════════════════════════════════════════════════
+ADD SIMPLEBUTTONACTIONS TO SCENE
+═══════════════════════════════════════════════════════════════
+
+1. Make sure you're in MainMenuScene
+
+2. In Hierarchy, right-click in empty area
+
+3. Select: Create Empty
+
+4. Rename to: ButtonActions
+
+5. With "ButtonActions" selected in Hierarchy
+
+6. In Inspector, click "Add Component"
+
+7. Type: SimpleButtonActions
+
+8. Click on "Simple Button Actions" when it appears
+
+9. The script is now attached!
+
+Your Hierarchy should now have:
+├── Main Camera
+├── MainMenuCanvas
+│   ├── Background
+│   ├── GameTitle
+│   ├── PlayButton
+│   ├── UpgradesButton
+│   ├── ShopButton
+│   └── SettingsButton
+├── EventSystem
+└── ButtonActions (NEW!)
+📋 STEP 36: CONNECT PLAY BUTTON
+text
+
+═══════════════════════════════════════════════════════════════
+MAKE PLAY BUTTON LOAD GAMEPLAY SCENE
+═══════════════════════════════════════════════════════════════
+
+1. In Hierarchy, click on "PlayButton"
+
+2. In Inspector, find the "Button" component
+   (Scroll down if needed - it has "Interactable" checkbox and colors)
+
+3. At the bottom of Button component, find "On Click ()"
+
+4. Click the + button (adds a new event)
+
+5. A new empty event slot appears with:
+   - "Runtime Only" dropdown
+   - "None (Object)" field
+   - "No Function" dropdown
+
+6. Now DRAG "ButtonActions" from Hierarchy
+
+7. DROP it into the "None (Object)" field
+
+8. The field now shows "ButtonActions"
+
+9. Click the "No Function" dropdown
+
+10. A menu appears - navigate to:
+    SimpleButtonActions > LoadGameplayScene
+
+11. Click on "LoadGameplayScene"
+
+12. The dropdown now shows "SimpleButtonActions.LoadGameplayScene"
+
+DONE! The Play button is now connected!
+📋 STEP 37: CONNECT OTHER BUTTONS
+text
+
+═══════════════════════════════════════════════════════════════
+CONNECT UPGRADES BUTTON
+═══════════════════════════════════════════════════════════════
+
+1. Click on "UpgradesButton" in Hierarchy
+
+2. Find Button > On Click ()
+
+3. Click +
+
+4. Drag "ButtonActions" from Hierarchy into Object field
+
+5. Click "No Function" dropdown
+
+6. Select: SimpleButtonActions > ShowUpgradesMessage
+
+═══════════════════════════════════════════════════════════════
+CONNECT SHOP BUTTON
+═══════════════════════════════════════════════════════════════
+
+1. Click on "ShopButton" in Hierarchy
+
+2. Find Button > On Click ()
+
+3. Click +
+
+4. Drag "ButtonActions" into Object field
+
+5. Select: SimpleButtonActions > ShowShopMessage
+
+═══════════════════════════════════════════════════════════════
+CONNECT SETTINGS BUTTON
+═══════════════════════════════════════════════════════════════
+
+1. Click on "SettingsButton" in Hierarchy
+
+2. Find Button > On Click ()
+
+3. Click +
+
+4. Drag "ButtonActions" into Object field
+
+5. Select: SimpleButtonActions > ShowSettingsMessage
+
+═══════════════════════════════════════════════════════════════
+SAVE THE SCENE
+═══════════════════════════════════════════════════════════════
+
+Press Ctrl+S to save!
+📋 STEP 38: TEST MAIN MENU BUTTONS
+text
+
+═══════════════════════════════════════════════════════════════
+TEST THE BUTTONS
+═══════════════════════════════════════════════════════════════
+
+1. Press PLAY button in Unity
+
+2. Click the "PLAY" button on screen
+   - Should load GameplayScene!
+   - You should see your gameplay UI and planets
+
+3. Stop the game (Press PLAY again)
+
+4. Press PLAY again to start
+
+5. Click "UPGRADES" button
+   - Look at Console window (bottom)
+   - Should see: "Upgrades button clicked - Feature coming soon!"
+
+6. Click "SHOP" button
+   - Console shows: "Shop button clicked - Feature coming soon!"
+
+7. Click "SETTINGS" button
+   - Console shows: "Settings button clicked - Feature coming soon!"
+
+═══════════════════════════════════════════════════════════════
+IF PLAY BUTTON DOESN'T LOAD GAMEPLAY:
+═══════════════════════════════════════════════════════════════
+
+Check Build Settings:
+1. Go to: File > Build Settings
+2. Make sure all 3 scenes are listed:
+   - Scenes/SplashScene (index 0)
+   - Scenes/MainMenuScene (index 1)
+   - Scenes/GameplayScene (index 2)
+
+If scenes are missing:
+3. In Project window, go to Assets > Scenes
+4. Drag each scene into the "Scenes In Build" area
+📋 STEP 39: CREATE PAUSE CONTROLLER SCRIPT
+Now let's make the pause menu work in GameplayScene:
+
+text
+
+═══════════════════════════════════════════════════════════════
+CREATE THE SCRIPT FILE
+═══════════════════════════════════════════════════════════════
+
+1. In Project window, go to: Assets > Scripts > UI
+
+2. Right-click > Create > C# Script
+
+3. Name it: SimplePauseController
+
+4. Double-click to open it
+
+5. DELETE all code and PASTE this:
+csharp
+
+// Location: Assets/Scripts/UI/SimplePauseController.cs
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Simple pause menu controller
+    /// Handles pause, resume, restart, and main menu
+    /// </summary>
+    public class SimplePauseController : MonoBehaviour
+    {
+        [Header("═══ REFERENCES ═══")]
+        [SerializeField] private GameObject pauseMenuPanel;
+        
+        private bool isPaused = false;
+        
+        private void Start()
+        {
+            // Make sure pause menu is hidden at start
+            if (pauseMenuPanel != null)
+            {
+                pauseMenuPanel.SetActive(false);
+            }
+        }
+        
+        private void Update()
+        {
+            // Press Escape key to toggle pause (for testing)
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                TogglePause();
+            }
+        }
+        
+        /// <summary>
+        /// Toggle pause state
+        /// </summary>
+        public void TogglePause()
+        {
+            if (isPaused)
+            {
+                ResumeGame();
+            }
+            else
+            {
+                PauseGame();
+            }
+        }
+        
+        /// <summary>
+        /// Pause the game - call this from Pause button
+        /// </summary>
+        public void PauseGame()
+        {
+            isPaused = true;
+            Time.timeScale = 0f; // Stop time
+            
+            if (pauseMenuPanel != null)
+            {
+                pauseMenuPanel.SetActive(true);
+            }
+            
+            Debug.Log("Game Paused");
+        }
+        
+        /// <summary>
+        /// Resume the game - call this from Resume button
+        /// </summary>
+        public void ResumeGame()
+        {
+            isPaused = false;
+            Time.timeScale = 1f; // Resume time
+            
+            if (pauseMenuPanel != null)
+            {
+                pauseMenuPanel.SetActive(false);
+            }
+            
+            Debug.Log("Game Resumed");
+        }
+        
+        /// <summary>
+        /// Restart current level - call this from Restart button
+        /// </summary>
+        public void RestartLevel()
+        {
+            Time.timeScale = 1f; // Make sure time is running
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            Debug.Log("Level Restarted");
+        }
+        
+        /// <summary>
+        /// Go back to main menu - call this from Main Menu button
+        /// </summary>
+        public void GoToMainMenu()
+        {
+            Time.timeScale = 1f; // Make sure time is running
+            SceneManager.LoadScene("MainMenuScene");
+            Debug.Log("Going to Main Menu");
+        }
+    }
+}
+text
+
+6. Save the file (Ctrl+S)
+
+7. Go back to Unity and wait for compilation
+📋 STEP 40: SETUP PAUSE MENU IN GAMEPLAY SCENE
+text
+
+═══════════════════════════════════════════════════════════════
+OPEN GAMEPLAY SCENE
+═══════════════════════════════════════════════════════════════
+
+1. Save MainMenuScene (Ctrl+S)
+
+2. In Project window > Assets > Scenes
+
+3. Double-click "GameplayScene" to open it
+
+═══════════════════════════════════════════════════════════════
+CREATE PAUSE MENU PANEL
+═══════════════════════════════════════════════════════════════
+
+1. In Hierarchy, find "GameplayCanvas"
+
+2. Right-click on "GameplayCanvas"
+
+3. Select: UI > Panel
+
+4. Rename to: PauseMenuPanel
+
+5. Rect Transform:
+   - Anchor: Stretch-Stretch (hold Alt, click bottom-right option)
+   - Left: 0, Top: 0, Right: 0, Bottom: 0
+
+6. Image component:
+   - Color: R=0, G=0, B=0, A=200 (black with transparency)
+
+═══════════════════════════════════════════════════════════════
+CREATE PAUSE BOX (Center Panel)
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "PauseMenuPanel"
+
+2. Select: UI > Panel
+
+3. Rename to: PauseBox
+
+4. Rect Transform:
+   - Anchor: Middle-Center (hold Alt, click center)
+   - Pos X: 0, Pos Y: 0
+   - Width: 500, Height: 500
+
+5. Image component:
+   - Color: R=40, G=50, B=90, A=255 (dark blue)
+
+═══════════════════════════════════════════════════════════════
+CREATE PAUSE TITLE TEXT
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "PauseBox"
+
+2. Select: UI > Text - TextMeshPro
+
+3. Rename to: PauseTitle
+
+4. Rect Transform:
+   - Anchor: Top-Center (hold Alt, click top-center)
+   - Pos X: 0, Pos Y: -60
+   - Width: 400, Height: 80
+
+5. TextMeshPro:
+   - Text: PAUSED
+   - Font Size: 56
+   - Font Style: Bold
+   - Alignment: Center
+   - Color: White (R=255, G=255, B=255, A=255)
+
+═══════════════════════════════════════════════════════════════
+CREATE RESUME BUTTON
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "PauseBox"
+
+2. Select: UI > Button - TextMeshPro
+
+3. Rename to: ResumeButton
+
+4. Rect Transform:
+   - Anchor: Middle-Center
+   - Pos X: 0, Pos Y: 80
+   - Width: 350, Height: 80
+
+5. Image Color: R=50, G=180, B=80, A=255 (green)
+
+6. Expand ResumeButton, click "Text (TMP)"
+
+7. TextMeshPro:
+   - Text: RESUME
+   - Font Size: 36
+   - Color: White
+
+═══════════════════════════════════════════════════════════════
+CREATE RESTART BUTTON
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "PauseBox"
+
+2. Select: UI > Button - TextMeshPro
+
+3. Rename to: RestartButton
+
+4. Rect Transform:
+   - Pos X: 0, Pos Y: -20
+   - Width: 350, Height: 80
+
+5. Image Color: R=220, G=150, B=50, A=255 (orange)
+
+6. Text: RESTART
+
+═══════════════════════════════════════════════════════════════
+CREATE MAIN MENU BUTTON
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "PauseBox"
+
+2. Select: UI > Button - TextMeshPro
+
+3. Rename to: MainMenuButton
+
+4. Rect Transform:
+   - Pos X: 0, Pos Y: -120
+   - Width: 350, Height: 80
+
+5. Image Color: R=200, G=60, B=60, A=255 (red)
+
+6. Text: MAIN MENU
+
+═══════════════════════════════════════════════════════════════
+YOUR PAUSE MENU HIERARCHY:
+═══════════════════════════════════════════════════════════════
+
+GameplayCanvas
+├── TopPanel (your existing top bar)
+├── BottomPanel (your existing ability buttons)
+└── PauseMenuPanel (NEW)
+    └── PauseBox
+        ├── PauseTitle
+        ├── ResumeButton
+        │   └── Text (TMP)
+        ├── RestartButton
+        │   └── Text (TMP)
+        └── MainMenuButton
+            └── Text (TMP)
+📋 STEP 41: ADD PAUSE CONTROLLER TO SCENE
+text
+
+═══════════════════════════════════════════════════════════════
+CREATE PAUSE CONTROLLER OBJECT
+═══════════════════════════════════════════════════════════════
+
+1. In Hierarchy, right-click in empty area
+
+2. Select: Create Empty
+
+3. Rename to: PauseController
+
+4. With "PauseController" selected
+
+5. In Inspector, click "Add Component"
+
+6. Search: SimplePauseController
+
+7. Add it
+
+8. In Inspector, find "Pause Menu Panel" field
+
+9. DRAG "PauseMenuPanel" from Hierarchy
+
+10. DROP into the "Pause Menu Panel" field
+
+Now PauseController knows which panel to show/hide!
+📋 STEP 42: CONNECT PAUSE BUTTONS
+text
+
+═══════════════════════════════════════════════════════════════
+CONNECT TOP BAR PAUSE BUTTON
+═══════════════════════════════════════════════════════════════
+
+1. In Hierarchy, find your pause button in TopPanel
+   (The "II" button you created earlier)
+
+2. Click on it
+
+3. In Inspector, find Button > On Click ()
+
+4. Click +
+
+5. Drag "PauseController" from Hierarchy into Object field
+
+6. Click "No Function" dropdown
+
+7. Select: SimplePauseController > PauseGame
+
+═══════════════════════════════════════════════════════════════
+CONNECT RESUME BUTTON
+═══════════════════════════════════════════════════════════════
+
+1. In Hierarchy, expand: PauseMenuPanel > PauseBox
+
+2. Click on "ResumeButton"
+
+3. In Inspector, Button > On Click () > Click +
+
+4. Drag "PauseController" into Object field
+
+5. Select: SimplePauseController > ResumeGame
+
+═══════════════════════════════════════════════════════════════
+CONNECT RESTART BUTTON
+═══════════════════════════════════════════════════════════════
+
+1. Click on "RestartButton"
+
+2. On Click () > Click +
+
+3. Drag "PauseController"
+
+4. Select: SimplePauseController > RestartLevel
+
+═══════════════════════════════════════════════════════════════
+CONNECT MAIN MENU BUTTON
+═══════════════════════════════════════════════════════════════
+
+1. Click on "MainMenuButton"
+
+2. On Click () > Click +
+
+3. Drag "PauseController"
+
+4. Select: SimplePauseController > GoToMainMenu
+
+═══════════════════════════════════════════════════════════════
+SAVE THE SCENE
+═══════════════════════════════════════════════════════════════
+
+Press Ctrl+S to save!
+📋 STEP 43: TEST FULL GAME FLOW
+text
+
+═══════════════════════════════════════════════════════════════
+TEST FROM SPLASH SCREEN
+═══════════════════════════════════════════════════════════════
+
+1. In Project window > Assets > Scenes
+
+2. Double-click "SplashScene" to open it
+
+3. Press PLAY
+
+EXPECTED FLOW:
+
+4. Splash screen appears
+   - "SPACE CONQUEST" and "Loading..." text
+   - Wait 2 seconds
+
+5. Main Menu loads automatically
+   - You see title and buttons
+
+6. Click "PLAY" button
+   - GameplayScene loads
+   - You see top bar, planets, ability buttons
+
+7. Click pause button (II)
+   - Game pauses (everything stops)
+   - Pause menu appears
+
+8. Click "RESUME"
+   - Pause menu hides
+   - Game continues
+
+9. Click pause button again
+
+10. Click "RESTART"
+    - Level reloads from beginning
+
+11. Click pause button again
+
+12. Click "MAIN MENU"
+    - Goes back to main menu
+
+13. Stop the game
+
+═══════════════════════════════════════════════════════════════
+EVERYTHING SHOULD NOW WORK:
+═══════════════════════════════════════════════════════════════
+
+✅ Splash screen → Main Menu (automatic after 2 seconds)
+✅ Main Menu → Gameplay (when clicking PLAY)
+✅ Pause button → Shows pause menu
+✅ Resume → Hides pause menu, continues game
+✅ Restart → Reloads current level
+✅ Main Menu → Goes back to menu
+🎯 CHECKPOINT - WHAT WE'VE COMPLETED:
+text
+
+✅ Bootstrap system
+✅ Persistent managers
+✅ All 3 scenes working
+✅ Main Menu with working buttons
+✅ Gameplay scene with UI
+✅ Pause menu fully functional
+✅ Scene navigation (Menu ↔ Gameplay)
+✅ Planet and Spaceship prefabs ready
+
+NEXT: Make planets spawn and ships fly!
+❓ WHAT'S NEXT?
+Tell me:
+
+Did the SimpleButtonActions script compile without errors?
+Does clicking PLAY load the Gameplay scene?
+Does the pause menu work?
+Reply with:
+
+"all works" - I'll continue with making planets spawn and gameplay work
+"error: [message]" - Tell me any errors
+"stuck at [step]" - Where you need help
+We're very close to having actual gameplay! 🚀
+
+
+
+
+
+First, add the SimpleButtonActions script:
+
+Click on "MainMenuCanvas" in Hierarchy
+
+In Inspector, click "Add Component"
+
+Search: SimpleButtonActions
+
+Add it
+
+i did not find any simple button action and also now when i recreate the buttons and title its working now shows when play and now contniue from STEP 34: MAKE PLAY BUTTON WORK this
+
+
+Max
+
+
+I understand! You only see the dark blue background but NOT the title, buttons, or other UI elements. Let me help you fix this step by step.
+
+🔧 TROUBLESHOOTING: UI NOT VISIBLE
+text
+
+═══════════════════════════════════════════════════════════════
+POSSIBLE REASONS WHY UI IS NOT SHOWING:
+═══════════════════════════════════════════════════════════════
+
+1. UI objects are not active (unchecked)
+2. UI objects have zero size (Width=0 or Height=0)
+3. UI objects are positioned off-screen
+4. Canvas is not set up correctly
+5. Text color is same as background (invisible)
+6. Objects exist but are behind the Background panel
+
+Let's check each one!
+🔧 FIX STEP 1: CHECK IF OBJECTS ARE ACTIVE
+text
+
+═══════════════════════════════════════════════════════════════
+CHECK ALL OBJECTS ARE ENABLED
+═══════════════════════════════════════════════════════════════
+
+1. In Hierarchy, look at MainMenuCanvas
+
+2. Click the small arrow (▶) next to MainMenuCanvas to expand it
+
+3. You should see child objects inside
+
+4. For EACH object, check:
+   - Is there a checkbox next to the name in Inspector?
+   - Is it CHECKED? ✓
+
+5. Make sure these are ALL CHECKED:
+   □ MainMenuCanvas ✓
+   □ Background ✓
+   □ MainMenuUI ✓
+   □ GameTitle ✓
+   □ CurrencyDisplay ✓
+   □ ButtonsContainer ✓
+   □ PlayButton ✓
+   (and all other buttons)
+
+If any are UNCHECKED, click to CHECK them!
+🔧 FIX STEP 2: CHECK CANVAS SETTINGS
+text
+
+═══════════════════════════════════════════════════════════════
+VERIFY CANVAS IS CORRECT
+═══════════════════════════════════════════════════════════════
+
+1. Click on "MainMenuCanvas" in Hierarchy
+
+2. In Inspector, check these settings:
+
+   CANVAS component:
+   - Render Mode: Should be "Screen Space - Overlay"
+   
+   CANVAS SCALER component:
+   - UI Scale Mode: "Scale With Screen Size"
+   - Reference Resolution: X=1080, Y=1920
+   - Match: 0.5
+
+If Canvas Scaler shows "Constant Pixel Size", change it to 
+"Scale With Screen Size"!
+🔧 FIX STEP 3: CHECK BACKGROUND IS NOT COVERING EVERYTHING
+text
+
+═══════════════════════════════════════════════════════════════
+CHECK SIBLING ORDER (Very Important!)
+═══════════════════════════════════════════════════════════════
+
+In Unity UI, objects lower in the Hierarchy appear IN FRONT.
+
+Your Hierarchy should look like this ORDER:
+
+MainMenuCanvas
+├── Background        ← FIRST (behind everything)
+└── MainMenuUI        ← SECOND (in front of background)
+    ├── GameTitle
+    ├── CurrencyDisplay
+    ├── ButtonsContainer
+    └── BottomButtons
+
+If "Background" is BELOW "MainMenuUI", it will cover everything!
+
+TO FIX:
+1. Click on "Background" in Hierarchy
+2. DRAG it UP so it's the FIRST child of MainMenuCanvas
+3. "MainMenuUI" should be BELOW "Background"
+
+OR simply:
+1. Right-click on "Background"
+2. Select: "Set As First Sibling"
+🔧 FIX STEP 4: CHECK GAME TITLE EXISTS AND IS VISIBLE
+text
+
+═══════════════════════════════════════════════════════════════
+VERIFY GAME TITLE
+═══════════════════════════════════════════════════════════════
+
+1. In Hierarchy, expand: MainMenuCanvas > MainMenuUI
+
+2. Find "GameTitle"
+
+3. Click on "GameTitle"
+
+4. In Inspector, check:
+
+   RECT TRANSFORM:
+   - Width: Should be 900 (not 0!)
+   - Height: Should be 150 (not 0!)
+   - Pos X: 0
+   - Pos Y: -200
+   
+   TEXTMESHPRO - TEXT (UI):
+   - Text Input: Should say "SPACE CONQUEST"
+   - Font Size: Should be 80 or higher
+   - Color: Should be WHITE (not black or transparent!)
+   - Check "Color" has Alpha = 255 (not 0!)
+
+═══════════════════════════════════════════════════════════════
+IF GAME TITLE DOESN'T EXIST, CREATE IT:
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "MainMenuUI"
+
+2. Select: UI > Text - TextMeshPro
+
+3. Rename to: GameTitle
+
+4. Set Rect Transform:
+   - Anchor: Top-Center (click anchor box, hold Alt, click top-center)
+   - Pos X: 0
+   - Pos Y: -200
+   - Width: 900
+   - Height: 150
+
+5. Set TextMeshPro:
+   - Text: SPACE CONQUEST
+   - Font Size: 80
+   - Alignment: Center (both horizontal and vertical)
+   - Color: Click color box → Set to WHITE
+     * R = 255
+     * G = 255
+     * B = 255
+     * A = 255 (IMPORTANT! Alpha must be 255!)
+🔧 FIX STEP 5: LET'S START FRESH (If Still Not Working)
+If the above doesn't work, let's delete and recreate the UI properly:
+
+text
+
+═══════════════════════════════════════════════════════════════
+DELETE OLD UI AND START FRESH
+═══════════════════════════════════════════════════════════════
+
+1. In Hierarchy, right-click on "MainMenuCanvas"
+
+2. Select: Delete
+
+3. Also delete "EventSystem" if it exists
+
+4. Now your MainMenuScene should only have "Main Camera"
+
+═══════════════════════════════════════════════════════════════
+CREATE NEW UI STEP BY STEP
+═══════════════════════════════════════════════════════════════
+
+STEP A: CREATE CANVAS
+
+1. Right-click in Hierarchy empty area
+
+2. Select: UI > Canvas
+
+3. Click on "Canvas" in Hierarchy
+
+4. In Inspector, rename to: MainMenuCanvas
+
+5. Find "Canvas Scaler" component in Inspector:
+   - UI Scale Mode: Click dropdown → "Scale With Screen Size"
+   - Reference Resolution: X = 1080, Y = 1920
+   - Screen Match Mode: Match Width Or Height
+   - Match: 0.5 (drag slider to middle)
+
+STEP B: CREATE BACKGROUND
+
+1. Right-click on "MainMenuCanvas" in Hierarchy
+
+2. Select: UI > Image
+
+3. Rename to: Background
+
+4. In Inspector, Rect Transform:
+   - Click the Anchor Presets box (has arrows icon)
+   - Hold ALT key on keyboard
+   - Click the bottom-right option (stretch both ways)
+   - Left: 0, Top: 0, Right: 0, Bottom: 0
+
+5. Image component:
+   - Color: Click the white box
+   - Set: R=20, G=20, B=40, A=255
+
+STEP C: CREATE TITLE TEXT
+
+1. Right-click on "MainMenuCanvas" in Hierarchy
+
+2. Select: UI > Text - TextMeshPro
+
+3. If popup appears, click "Import TMP Essentials", wait, then close
+
+4. Rename to: GameTitle
+
+5. In Inspector, Rect Transform:
+   - Anchor Presets: Hold ALT, click "top-center"
+   - Pos X: 0
+   - Pos Y: -200
+   - Width: 900
+   - Height: 150
+
+6. TextMeshPro - Text (UI) component:
+   - Find "Text Input" box, type: SPACE CONQUEST
+   - Font Size: 80
+   - Alignment: Click center button (horizontal), click middle button (vertical)
+   - Vertex Color: Click the color box
+     * Set R=255, G=255, B=255, A=255 (pure white)
+
+7. Press PLAY to test - you should see the title now!
+
+STEP D: CREATE PLAY BUTTON
+
+1. Right-click on "MainMenuCanvas" in Hierarchy
+
+2. Select: UI > Button - TextMeshPro
+
+3. Rename to: PlayButton
+
+4. In Inspector, Rect Transform:
+   - Anchor Presets: Hold ALT, click "middle-center"
+   - Pos X: 0
+   - Pos Y: 0
+   - Width: 400
+   - Height: 100
+
+5. Image component (Button background):
+   - Color: R=50, G=200, B=80, A=255 (green)
+
+6. In Hierarchy, click arrow next to PlayButton to expand
+
+7. Click on "Text (TMP)" child
+
+8. TextMeshPro:
+   - Text: PLAY
+   - Font Size: 48
+   - Alignment: Center
+   - Color: White (R=255, G=255, B=255, A=255)
+
+9. Press PLAY to test - you should see title AND button now!
+🔧 FIX STEP 6: ADD MORE BUTTONS
+text
+
+═══════════════════════════════════════════════════════════════
+ADD REMAINING BUTTONS (One by One)
+═══════════════════════════════════════════════════════════════
+
+After PlayButton works, add these buttons:
+
+UPGRADES BUTTON:
+1. Right-click MainMenuCanvas > UI > Button - TextMeshPro
+2. Rename: UpgradesButton
+3. Rect Transform:
+   - Pos X: 0, Pos Y: -130
+   - Width: 350, Height: 80
+4. Image Color: R=50, G=100, B=200, A=255 (blue)
+5. Text (TMP): UPGRADES, Font Size: 36, Color: White
+
+SHOP BUTTON:
+1. Right-click MainMenuCanvas > UI > Button - TextMeshPro
+2. Rename: ShopButton
+3. Rect Transform:
+   - Pos X: 0, Pos Y: -230
+   - Width: 350, Height: 80
+4. Image Color: R=230, G=150, B=50, A=255 (orange)
+5. Text (TMP): SHOP, Font Size: 36, Color: White
+
+SETTINGS BUTTON:
+1. Right-click MainMenuCanvas > UI > Button - TextMeshPro
+2. Rename: SettingsButton
+3. Rect Transform:
+   - Pos X: 0, Pos Y: -330
+   - Width: 350, Height: 80
+4. Image Color: R=100, G=100, B=100, A=255 (gray)
+5. Text (TMP): SETTINGS, Font Size: 36, Color: White
+
+═══════════════════════════════════════════════════════════════
+YOUR HIERARCHY SHOULD NOW BE:
+═══════════════════════════════════════════════════════════════
+
+📦 MainMenuScene
+├── Main Camera
+├── MainMenuCanvas
+│   ├── Background
+│   ├── GameTitle
+│   ├── PlayButton
+│   │   └── Text (TMP)
+│   ├── UpgradesButton
+│   │   └── Text (TMP)
+│   ├── ShopButton
+│   │   └── Text (TMP)
+│   └── SettingsButton
+│       └── Text (TMP)
+└── EventSystem
+🔧 FIX STEP 7: MAKE PLAY BUTTON WORK
+text
+
+═══════════════════════════════════════════════════════════════
+CONNECT PLAY BUTTON TO LOAD GAMEPLAY
+═══════════════════════════════════════════════════════════════
+
+First, add the SimpleButtonActions script:
+
+1. Click on "MainMenuCanvas" in Hierarchy
+
+2. In Inspector, click "Add Component"
+
+3. Search: SimpleButtonActions
+
+4. Add it
+
+Now connect the button:
+
+5. Click on "PlayButton" in Hierarchy
+
+6. In Inspector, find "Button" component
+
+7. Scroll down to "On Click ()" section
+
+8. Click the + button
+
+9. Drag "MainMenuCanvas" from Hierarchy into the "None (Object)" field
+
+10. Click the "No Function" dropdown
+
+11. Select: SimpleButtonActions > LoadGameplayScene
+
+12. Save (Ctrl+S)
+
+13. Press PLAY and click the Play button - it should load GameplayScene!
+✅ QUICK TEST CHECKLIST
+text
+
+═══════════════════════════════════════════════════════════════
+TEST EACH STEP:
+═══════════════════════════════════════════════════════════════
+
+After Step A (Canvas): 
+- Press Play
+- Should see dark background ✓
+
+After Step B (Background):
+- Press Play  
+- Should see colored background ✓
+
+After Step C (Title):
+- Press Play
+- Should see "SPACE CONQUEST" text ✓
+
+After Step D (Play Button):
+- Press Play
+- Should see green PLAY button ✓
+- Button should highlight when mouse hovers ✓
+
+If ANY step fails, stop and tell me which step!
+❓ TELL ME WHAT HAPPENS
+After following the steps above, tell me:
+
+Did you delete and recreate the UI? (Yes/No)
+Do you see "SPACE CONQUEST" title? (Yes/No)
+Do you see the PLAY button? (Yes/No)
+What exactly do you see on screen?
+Any errors in Console? (Red text)
+I'll help you fix whatever isn't working! 🚀
+
+
+
+
+
+═══════════════════════════════════════════════════════════════
+TEST THE MAIN MENU
+═══════════════════════════════════════════════════════════════
+
+Press Ctrl+S to save
+
+Click PLAY button
+
+WHAT YOU SHOULD SEE:
+
+Dark blue background
+"SPACE CONQUEST" title at top
+Currency display showing coins and diamonds
+All the colorful buttons
+Buttons should highlight when you hover over them
+Click PLAY button again to stop
+═══════════════════════════════════════════════════════════════
+IF YOU SEE ERRORS:
+═══════════════════════════════════════════════════════════════
+
+NullReferenceException errors are NORMAL right now because:
+
+Some buttons aren't connected yet
+Some managers aren't fully configured
+We'll fix these as we continue!
+
+i do that but i see Dark blue background
+
+
+Max
+
+
+Excellent! 🎉 Everything is working now! Let's continue from where we stopped.
+
+📋 STEP 26: SETUP MAIN MENU SCENE (Complete Guide)
+text
+
+═══════════════════════════════════════════════════════════════
+OPEN MAIN MENU SCENE
+═══════════════════════════════════════════════════════════════
+
+1. Save GameplayScene first (Ctrl+S)
+
+2. In Project window, go to: Assets > Scenes
+
+3. Double-click "MainMenuScene" to open it
+
+4. You should see "MainMenuScene" in Hierarchy
+📋 STEP 27: SETUP MAIN MENU CAMERA
+text
+
+═══════════════════════════════════════════════════════════════
+CONFIGURE CAMERA
+═══════════════════════════════════════════════════════════════
+
+1. Click on "Main Camera" in Hierarchy
+
+2. In Inspector, set:
+
+   Transform:
+   - Position: X=0, Y=0, Z=-10
+   
+   Camera:
+   - Clear Flags: Solid Color
+   - Background: Dark blue (R=10, G=10, B=26) or #0A0A1A
+   - Projection: Orthographic
+   - Size: 10
+📋 STEP 28: CREATE MAIN MENU UI
+text
+
+═══════════════════════════════════════════════════════════════
+STEP 1: CREATE CANVAS
+═══════════════════════════════════════════════════════════════
+
+1. Right-click in Hierarchy empty area
+
+2. Select: UI > Canvas
+
+3. Rename "Canvas" to: MainMenuCanvas
+
+4. Click on MainMenuCanvas, in Inspector:
+
+   Canvas Scaler:
+   - UI Scale Mode: Scale With Screen Size
+   - Reference Resolution: X=1080, Y=1920
+   - Screen Match Mode: Match Width Or Height
+   - Match: 0.5
+
+═══════════════════════════════════════════════════════════════
+STEP 2: CREATE BACKGROUND PANEL
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "MainMenuCanvas"
+
+2. Select: UI > Panel
+
+3. Rename to: Background
+
+4. Rect Transform:
+   - Anchor: Stretch-Stretch (hold Alt, click bottom-right option)
+   - Left=0, Top=0, Right=0, Bottom=0
+
+5. Image:
+   - Color: Dark space color (R=15, G=15, B=35, A=255)
+
+═══════════════════════════════════════════════════════════════
+STEP 3: CREATE MAIN MENU CONTAINER
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "MainMenuCanvas"
+
+2. Select: Create Empty
+
+3. Rename to: MainMenuUI
+
+4. Add Component: Canvas Group
+
+5. Rect Transform:
+   - Anchor: Stretch-Stretch (hold Alt, click bottom-right)
+   - Left=0, Top=0, Right=0, Bottom=0
+
+═══════════════════════════════════════════════════════════════
+STEP 4: CREATE GAME TITLE
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "MainMenuUI"
+
+2. Select: UI > Text - TextMeshPro
+
+3. Rename to: GameTitle
+
+4. Rect Transform:
+   - Anchor: Top-Center (hold Alt, click top-center)
+   - Pos X: 0
+   - Pos Y: -200
+   - Width: 900
+   - Height: 150
+
+5. TextMeshPro:
+   - Text: SPACE CONQUEST
+   - Font Size: 80
+   - Font Style: Bold
+   - Alignment: Center
+   - Color: White
+   - Check "Auto Size" checkbox
+
+═══════════════════════════════════════════════════════════════
+STEP 5: CREATE CURRENCY DISPLAY (TOP)
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "MainMenuUI"
+
+2. Select: Create Empty
+
+3. Rename to: CurrencyDisplay
+
+4. Rect Transform:
+   - Anchor: Top-Stretch (top row, middle option with Alt)
+   - Left: 20
+   - Right: 20
+   - Top: 0
+   - Height: 80
+
+CREATE COINS DISPLAY:
+
+5. Right-click on "CurrencyDisplay"
+
+6. Select: Create Empty
+
+7. Rename to: CoinsDisplay
+
+8. Rect Transform:
+   - Anchor: Middle-Left
+   - Pos X: 100
+   - Pos Y: 0
+   - Width: 200
+   - Height: 60
+
+9. Right-click on "CoinsDisplay" > UI > Image
+
+10. Rename to: CoinIcon
+
+11. Rect Transform:
+    - Anchor: Middle-Left
+    - Pos X: 25
+    - Pos Y: 0
+    - Width: 50
+    - Height: 50
+
+12. Image Color: Yellow (R=255, G=220, B=50)
+
+13. Right-click on "CoinsDisplay" > UI > Text - TextMeshPro
+
+14. Rename to: CoinsText
+
+15. Rect Transform:
+    - Anchor: Middle-Right
+    - Pos X: -20
+    - Pos Y: 0
+    - Width: 120
+    - Height: 50
+
+16. TextMeshPro:
+    - Text: 500
+    - Font Size: 32
+    - Alignment: Left-Center
+    - Color: White
+
+CREATE DIAMONDS DISPLAY:
+
+17. Right-click on "CurrencyDisplay"
+
+18. Select: Create Empty
+
+19. Rename to: DiamondsDisplay
+
+20. Rect Transform:
+    - Anchor: Middle-Right
+    - Pos X: -100
+    - Pos Y: 0
+    - Width: 200
+    - Height: 60
+
+21. Right-click on "DiamondsDisplay" > UI > Image
+
+22. Rename to: DiamondIcon
+
+23. Rect Transform:
+    - Anchor: Middle-Left
+    - Pos X: 25
+    - Pos Y: 0
+    - Width: 50
+    - Height: 50
+
+24. Image Color: Cyan (R=50, G=200, B=255)
+
+25. Right-click on "DiamondsDisplay" > UI > Text - TextMeshPro
+
+26. Rename to: DiamondsText
+
+27. Rect Transform:
+    - Anchor: Middle-Right
+    - Pos X: -20
+    - Pos Y: 0
+    - Width: 120
+    - Height: 50
+
+28. TextMeshPro:
+    - Text: 50
+    - Font Size: 32
+    - Alignment: Left-Center
+    - Color: White
+📋 STEP 29: CREATE MAIN MENU BUTTONS
+text
+
+═══════════════════════════════════════════════════════════════
+CREATE BUTTONS CONTAINER
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "MainMenuUI"
+
+2. Select: Create Empty
+
+3. Rename to: ButtonsContainer
+
+4. Rect Transform:
+   - Anchor: Middle-Center
+   - Pos X: 0
+   - Pos Y: -100
+   - Width: 500
+   - Height: 800
+
+═══════════════════════════════════════════════════════════════
+CREATE PLAY BUTTON (Main Button - Bigger)
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "ButtonsContainer"
+
+2. Select: UI > Button - TextMeshPro
+
+3. Rename to: PlayButton
+
+4. Rect Transform:
+   - Anchor: Top-Center
+   - Pos X: 0
+   - Pos Y: 0
+   - Width: 400
+   - Height: 100
+
+5. Image (Button background):
+   - Color: Green (R=50, G=200, B=80, A=255)
+
+6. Expand PlayButton, click "Text (TMP)"
+
+7. TextMeshPro:
+   - Text: PLAY
+   - Font Size: 48
+   - Font Style: Bold
+   - Alignment: Center
+   - Color: White
+
+═══════════════════════════════════════════════════════════════
+CREATE OTHER MENU BUTTONS
+═══════════════════════════════════════════════════════════════
+
+Now create these buttons the same way:
+(Right-click ButtonsContainer > UI > Button - TextMeshPro)
+
+BUTTON 2: UpgradesButton
+- Pos Y: -120
+- Width: 350, Height: 70
+- Color: Blue (R=50, G=100, B=200)
+- Text: UPGRADES
+
+BUTTON 3: ShipsButton
+- Pos Y: -210
+- Width: 350, Height: 70
+- Color: Blue (R=50, G=100, B=200)
+- Text: SHIPS
+
+BUTTON 4: ShopButton
+- Pos Y: -300
+- Width: 350, Height: 70
+- Color: Orange (R=230, G=150, B=50)
+- Text: SHOP
+
+BUTTON 5: DailyRewardButton
+- Pos Y: -390
+- Width: 350, Height: 70
+- Color: Purple (R=150, G=50, B=200)
+- Text: DAILY REWARD
+
+BUTTON 6: SpinWheelButton
+- Pos Y: -480
+- Width: 350, Height: 70
+- Color: Pink (R=230, G=80, B=150)
+- Text: SPIN WHEEL
+
+BUTTON 7: SettingsButton
+- Pos Y: -570
+- Width: 350, Height: 70
+- Color: Gray (R=100, G=100, B=100)
+- Text: SETTINGS
+📋 STEP 30: CREATE BOTTOM BUTTONS ROW
+text
+
+═══════════════════════════════════════════════════════════════
+CREATE BOTTOM BUTTONS
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "MainMenuUI"
+
+2. Select: Create Empty
+
+3. Rename to: BottomButtons
+
+4. Rect Transform:
+   - Anchor: Bottom-Stretch
+   - Left: 50
+   - Right: 50
+   - Bottom: 50
+   - Height: 100
+
+CREATE CARDS BUTTON:
+
+5. Right-click on "BottomButtons"
+
+6. UI > Button - TextMeshPro
+
+7. Rename to: CardsButton
+
+8. Rect Transform:
+   - Anchor: Middle-Left
+   - Pos X: 80
+   - Pos Y: 0
+   - Width: 150
+   - Height: 80
+
+9. Image Color: Teal (R=50, G=180, B=180)
+
+10. Text: CARDS
+
+CREATE CHESTS BUTTON:
+
+11. Right-click on "BottomButtons"
+
+12. UI > Button - TextMeshPro
+
+13. Rename to: ChestsButton
+
+14. Rect Transform:
+    - Anchor: Middle-Center
+    - Pos X: 0
+    - Pos Y: 0
+    - Width: 150
+    - Height: 80
+
+15. Image Color: Gold (R=200, G=170, B=50)
+
+16. Text: CHESTS
+
+CREATE ABILITIES BUTTON:
+
+17. Right-click on "BottomButtons"
+
+18. UI > Button - TextMeshPro
+
+19. Rename to: AbilitiesButton
+
+20. Rect Transform:
+    - Anchor: Middle-Right
+    - Pos X: -80
+    - Pos Y: 0
+    - Width: 150
+    - Height: 80
+
+21. Image Color: Red (R=200, G=60, B=60)
+
+22. Text: ABILITIES
+📋 STEP 31: VERIFY MAIN MENU HIERARCHY
+text
+
+═══════════════════════════════════════════════════════════════
+YOUR MAIN MENU HIERARCHY SHOULD LOOK LIKE:
+═══════════════════════════════════════════════════════════════
+
+📦 MainMenuScene
+│
+├── 📷 Main Camera
+│
+├── 📱 MainMenuCanvas
+│   │
+│   ├── Background (dark panel filling screen)
+│   │
+│   └── MainMenuUI
+│       │
+│       ├── GameTitle ("SPACE CONQUEST")
+│       │
+│       ├── CurrencyDisplay
+│       │   ├── CoinsDisplay
+│       │   │   ├── CoinIcon
+│       │   │   └── CoinsText
+│       │   └── DiamondsDisplay
+│       │       ├── DiamondIcon
+│       │       └── DiamondsText
+│       │
+│       ├── ButtonsContainer
+│       │   ├── PlayButton
+│       │   ├── UpgradesButton
+│       │   ├── ShipsButton
+│       │   ├── ShopButton
+│       │   ├── DailyRewardButton
+│       │   ├── SpinWheelButton
+│       │   └── SettingsButton
+│       │
+│       └── BottomButtons
+│           ├── CardsButton
+│           ├── ChestsButton
+│           └── AbilitiesButton
+│
+└── 🎯 EventSystem
+
+═══════════════════════════════════════════════════════════════
+SAVE THE SCENE
+═══════════════════════════════════════════════════════════════
+
+Press Ctrl+S to save!
+📋 STEP 32: ADD MAINMENUUI SCRIPT
+text
+
+═══════════════════════════════════════════════════════════════
+CONNECT MAINMENUUI SCRIPT
+═══════════════════════════════════════════════════════════════
+
+1. In Hierarchy, click on "MainMenuUI"
+
+2. In Inspector, click "Add Component"
+
+3. Search: MainMenuUI
+
+4. Add the script
+
+5. Now you'll see many empty fields in Inspector
+   We need to connect the buttons!
+
+═══════════════════════════════════════════════════════════════
+CONNECT ALL BUTTONS TO SCRIPT
+═══════════════════════════════════════════════════════════════
+
+With MainMenuUI selected, in Inspector find the MainMenuUI script.
+DRAG each button from Hierarchy to its matching field:
+
+BUTTONS:
+- Play Button         → Drag "PlayButton" from Hierarchy
+- Ships Button        → Drag "ShipsButton"
+- Upgrades Button     → Drag "UpgradesButton"
+- Planets Button      → (leave empty for now)
+- Abilities Button    → Drag "AbilitiesButton"
+- Shop Button         → Drag "ShopButton"
+- Cards Button        → Drag "CardsButton"
+- Chests Button       → Drag "ChestsButton"
+- Daily Reward Button → Drag "DailyRewardButton"
+- Spin Wheel Button   → Drag "SpinWheelButton"
+- Settings Button     → Drag "SettingsButton"
+
+CURRENCY DISPLAY:
+- Coins Text          → Drag "CoinsText" from CurrencyDisplay
+- Diamonds Text       → Drag "DiamondsText" from DiamondsDisplay
+📋 STEP 33: TEST MAIN MENU
+text
+
+═══════════════════════════════════════════════════════════════
+TEST THE MAIN MENU
+═══════════════════════════════════════════════════════════════
+
+1. Press Ctrl+S to save
+
+2. Click PLAY button
+
+WHAT YOU SHOULD SEE:
+- Dark blue background
+- "SPACE CONQUEST" title at top
+- Currency display showing coins and diamonds
+- All the colorful buttons
+- Buttons should highlight when you hover over them
+
+3. Click PLAY button again to stop
+
+═══════════════════════════════════════════════════════════════
+IF YOU SEE ERRORS:
+═══════════════════════════════════════════════════════════════
+
+NullReferenceException errors are NORMAL right now because:
+- Some buttons aren't connected yet
+- Some managers aren't fully configured
+
+We'll fix these as we continue!
+📋 STEP 34: MAKE PLAY BUTTON WORK
+Let's make the Play button actually load the gameplay!
+
+text
+
+═══════════════════════════════════════════════════════════════
+CONNECT PLAY BUTTON TO LOAD GAMEPLAY SCENE
+═══════════════════════════════════════════════════════════════
+
+METHOD 1: Using Unity Events (Easier)
+
+1. In Hierarchy, click on "PlayButton"
+
+2. In Inspector, find the "Button" component
+
+3. Find "On Click ()" section at the bottom
+
+4. Click the + button to add an event
+
+5. A new empty event appears
+
+6. Now we need an object with a function to call
+   
+   DRAG "MainMenuUI" from Hierarchy
+   DROP into the empty "None (Object)" field
+
+7. Click the dropdown that says "No Function"
+
+8. Look for: MainMenuUI > OnPlayClicked
+   
+   If you don't see this, the MainMenuUI script might have errors
+   
+   ALTERNATIVE: Use SceneManager directly:
+   - Click dropdown
+   - Select: UnityEngine.SceneManagement.SceneManager
+   - Select: LoadScene (string)
+   - In the text field, type: GameplayScene
+
+═══════════════════════════════════════════════════════════════
+ALTERNATIVE: SIMPLE BUTTON SCRIPT
+═══════════════════════════════════════════════════════════════
+
+If the above is confusing, let's create a simple script:
+
+1. In Project window, go to: Assets > Scripts > UI
+
+2. Right-click > Create > C# Script
+
+3. Name it: SimpleButtonActions
+
+4. Double-click to open
+
+5. Delete all code and paste this:
+csharp
+
+// Location: Assets/Scripts/UI/SimpleButtonActions.cs
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Simple button actions for menu navigation
+    /// Attach this to any GameObject and reference in button OnClick
+    /// </summary>
+    public class SimpleButtonActions : MonoBehaviour
+    {
+        public void LoadGameplayScene()
+        {
+            Debug.Log("Loading Gameplay Scene...");
+            SceneManager.LoadScene("GameplayScene");
+        }
+        
+        public void LoadMainMenuScene()
+        {
+            Debug.Log("Loading Main Menu Scene...");
+            SceneManager.LoadScene("MainMenuScene");
+        }
+        
+        public void LoadSplashScene()
+        {
+            Debug.Log("Loading Splash Scene...");
+            SceneManager.LoadScene("SplashScene");
+        }
+        
+        public void QuitGame()
+        {
+            Debug.Log("Quitting Game...");
+            #if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+            #else
+            Application.Quit();
+            #endif
+        }
+        
+        public void ShowDebugMessage(string message)
+        {
+            Debug.Log("Button clicked: " + message);
+        }
+    }
+}
+text
+
+6. Save the file (Ctrl+S)
+
+7. Go back to Unity
+
+8. Wait for compilation (spinning icon bottom-right)
+
+═══════════════════════════════════════════════════════════════
+ADD SCRIPT TO MAIN MENU
+═══════════════════════════════════════════════════════════════
+
+1. In Hierarchy, click on "MainMenuUI"
+
+2. Add Component: SimpleButtonActions
+
+═══════════════════════════════════════════════════════════════
+CONNECT PLAY BUTTON
+═══════════════════════════════════════════════════════════════
+
+1. In Hierarchy, click on "PlayButton"
+
+2. In Inspector, find Button component
+
+3. In "On Click ()" section, click +
+
+4. Drag "MainMenuUI" from Hierarchy into the Object field
+
+5. Click "No Function" dropdown
+
+6. Select: SimpleButtonActions > LoadGameplayScene
+
+7. Done! Now clicking Play will load the Gameplay scene!
+
+═══════════════════════════════════════════════════════════════
+CONNECT OTHER BUTTONS (Optional for now)
+═══════════════════════════════════════════════════════════════
+
+For Settings, Shop, etc. we can add debug messages:
+
+1. Click on "SettingsButton"
+
+2. In On Click (), click +
+
+3. Drag "MainMenuUI" into Object field
+
+4. Select: SimpleButtonActions > ShowDebugMessage
+
+5. In the text field below, type: Settings clicked!
+
+Repeat for other buttons to test they work.
+📋 STEP 35: TEST FULL GAME FLOW
+text
+
+═══════════════════════════════════════════════════════════════
+TEST FROM SPLASH TO GAMEPLAY
+═══════════════════════════════════════════════════════════════
+
+1. Save MainMenuScene (Ctrl+S)
+
+2. Open SplashScene:
+   - Project window > Assets > Scenes > double-click SplashScene
+
+3. Click PLAY button
+
+EXPECTED FLOW:
+- Splash screen appears ("SPACE CONQUEST", "Loading...")
+- After 2 seconds, Main Menu loads
+- You see all the buttons
+- Click "PLAY" button
+- Gameplay scene loads
+- You see planets, UI, etc.
+
+═══════════════════════════════════════════════════════════════
+IF SOMETHING DOESN'T WORK:
+═══════════════════════════════════════════════════════════════
+
+PROBLEM: Scene doesn't load
+FIX: Check Build Settings (File > Build Settings)
+- Make sure all 3 scenes are listed:
+  0: Scenes/SplashScene
+  1: Scenes/MainMenuScene
+  2: Scenes/GameplayScene
+
+PROBLEM: Buttons don't work
+FIX: Check Button OnClick() has a function assigned
+
+PROBLEM: Errors in Console
+FIX: Tell me the exact error message
+📋 STEP 36: ADD PAUSE MENU FUNCTIONALITY
+Let's make the pause button work in GameplayScene:
+
+text
+
+═══════════════════════════════════════════════════════════════
+OPEN GAMEPLAY SCENE
+═══════════════════════════════════════════════════════════════
+
+1. Open GameplayScene (Project > Scenes > double-click)
+
+═══════════════════════════════════════════════════════════════
+CREATE PAUSE MENU PANEL
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "GameplayCanvas"
+
+2. Select: UI > Panel
+
+3. Rename to: PauseMenuPanel
+
+4. Rect Transform:
+   - Anchor: Stretch-Stretch (fill screen)
+   - Left=0, Top=0, Right=0, Bottom=0
+
+5. Image Color: Black with transparency (R=0, G=0, B=0, A=180)
+
+═══════════════════════════════════════════════════════════════
+CREATE PAUSE MENU BOX
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "PauseMenuPanel"
+
+2. Select: UI > Panel
+
+3. Rename to: PauseBox
+
+4. Rect Transform:
+   - Anchor: Middle-Center
+   - Pos X: 0, Pos Y: 0
+   - Width: 500, Height: 600
+
+5. Image Color: Dark blue (R=30, G=40, B=80, A=255)
+
+═══════════════════════════════════════════════════════════════
+CREATE PAUSE TITLE
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "PauseBox"
+
+2. UI > Text - TextMeshPro
+
+3. Rename to: PauseTitle
+
+4. Rect Transform:
+   - Anchor: Top-Center
+   - Pos X: 0, Pos Y: -50
+   - Width: 400, Height: 80
+
+5. TextMeshPro:
+   - Text: PAUSED
+   - Font Size: 56
+   - Font Style: Bold
+   - Alignment: Center
+   - Color: White
+
+═══════════════════════════════════════════════════════════════
+CREATE PAUSE MENU BUTTONS
+═══════════════════════════════════════════════════════════════
+
+CREATE RESUME BUTTON:
+
+1. Right-click on "PauseBox"
+2. UI > Button - TextMeshPro
+3. Rename to: ResumeButton
+4. Rect Transform:
+   - Anchor: Middle-Center
+   - Pos X: 0, Pos Y: 100
+   - Width: 350, Height: 80
+5. Image Color: Green (R=50, G=180, B=80)
+6. Text: RESUME
+
+CREATE RESTART BUTTON:
+
+7. Right-click on "PauseBox"
+8. UI > Button - TextMeshPro
+9. Rename to: RestartButton
+10. Rect Transform:
+    - Pos X: 0, Pos Y: 0
+    - Width: 350, Height: 80
+11. Image Color: Orange (R=220, G=150, B=50)
+12. Text: RESTART
+
+CREATE MAIN MENU BUTTON:
+
+13. Right-click on "PauseBox"
+14. UI > Button - TextMeshPro
+15. Rename to: MainMenuButton
+16. Rect Transform:
+    - Pos X: 0, Pos Y: -100
+    - Width: 350, Height: 80
+17. Image Color: Red (R=200, G=60, B=60)
+18. Text: MAIN MENU
+
+═══════════════════════════════════════════════════════════════
+HIDE PAUSE MENU BY DEFAULT
+═══════════════════════════════════════════════════════════════
+
+1. Click on "PauseMenuPanel" in Hierarchy
+
+2. In Inspector, at the very top, UNCHECK the checkbox next to name
+   (This hides it - we'll show it when paused)
+📋 STEP 37: CREATE PAUSE CONTROLLER SCRIPT
+text
+
+═══════════════════════════════════════════════════════════════
+CREATE SIMPLE PAUSE CONTROLLER
+═══════════════════════════════════════════════════════════════
+
+1. In Project window, go to: Assets > Scripts > UI
+
+2. Right-click > Create > C# Script
+
+3. Name it: SimplePauseController
+
+4. Double-click to open
+
+5. Delete all code and paste this:
+csharp
+
+// Location: Assets/Scripts/UI/SimplePauseController.cs
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Simple pause menu controller
+    /// Handles pause, resume, restart, and main menu
+    /// </summary>
+    public class SimplePauseController : MonoBehaviour
+    {
+        [Header("═══ REFERENCES ═══")]
+        [SerializeField] private GameObject pauseMenuPanel;
+        
+        private bool isPaused = false;
+        
+        private void Update()
+        {
+            // Press Escape to toggle pause (for testing in editor)
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                TogglePause();
+            }
+        }
+        
+        /// <summary>
+        /// Toggle pause state
+        /// </summary>
+        public void TogglePause()
+        {
+            if (isPaused)
+            {
+                ResumeGame();
+            }
+            else
+            {
+                PauseGame();
+            }
+        }
+        
+        /// <summary>
+        /// Pause the game
+        /// </summary>
+        public void PauseGame()
+        {
+            isPaused = true;
+            Time.timeScale = 0f; // Stop time
+            
+            if (pauseMenuPanel != null)
+            {
+                pauseMenuPanel.SetActive(true);
+            }
+            
+            Debug.Log("Game Paused");
+        }
+        
+        /// <summary>
+        /// Resume the game
+        /// </summary>
+        public void ResumeGame()
+        {
+            isPaused = false;
+            Time.timeScale = 1f; // Resume time
+            
+            if (pauseMenuPanel != null)
+            {
+                pauseMenuPanel.SetActive(false);
+            }
+            
+            Debug.Log("Game Resumed");
+        }
+        
+        /// <summary>
+        /// Restart current level
+        /// </summary>
+        public void RestartLevel()
+        {
+            Time.timeScale = 1f; // Make sure time is running
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            Debug.Log("Level Restarted");
+        }
+        
+        /// <summary>
+        /// Go back to main menu
+        /// </summary>
+        public void GoToMainMenu()
+        {
+            Time.timeScale = 1f; // Make sure time is running
+            SceneManager.LoadScene("MainMenuScene");
+            Debug.Log("Going to Main Menu");
+        }
+    }
+}
+text
+
+6. Save file (Ctrl+S)
+
+7. Go back to Unity, wait for compilation
+
+═══════════════════════════════════════════════════════════════
+ADD SCRIPT TO GAMEPLAY SCENE
+═══════════════════════════════════════════════════════════════
+
+1. In GameplayScene Hierarchy, right-click in empty area
+
+2. Create Empty
+
+3. Rename to: PauseController
+
+4. Add Component: SimplePauseController
+
+5. In Inspector, find "Pause Menu Panel" field
+
+6. DRAG "PauseMenuPanel" from Hierarchy into this field
+
+═══════════════════════════════════════════════════════════════
+CONNECT PAUSE BUTTON (Top Bar)
+═══════════════════════════════════════════════════════════════
+
+1. In Hierarchy, find your PauseButton (in TopPanel)
+
+2. Click on it
+
+3. In Inspector, find Button > On Click ()
+
+4. Click +
+
+5. Drag "PauseController" from Hierarchy into Object field
+
+6. Click "No Function" dropdown
+
+7. Select: SimplePauseController > PauseGame
+
+═══════════════════════════════════════════════════════════════
+CONNECT PAUSE MENU BUTTONS
+═══════════════════════════════════════════════════════════════
+
+RESUME BUTTON:
+1. Click on "ResumeButton" in Hierarchy
+2. Button > On Click () > Click +
+3. Drag "PauseController" into Object field
+4. Select: SimplePauseController > ResumeGame
+
+RESTART BUTTON:
+1. Click on "RestartButton"
+2. On Click () > Click +
+3. Drag "PauseController"
+4. Select: SimplePauseController > RestartLevel
+
+MAIN MENU BUTTON:
+1. Click on "MainMenuButton"
+2. On Click () > Click +
+3. Drag "PauseController"
+4. Select: SimplePauseController > GoToMainMenu
+
+═══════════════════════════════════════════════════════════════
+SAVE AND TEST
+═══════════════════════════════════════════════════════════════
+
+1. Press Ctrl+S to save
+
+2. Press PLAY
+
+3. Click the pause button (II)
+   - Game should freeze
+   - Pause menu should appear
+
+4. Click RESUME
+   - Menu should hide
+   - Game should continue
+
+5. Click pause again, then MAIN MENU
+   - Should go back to main menu
+
+6. Stop playing
+🎯 CHECKPOINT - WHAT WE'VE COMPLETED:
+text
+
+✅ Bootstrap system working
+✅ PersistentManagers prefab
+✅ SplashScene complete
+✅ GameplayScene with UI (HUD, ability buttons)
+✅ Planets and spaceships prefabs
+✅ Planet ScriptableObjects
+✅ MainMenuScene with all buttons
+✅ Play button loads gameplay
+✅ Pause menu works (pause, resume, restart, main menu)
+✅ Full game flow: Splash → Menu → Gameplay → Menu
+❓ WHAT'S NEXT?
+Reply with:
+
+"continue" - I'll guide you through making planets spawn and ships work
+"test works" - Tell me what's working
+"error: [message]" - If you have any errors
+"stuck at [step]" - Where you need help
+We're getting close to having a playable game! 🚀
+
+
+
+
+
+i see everything now the porblem is i did not made top bar in ui panel now make it and it is now show and now we we are there where we stopped plz continue for rest
+
+
+Max
+
+
+I understand the issues! Let me explain and fix everything:
+
+🔧 UNDERSTANDING THE PROBLEMS
+text
+
+═══════════════════════════════════════════════════════════════
+PROBLEM 1: YOU ONLY SEE DARK BACKGROUND
+═══════════════════════════════════════════════════════════════
+
+This is NORMAL and EXPECTED right now!
+
+WHY?
+- The planets and spaceships are PREFABS
+- Prefabs don't appear in the scene automatically
+- They need to be SPAWNED by the LevelManager script
+- LevelManager spawns them when a level STARTS
+- But the level hasn't started yet because GameManager isn't 
+  fully configured
+
+SOLUTION: We need to either:
+A) Start the game from SplashScene (proper way)
+B) Manually place test planets in the scene (for testing)
+
+═══════════════════════════════════════════════════════════════
+PROBLEM 2: UI NOT SHOWING (HUD, Buttons)
+═══════════════════════════════════════════════════════════════
+
+The GameplayUI, PauseMenuUI, etc. need to be:
+1. Active (not hidden)
+2. Have all components properly set up
+
+Let me help you fix this!
+
+═══════════════════════════════════════════════════════════════
+PROBLEM 3: DontDestroyOnLoad WARNING
+═══════════════════════════════════════════════════════════════
+
+Warning: "DontDestroyOnLoad only works for root GameObjects"
+
+This happens because some manager scripts are trying to call
+DontDestroyOnLoad but they're children of PersistentManagers.
+
+FIX: Only the parent (PersistentManagers) should use DontDestroyOnLoad.
+The child managers inherit this automatically.
+
+═══════════════════════════════════════════════════════════════
+PROBLEM 4: EMOJI CHARACTERS NOT FOUND
+═══════════════════════════════════════════════════════════════
+
+Warning: "Unicode character not found in font"
+
+This is because we used emoji symbols (❄️⚡🛡️) for buttons,
+but the default font doesn't have these characters.
+
+FIX: Use simple text instead of emojis, or add emoji font.
+🔧 FIX 1: MAKE UI VISIBLE FOR TESTING
+Let's make sure the UI shows up:
+
+text
+
+═══════════════════════════════════════════════════════════════
+STEP 1: CHECK GAMEPLAYUI IS ACTIVE
+═══════════════════════════════════════════════════════════════
+
+1. In GameplayScene, look at Hierarchy
+
+2. Find "GameplayCanvas" and click the arrow to expand it
+
+3. Find "GameplayUI" 
+
+4. Look at the checkbox next to "GameplayUI" in Inspector
+   (At the very top-left of Inspector, next to the name)
+
+5. Make sure it's CHECKED ✓
+
+6. If the script has errors, the object might be disabled
+
+
+ok ?

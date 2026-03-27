@@ -1,0 +1,3261 @@
+Next
+
+🚀 PHASE 1 - PART 4: Cards, Chests, Shop & Utilities
+Let's continue with the reward systems and utilities!
+
+📜 SCRIPTS PART 4
+2️⃣3️⃣ CardManager.cs (Economy folder)
+csharp
+
+// Location: Assets/Scripts/Economy/CardManager.cs
+using UnityEngine;
+using System;
+using System.Collections.Generic;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Manages the card reward system
+    /// Players fill progress by completing levels, then pick cards for rewards
+    /// </summary>
+    public class CardManager : MonoBehaviour
+    {
+        // ═══════════════════════════════════════════
+        // SINGLETON
+        // ═══════════════════════════════════════════
+        
+        public static CardManager Instance { get; private set; }
+        
+        // ═══════════════════════════════════════════
+        // SERIALIZED FIELDS
+        // ═══════════════════════════════════════════
+        
+        [Header("═══ CARD SETTINGS ═══")]
+        [SerializeField] private int cardsToShow = 4;
+        [SerializeField] private int freePicksPerSet = 1;
+        [SerializeField] private int adPicksPerSet = 1;
+        
+        [Header("═══ PROGRESS SETTINGS ═══")]
+        [SerializeField] private float progressFor1Star = 15f;
+        [SerializeField] private float progressFor2Stars = 25f;
+        [SerializeField] private float progressFor3Stars = 40f;
+        [SerializeField] private float progressForBonusLevel = 50f;
+        
+        [Header("═══ RARITY CHANCES ═══")]
+        [SerializeField] private float commonChance = 45f;
+        [SerializeField] private float uncommonChance = 28f;
+        [SerializeField] private float rareChance = 18f;
+        [SerializeField] private float epicChance = 7f;
+        [SerializeField] private float legendaryChance = 2f;
+        
+        [Header("═══ REWARD RANGES ═══")]
+        [SerializeField] private List<CardRewardConfig> rewardConfigs;
+        
+        [Header("═══ DEBUG ═══")]
+        [SerializeField] private bool showDebugInfo = false;
+        
+        // ═══════════════════════════════════════════
+        // PRIVATE FIELDS
+        // ═══════════════════════════════════════════
+        
+        private float currentProgress = 0f;
+        private List<CardData> currentCards = new List<CardData>();
+        private int picksRemaining = 0;
+        private bool cardsReady = false;
+        
+        // ═══════════════════════════════════════════
+        // EVENTS
+        // ═══════════════════════════════════════════
+        
+        public event Action<float> OnProgressChanged;
+        public event Action OnCardsReady;
+        public event Action<CardData> OnCardPicked;
+        public event Action OnAllCardsPicked;
+        
+        // ═══════════════════════════════════════════
+        // PROPERTIES
+        // ═══════════════════════════════════════════
+        
+        public float CurrentProgress => currentProgress;
+        public float ProgressPercentage => Mathf.Clamp01(currentProgress / 100f);
+        public bool IsProgressFull => currentProgress >= 100f;
+        public bool AreCardsReady => cardsReady;
+        public int PicksRemaining => picksRemaining;
+        public List<CardData> CurrentCards => currentCards;
+        
+        // ═══════════════════════════════════════════
+        // UNITY LIFECYCLE
+        // ═══════════════════════════════════════════
+        
+        private void Awake()
+        {
+            if (Instance == null)
+            {
+                Instance = this;
+                DontDestroyOnLoad(gameObject);
+                InitializeRewardConfigs();
+                LoadData();
+            }
+            else
+            {
+                Destroy(gameObject);
+            }
+        }
+        
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
+        
+        // ═══════════════════════════════════════════
+        // INITIALIZATION
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Initialize default reward configs if not set
+        /// </summary>
+        private void InitializeRewardConfigs()
+        {
+            if (rewardConfigs == null || rewardConfigs.Count == 0)
+            {
+                rewardConfigs = new List<CardRewardConfig>
+                {
+                    new CardRewardConfig
+                    {
+                        rarity = CardRarity.Common,
+                        minCoins = 20, maxCoins = 50,
+                        minDiamonds = 0, maxDiamonds = 0,
+                        canContainSkin = false,
+                        canContainAbility = false
+                    },
+                    new CardRewardConfig
+                    {
+                        rarity = CardRarity.Uncommon,
+                        minCoins = 80, maxCoins = 150,
+                        minDiamonds = 1, maxDiamonds = 3,
+                        canContainSkin = false,
+                        canContainAbility = false
+                    },
+                    new CardRewardConfig
+                    {
+                        rarity = CardRarity.Rare,
+                        minCoins = 200, maxCoins = 400,
+                        minDiamonds = 5, maxDiamonds = 8,
+                        canContainSkin = false,
+                        canContainAbility = true
+                    },
+                    new CardRewardConfig
+                    {
+                        rarity = CardRarity.Epic,
+                        minCoins = 300, maxCoins = 600,
+                        minDiamonds = 15, maxDiamonds = 25,
+                        canContainSkin = true,
+                        canContainAbility = true
+                    },
+                    new CardRewardConfig
+                    {
+                        rarity = CardRarity.Legendary,
+                        minCoins = 500, maxCoins = 1000,
+                        minDiamonds = 50, maxDiamonds = 100,
+                        canContainSkin = true,
+                        canContainAbility = true
+                    }
+                };
+            }
+        }
+        
+        // ═══════════════════════════════════════════
+        // PROGRESS MANAGEMENT
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Add progress to the card meter
+        /// </summary>
+        public void AddProgress(float amount)
+        {
+            if (cardsReady) return; // Don't add progress if cards are waiting
+            
+            float oldProgress = currentProgress;
+            currentProgress = Mathf.Min(currentProgress + amount, 100f);
+            
+            SaveData();
+            OnProgressChanged?.Invoke(currentProgress);
+            
+            if (showDebugInfo)
+                Debug.Log($"[CardManager] Progress: {oldProgress:F1}% → {currentProgress:F1}%");
+            
+            // Check if progress is full
+            if (currentProgress >= 100f && !cardsReady)
+            {
+                PrepareCards();
+            }
+        }
+        
+        /// <summary>
+        /// Add progress based on level stars
+        /// </summary>
+        public void AddProgressForLevel(int stars, bool isBonusLevel = false)
+        {
+            float progress;
+            
+            if (isBonusLevel)
+            {
+                progress = progressForBonusLevel;
+            }
+            else
+            {
+                progress = stars switch
+                {
+                    3 => progressFor3Stars,
+                    2 => progressFor2Stars,
+                    _ => progressFor1Star
+                };
+            }
+            
+            AddProgress(progress);
+        }
+        
+        /// <summary>
+        /// Complete progress with ad (fills to 100%)
+        /// </summary>
+        public void CompleteProgressWithAd()
+        {
+            // This would be called after ad completion
+            float remaining = 100f - currentProgress;
+            AddProgress(remaining);
+        }
+        
+        // ═══════════════════════════════════════════
+        // CARD GENERATION
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Prepare cards for picking
+        /// </summary>
+        private void PrepareCards()
+        {
+            currentCards.Clear();
+            
+            for (int i = 0; i < cardsToShow; i++)
+            {
+                CardData card = GenerateRandomCard();
+                currentCards.Add(card);
+            }
+            
+            picksRemaining = freePicksPerSet;
+            cardsReady = true;
+            
+            OnCardsReady?.Invoke();
+            
+            if (showDebugInfo)
+            {
+                Debug.Log($"[CardManager] {cardsToShow} cards ready!");
+                foreach (var card in currentCards)
+                {
+                    Debug.Log($"  - {card.rarity}: {card.GetDescription()}");
+                }
+            }
+        }
+        
+        /// <summary>
+        /// Generate a random card with weighted rarity
+        /// </summary>
+        private CardData GenerateRandomCard()
+        {
+            CardRarity rarity = GetRandomRarity();
+            CardRewardConfig config = GetConfigForRarity(rarity);
+            
+            CardData card = new CardData
+            {
+                rarity = rarity,
+                isRevealed = false
+            };
+            
+            // Determine reward type
+            float roll = UnityEngine.Random.value;
+            
+            if (config.canContainSkin && roll < 0.1f && rarity >= CardRarity.Epic)
+            {
+                // Skin reward (10% chance for Epic+)
+                card.rewardType = CardRewardType.Skin;
+                // Skin ID would be set here
+            }
+            else if (config.canContainAbility && roll < 0.2f && rarity >= CardRarity.Rare)
+            {
+                // Ability reward (20% chance for Rare+)
+                card.rewardType = CardRewardType.Ability;
+                card.abilityType = (AbilityType)UnityEngine.Random.Range(0, 3);
+                card.abilityAmount = rarity >= CardRarity.Epic ? 2 : 1;
+            }
+            else if (config.maxDiamonds > 0 && roll < 0.5f)
+            {
+                // Diamonds + Coins
+                card.rewardType = CardRewardType.DiamondsAndCoins;
+                card.coinAmount = UnityEngine.Random.Range(config.minCoins, config.maxCoins + 1);
+                card.diamondAmount = UnityEngine.Random.Range(config.minDiamonds, config.maxDiamonds + 1);
+            }
+            else
+            {
+                // Coins only
+                card.rewardType = CardRewardType.Coins;
+                card.coinAmount = UnityEngine.Random.Range(config.minCoins, config.maxCoins + 1);
+            }
+            
+            return card;
+        }
+        
+        /// <summary>
+        /// Get random rarity based on weights
+        /// </summary>
+        private CardRarity GetRandomRarity()
+        {
+            float total = commonChance + uncommonChance + rareChance + epicChance + legendaryChance;
+            float roll = UnityEngine.Random.Range(0f, total);
+            
+            if (roll < legendaryChance)
+                return CardRarity.Legendary;
+            roll -= legendaryChance;
+            
+            if (roll < epicChance)
+                return CardRarity.Epic;
+            roll -= epicChance;
+            
+            if (roll < rareChance)
+                return CardRarity.Rare;
+            roll -= rareChance;
+            
+            if (roll < uncommonChance)
+                return CardRarity.Uncommon;
+            
+            return CardRarity.Common;
+        }
+        
+        /// <summary>
+        /// Get reward config for a rarity
+        /// </summary>
+        private CardRewardConfig GetConfigForRarity(CardRarity rarity)
+        {
+            CardRewardConfig config = rewardConfigs.Find(c => c.rarity == rarity);
+            return config ?? rewardConfigs[0];
+        }
+        
+        // ═══════════════════════════════════════════
+        // CARD PICKING
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Pick a card (free pick)
+        /// </summary>
+        public CardData PickCard(int cardIndex)
+        {
+            if (!cardsReady)
+            {
+                if (showDebugInfo)
+                    Debug.Log("[CardManager] Cards not ready!");
+                return null;
+            }
+            
+            if (picksRemaining <= 0)
+            {
+                if (showDebugInfo)
+                    Debug.Log("[CardManager] No picks remaining!");
+                return null;
+            }
+            
+            if (cardIndex < 0 || cardIndex >= currentCards.Count)
+            {
+                if (showDebugInfo)
+                    Debug.Log("[CardManager] Invalid card index!");
+                return null;
+            }
+            
+            CardData card = currentCards[cardIndex];
+            
+            if (card.isRevealed)
+            {
+                if (showDebugInfo)
+                    Debug.Log("[CardManager] Card already revealed!");
+                return null;
+            }
+            
+            // Reveal and grant reward
+            card.isRevealed = true;
+            currentCards[cardIndex] = card;
+            picksRemaining--;
+            
+            GrantCardReward(card);
+            OnCardPicked?.Invoke(card);
+            
+            if (showDebugInfo)
+                Debug.Log($"[CardManager] Picked card: {card.GetDescription()}");
+            
+            // Check if all picks used
+            if (picksRemaining <= 0)
+            {
+                CheckAllPicksUsed();
+            }
+            
+            return card;
+        }
+        
+        /// <summary>
+        /// Pick additional card with ad
+        /// </summary>
+        public CardData PickCardWithAd(int cardIndex)
+        {
+            if (!cardsReady) return null;
+            
+            // This would be called after ad completion
+            // Temporarily add a pick
+            picksRemaining++;
+            return PickCard(cardIndex);
+        }
+        
+        /// <summary>
+        /// Grant the reward from a card
+        /// </summary>
+        private void GrantCardReward(CardData card)
+        {
+            switch (card.rewardType)
+            {
+                case CardRewardType.Coins:
+                    CurrencyManager.Instance?.AddCoins(card.coinAmount);
+                    break;
+                    
+                case CardRewardType.Diamonds:
+                    CurrencyManager.Instance?.AddDiamonds(card.diamondAmount);
+                    break;
+                    
+                case CardRewardType.DiamondsAndCoins:
+                    CurrencyManager.Instance?.AddCoins(card.coinAmount);
+                    CurrencyManager.Instance?.AddDiamonds(card.diamondAmount);
+                    break;
+                    
+                case CardRewardType.Ability:
+                    AbilityManager.Instance?.AddUses(card.abilityType, card.abilityAmount);
+                    break;
+                    
+                case CardRewardType.Skin:
+                    // Grant skin through SpaceshipSpawner or separate skin manager
+                    break;
+            }
+        }
+        
+        /// <summary>
+        /// Check if all picks are used and reset
+        /// </summary>
+        private void CheckAllPicksUsed()
+        {
+            // Could offer ad for extra pick here
+            // For now, just allow closing
+        }
+        
+        /// <summary>
+        /// Close card selection and reset progress
+        /// </summary>
+        public void CloseCardSelection()
+        {
+            currentProgress = 0f;
+            currentCards.Clear();
+            picksRemaining = 0;
+            cardsReady = false;
+            
+            SaveData();
+            OnAllCardsPicked?.Invoke();
+            
+            if (showDebugInfo)
+                Debug.Log("[CardManager] Card selection closed, progress reset");
+        }
+        
+        // ═══════════════════════════════════════════
+        // SAVE/LOAD
+        // ═══════════════════════════════════════════
+        
+        private void LoadData()
+        {
+            currentProgress = PlayerPrefs.GetFloat("Card_Progress", 0f);
+            cardsReady = PlayerPrefs.GetInt("Card_Ready", 0) == 1;
+            picksRemaining = PlayerPrefs.GetInt("Card_Picks", 0);
+            
+            // Load saved cards if ready
+            if (cardsReady)
+            {
+                int cardCount = PlayerPrefs.GetInt("Card_Count", 0);
+                currentCards.Clear();
+                
+                for (int i = 0; i < cardCount; i++)
+                {
+                    string json = PlayerPrefs.GetString($"Card_{i}", "");
+                    if (!string.IsNullOrEmpty(json))
+                    {
+                        CardData card = JsonUtility.FromJson<CardData>(json);
+                        currentCards.Add(card);
+                    }
+                }
+            }
+        }
+        
+        private void SaveData()
+        {
+            PlayerPrefs.SetFloat("Card_Progress", currentProgress);
+            PlayerPrefs.SetInt("Card_Ready", cardsReady ? 1 : 0);
+            PlayerPrefs.SetInt("Card_Picks", picksRemaining);
+            
+            // Save cards
+            PlayerPrefs.SetInt("Card_Count", currentCards.Count);
+            for (int i = 0; i < currentCards.Count; i++)
+            {
+                string json = JsonUtility.ToJson(currentCards[i]);
+                PlayerPrefs.SetString($"Card_{i}", json);
+            }
+            
+            PlayerPrefs.Save();
+        }
+        
+        /// <summary>
+        /// Reset card progress (for testing)
+        /// </summary>
+        [ContextMenu("Reset Card Progress")]
+        public void ResetCardProgress()
+        {
+            currentProgress = 0f;
+            currentCards.Clear();
+            picksRemaining = 0;
+            cardsReady = false;
+            SaveData();
+            Debug.Log("[CardManager] Card progress reset");
+        }
+        
+        /// <summary>
+        /// Fill progress (for testing)
+        /// </summary>
+        [ContextMenu("Fill Card Progress")]
+        public void FillCardProgress()
+        {
+            AddProgress(100f);
+        }
+    }
+    
+    // ═══════════════════════════════════════════
+    // CARD DATA STRUCTURES
+    // ═══════════════════════════════════════════
+    
+    /// <summary>
+    /// Types of card rewards
+    /// </summary>
+    public enum CardRewardType
+    {
+        Coins,
+        Diamonds,
+        DiamondsAndCoins,
+        Ability,
+        Skin
+    }
+    
+    /// <summary>
+    /// Data for a single card
+    /// </summary>
+    [Serializable]
+    public struct CardData
+    {
+        public CardRarity rarity;
+        public CardRewardType rewardType;
+        public int coinAmount;
+        public int diamondAmount;
+        public AbilityType abilityType;
+        public int abilityAmount;
+        public string skinId;
+        public bool isRevealed;
+        
+        /// <summary>
+        /// Get description of this card
+        /// </summary>
+        public string GetDescription()
+        {
+            return rewardType switch
+            {
+                CardRewardType.Coins => $"{coinAmount} Coins",
+                CardRewardType.Diamonds => $"{diamondAmount} Diamonds",
+                CardRewardType.DiamondsAndCoins => $"{coinAmount} Coins + {diamondAmount} Diamonds",
+                CardRewardType.Ability => $"{abilityType} x{abilityAmount}",
+                CardRewardType.Skin => "Ship Skin",
+                _ => "Unknown"
+            };
+        }
+        
+        /// <summary>
+        /// Get color for this card's rarity
+        /// </summary>
+        public Color GetRarityColor()
+        {
+            return rarity switch
+            {
+                CardRarity.Common => new Color(0.7f, 0.7f, 0.7f),
+                CardRarity.Uncommon => new Color(0.2f, 0.8f, 0.2f),
+                CardRarity.Rare => new Color(0.2f, 0.4f, 1f),
+                CardRarity.Epic => new Color(0.6f, 0.2f, 0.8f),
+                CardRarity.Legendary => new Color(1f, 0.8f, 0f),
+                _ => Color.white
+            };
+        }
+    }
+    
+    /// <summary>
+    /// Configuration for card rewards by rarity
+    /// </summary>
+    [Serializable]
+    public class CardRewardConfig
+    {
+        public CardRarity rarity;
+        public int minCoins;
+        public int maxCoins;
+        public int minDiamonds;
+        public int maxDiamonds;
+        public bool canContainSkin;
+        public bool canContainAbility;
+    }
+}
+2️⃣4️⃣ ChestManager.cs (Economy folder)
+csharp
+
+// Location: Assets/Scripts/Economy/ChestManager.cs
+using UnityEngine;
+using System;
+using System.Collections.Generic;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Manages chest purchasing and opening
+    /// </summary>
+    public class ChestManager : MonoBehaviour
+    {
+        // ═══════════════════════════════════════════
+        // SINGLETON
+        // ═══════════════════════════════════════════
+        
+        public static ChestManager Instance { get; private set; }
+        
+        // ═══════════════════════════════════════════
+        // SERIALIZED FIELDS
+        // ═══════════════════════════════════════════
+        
+        [Header("═══ CHEST CONFIGURATIONS ═══")]
+        [SerializeField] private List<ChestConfig> chestConfigs;
+        
+        [Header("═══ DEBUG ═══")]
+        [SerializeField] private bool showDebugInfo = false;
+        
+        // ═══════════════════════════════════════════
+        // EVENTS
+        // ═══════════════════════════════════════════
+        
+        public event Action<ChestType, List<CardData>> OnChestOpened;
+        public event Action<ChestType> OnChestPurchased;
+        
+        // ═══════════════════════════════════════════
+        // UNITY LIFECYCLE
+        // ═══════════════════════════════════════════
+        
+        private void Awake()
+        {
+            if (Instance == null)
+            {
+                Instance = this;
+                DontDestroyOnLoad(gameObject);
+                InitializeChestConfigs();
+            }
+            else
+            {
+                Destroy(gameObject);
+            }
+        }
+        
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
+        
+        // ═══════════════════════════════════════════
+        // INITIALIZATION
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Initialize default chest configs
+        /// </summary>
+        private void InitializeChestConfigs()
+        {
+            if (chestConfigs == null || chestConfigs.Count == 0)
+            {
+                chestConfigs = new List<ChestConfig>
+                {
+                    new ChestConfig
+                    {
+                        chestType = ChestType.Bronze,
+                        costCoins = 250,
+                        costDiamonds = 0,
+                        cardCount = 3,
+                        guaranteedRarity = CardRarity.Common,
+                        commonChance = 70f,
+                        uncommonChance = 25f,
+                        rareChance = 5f,
+                        epicChance = 0f,
+                        legendaryChance = 0f
+                    },
+                    new ChestConfig
+                    {
+                        chestType = ChestType.Silver,
+                        costCoins = 0,
+                        costDiamonds = 60,
+                        cardCount = 4,
+                        guaranteedRarity = CardRarity.Rare,
+                        commonChance = 40f,
+                        uncommonChance = 35f,
+                        rareChance = 20f,
+                        epicChance = 5f,
+                        legendaryChance = 0f
+                    },
+                    new ChestConfig
+                    {
+                        chestType = ChestType.Gold,
+                        costCoins = 0,
+                        costDiamonds = 180,
+                        cardCount = 5,
+                        guaranteedRarity = CardRarity.Epic,
+                        commonChance = 20f,
+                        uncommonChance = 30f,
+                        rareChance = 30f,
+                        epicChance = 18f,
+                        legendaryChance = 2f
+                    },
+                    new ChestConfig
+                    {
+                        chestType = ChestType.Legendary,
+                        costCoins = 0,
+                        costDiamonds = 600,
+                        cardCount = 6,
+                        guaranteedRarity = CardRarity.Legendary,
+                        commonChance = 10f,
+                        uncommonChance = 20f,
+                        rareChance = 30f,
+                        epicChance = 30f,
+                        legendaryChance = 10f
+                    }
+                };
+            }
+        }
+        
+        // ═══════════════════════════════════════════
+        // CHEST QUERIES
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Get configuration for a chest type
+        /// </summary>
+        public ChestConfig GetChestConfig(ChestType type)
+        {
+            return chestConfigs.Find(c => c.chestType == type);
+        }
+        
+        /// <summary>
+        /// Get cost for a chest type
+        /// </summary>
+        public (int coins, int diamonds) GetChestCost(ChestType type)
+        {
+            ChestConfig config = GetChestConfig(type);
+            if (config == null) return (0, 0);
+            
+            return (config.costCoins, config.costDiamonds);
+        }
+        
+        /// <summary>
+        /// Check if player can afford chest with coins
+        /// </summary>
+        public bool CanAffordWithCoins(ChestType type)
+        {
+            ChestConfig config = GetChestConfig(type);
+            if (config == null || config.costCoins <= 0) return false;
+            
+            return CurrencyManager.Instance?.HasCoins(config.costCoins) ?? false;
+        }
+        
+        /// <summary>
+        /// Check if player can afford chest with diamonds
+        /// </summary>
+        public bool CanAffordWithDiamonds(ChestType type)
+        {
+            ChestConfig config = GetChestConfig(type);
+            if (config == null || config.costDiamonds <= 0) return false;
+            
+            return CurrencyManager.Instance?.HasDiamonds(config.costDiamonds) ?? false;
+        }
+        
+        // ═══════════════════════════════════════════
+        // CHEST PURCHASING
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Purchase chest with coins
+        /// </summary>
+        public bool PurchaseWithCoins(ChestType type)
+        {
+            ChestConfig config = GetChestConfig(type);
+            if (config == null || config.costCoins <= 0)
+            {
+                if (showDebugInfo)
+                    Debug.Log($"[ChestManager] {type} chest cannot be purchased with coins");
+                return false;
+            }
+            
+            if (!CurrencyManager.Instance.SpendCoins(config.costCoins))
+            {
+                if (showDebugInfo)
+                    Debug.Log($"[ChestManager] Not enough coins for {type} chest");
+                return false;
+            }
+            
+            OnChestPurchased?.Invoke(type);
+            OpenChest(type);
+            
+            return true;
+        }
+        
+        /// <summary>
+        /// Purchase chest with diamonds
+        /// </summary>
+        public bool PurchaseWithDiamonds(ChestType type)
+        {
+            ChestConfig config = GetChestConfig(type);
+            if (config == null || config.costDiamonds <= 0)
+            {
+                if (showDebugInfo)
+                    Debug.Log($"[ChestManager] {type} chest cannot be purchased with diamonds");
+                return false;
+            }
+            
+            if (!CurrencyManager.Instance.SpendDiamonds(config.costDiamonds))
+            {
+                if (showDebugInfo)
+                    Debug.Log($"[ChestManager] Not enough diamonds for {type} chest");
+                return false;
+            }
+            
+            OnChestPurchased?.Invoke(type);
+            OpenChest(type);
+            
+            return true;
+        }
+        
+        // ═══════════════════════════════════════════
+        // CHEST OPENING
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Open a chest and generate rewards
+        /// </summary>
+        public List<CardData> OpenChest(ChestType type)
+        {
+            ChestConfig config = GetChestConfig(type);
+            if (config == null)
+            {
+                Debug.LogError($"[ChestManager] No config found for {type} chest!");
+                return new List<CardData>();
+            }
+            
+            List<CardData> cards = GenerateChestCards(config);
+            
+            // Grant all rewards
+            foreach (CardData card in cards)
+            {
+                GrantCardReward(card);
+            }
+            
+            OnChestOpened?.Invoke(type, cards);
+            
+            if (showDebugInfo)
+            {
+                Debug.Log($"[ChestManager] Opened {type} chest with {cards.Count} cards:");
+                foreach (var card in cards)
+                {
+                    Debug.Log($"  - {card.rarity}: {card.GetDescription()}");
+                }
+            }
+            
+            return cards;
+        }
+        
+        /// <summary>
+        /// Generate cards for a chest
+        /// </summary>
+        private List<CardData> GenerateChestCards(ChestConfig config)
+        {
+            List<CardData> cards = new List<CardData>();
+            
+            // First card is guaranteed rarity
+            cards.Add(GenerateCard(config.guaranteedRarity, config));
+            
+            // Rest are random based on chances
+            for (int i = 1; i < config.cardCount; i++)
+            {
+                CardRarity rarity = GetRandomRarity(config);
+                cards.Add(GenerateCard(rarity, config));
+            }
+            
+            return cards;
+        }
+        
+        /// <summary>
+        /// Generate a single card
+        /// </summary>
+        private CardData GenerateCard(CardRarity rarity, ChestConfig config)
+        {
+            // Use card manager's generation logic
+            CardRewardConfig rewardConfig = GetRewardConfigForRarity(rarity);
+            
+            CardData card = new CardData
+            {
+                rarity = rarity,
+                isRevealed = true // Chest cards are auto-revealed
+            };
+            
+            // Determine reward type
+            float roll = UnityEngine.Random.value;
+            
+            if (rarity >= CardRarity.Epic && roll < 0.15f)
+            {
+                card.rewardType = CardRewardType.Skin;
+            }
+            else if (rarity >= CardRarity.Rare && roll < 0.25f)
+            {
+                card.rewardType = CardRewardType.Ability;
+                card.abilityType = (AbilityType)UnityEngine.Random.Range(0, 3);
+                card.abilityAmount = rarity >= CardRarity.Epic ? 2 : 1;
+            }
+            else if (rewardConfig.maxDiamonds > 0 && roll < 0.5f)
+            {
+                card.rewardType = CardRewardType.DiamondsAndCoins;
+                card.coinAmount = UnityEngine.Random.Range(rewardConfig.minCoins, rewardConfig.maxCoins + 1);
+                card.diamondAmount = UnityEngine.Random.Range(rewardConfig.minDiamonds, rewardConfig.maxDiamonds + 1);
+            }
+            else
+            {
+                card.rewardType = CardRewardType.Coins;
+                card.coinAmount = UnityEngine.Random.Range(rewardConfig.minCoins, rewardConfig.maxCoins + 1);
+            }
+            
+            return card;
+        }
+        
+        /// <summary>
+        /// Get random rarity based on chest config chances
+        /// </summary>
+        private CardRarity GetRandomRarity(ChestConfig config)
+        {
+            float total = config.commonChance + config.uncommonChance + config.rareChance +
+                          config.epicChance + config.legendaryChance;
+            float roll = UnityEngine.Random.Range(0f, total);
+            
+            if (roll < config.legendaryChance)
+                return CardRarity.Legendary;
+            roll -= config.legendaryChance;
+            
+            if (roll < config.epicChance)
+                return CardRarity.Epic;
+            roll -= config.epicChance;
+            
+            if (roll < config.rareChance)
+                return CardRarity.Rare;
+            roll -= config.rareChance;
+            
+            if (roll < config.uncommonChance)
+                return CardRarity.Uncommon;
+            
+            return CardRarity.Common;
+        }
+        
+        /// <summary>
+        /// Get reward config for a rarity
+        /// </summary>
+        private CardRewardConfig GetRewardConfigForRarity(CardRarity rarity)
+        {
+            // Default reward ranges
+            return rarity switch
+            {
+                CardRarity.Common => new CardRewardConfig { minCoins = 20, maxCoins = 50, minDiamonds = 0, maxDiamonds = 0 },
+                CardRarity.Uncommon => new CardRewardConfig { minCoins = 80, maxCoins = 150, minDiamonds = 1, maxDiamonds = 3 },
+                CardRarity.Rare => new CardRewardConfig { minCoins = 200, maxCoins = 400, minDiamonds = 5, maxDiamonds = 8 },
+                CardRarity.Epic => new CardRewardConfig { minCoins = 300, maxCoins = 600, minDiamonds = 15, maxDiamonds = 25 },
+                CardRarity.Legendary => new CardRewardConfig { minCoins = 500, maxCoins = 1000, minDiamonds = 50, maxDiamonds = 100 },
+                _ => new CardRewardConfig { minCoins = 20, maxCoins = 50, minDiamonds = 0, maxDiamonds = 0 }
+            };
+        }
+        
+        /// <summary>
+        /// Grant reward from a card
+        /// </summary>
+        private void GrantCardReward(CardData card)
+        {
+            switch (card.rewardType)
+            {
+                case CardRewardType.Coins:
+                    CurrencyManager.Instance?.AddCoins(card.coinAmount);
+                    break;
+                    
+                case CardRewardType.Diamonds:
+                    CurrencyManager.Instance?.AddDiamonds(card.diamondAmount);
+                    break;
+                    
+                case CardRewardType.DiamondsAndCoins:
+                    CurrencyManager.Instance?.AddCoins(card.coinAmount);
+                    CurrencyManager.Instance?.AddDiamonds(card.diamondAmount);
+                    break;
+                    
+                case CardRewardType.Ability:
+                    AbilityManager.Instance?.AddUses(card.abilityType, card.abilityAmount);
+                    break;
+                    
+                case CardRewardType.Skin:
+                    // Grant skin
+                    break;
+            }
+        }
+    }
+    
+    // ═══════════════════════════════════════════
+    // CHEST DATA STRUCTURES
+    // ═══════════════════════════════════════════
+    
+    /// <summary>
+    /// Configuration for a chest type
+    /// </summary>
+    [Serializable]
+    public class ChestConfig
+    {
+        public ChestType chestType;
+        public int costCoins;
+        public int costDiamonds;
+        public int cardCount;
+        public CardRarity guaranteedRarity;
+        
+        [Header("Rarity Chances (%)")]
+        public float commonChance;
+        public float uncommonChance;
+        public float rareChance;
+        public float epicChance;
+        public float legendaryChance;
+        
+        public Sprite chestIcon;
+        public Sprite chestOpenIcon;
+    }
+}
+2️⃣5️⃣ ShopManager.cs (Economy folder)
+csharp
+
+// Location: Assets/Scripts/Economy/ShopManager.cs
+using UnityEngine;
+using System;
+using System.Collections.Generic;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Manages the in-game shop for purchasing items
+    /// </summary>
+    public class ShopManager : MonoBehaviour
+    {
+        // ═══════════════════════════════════════════
+        // SINGLETON
+        // ═══════════════════════════════════════════
+        
+        public static ShopManager Instance { get; private set; }
+        
+        // ═══════════════════════════════════════════
+        // SERIALIZED FIELDS
+        // ═══════════════════════════════════════════
+        
+        [Header("═══ SHOP ITEMS ═══")]
+        [SerializeField] private List<ShopItem> coinItems;
+        [SerializeField] private List<ShopItem> diamondItems;
+        [SerializeField] private List<IAPItem> iapItems;
+        
+        [Header("═══ CURRENCY EXCHANGE ═══")]
+        [SerializeField] private List<CurrencyExchange> currencyExchanges;
+        
+        [Header("═══ DEBUG ═══")]
+        [SerializeField] private bool showDebugInfo = false;
+        
+        // ═══════════════════════════════════════════
+        // EVENTS
+        // ═══════════════════════════════════════════
+        
+        public event Action<ShopItem> OnItemPurchased;
+        public event Action<IAPItem> OnIAPPurchased;
+        public event Action<string> OnPurchaseFailed;
+        
+        // ═══════════════════════════════════════════
+        // UNITY LIFECYCLE
+        // ═══════════════════════════════════════════
+        
+        private void Awake()
+        {
+            if (Instance == null)
+            {
+                Instance = this;
+                DontDestroyOnLoad(gameObject);
+                InitializeShopItems();
+            }
+            else
+            {
+                Destroy(gameObject);
+            }
+        }
+        
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
+        
+        // ═══════════════════════════════════════════
+        // INITIALIZATION
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Initialize default shop items
+        /// </summary>
+        private void InitializeShopItems()
+        {
+            // Coin shop items
+            if (coinItems == null || coinItems.Count == 0)
+            {
+                coinItems = new List<ShopItem>
+                {
+                    new ShopItem { itemId = "continue_level", itemType = ShopItemType.Continue, costCoins = 50 },
+                    new ShopItem { itemId = "ability_single", itemType = ShopItemType.AbilitySingle, costCoins = 40 },
+                    new ShopItem { itemId = "skin_common", itemType = ShopItemType.ShipSkin, costCoins = 400, rarity = CardRarity.Common },
+                    new ShopItem { itemId = "skin_rare", itemType = ShopItemType.ShipSkin, costCoins = 1000, rarity = CardRarity.Rare },
+                    new ShopItem { itemId = "skin_epic", itemType = ShopItemType.ShipSkin, costCoins = 2500, rarity = CardRarity.Epic },
+                    new ShopItem { itemId = "planet_theme", itemType = ShopItemType.PlanetTheme, costCoins = 600 },
+                    new ShopItem { itemId = "unlock_ability", itemType = ShopItemType.AbilityUnlock, costCoins = 1200 },
+                    new ShopItem { itemId = "chest_bronze", itemType = ShopItemType.Chest, costCoins = 250, chestType = ChestType.Bronze }
+                };
+            }
+            
+            // Diamond shop items
+            if (diamondItems == null || diamondItems.Count == 0)
+            {
+                diamondItems = new List<ShopItem>
+                {
+                    new ShopItem { itemId = "skin_common_d", itemType = ShopItemType.ShipSkin, costDiamonds = 40, rarity = CardRarity.Common },
+                    new ShopItem { itemId = "skin_rare_d", itemType = ShopItemType.ShipSkin, costDiamonds = 100, rarity = CardRarity.Rare },
+                    new ShopItem { itemId = "skin_epic_d", itemType = ShopItemType.ShipSkin, costDiamonds = 200, rarity = CardRarity.Epic },
+                    new ShopItem { itemId = "skin_legendary_d", itemType = ShopItemType.ShipSkin, costDiamonds = 600, rarity = CardRarity.Legendary },
+                    new ShopItem { itemId = "planet_theme_d", itemType = ShopItemType.PlanetTheme, costDiamonds = 60 },
+                    new ShopItem { itemId = "unlock_ability_d", itemType = ShopItemType.AbilityUnlock, costDiamonds = 120 },
+                    new ShopItem { itemId = "chest_silver", itemType = ShopItemType.Chest, costDiamonds = 60, chestType = ChestType.Silver },
+                    new ShopItem { itemId = "chest_gold", itemType = ShopItemType.Chest, costDiamonds = 180, chestType = ChestType.Gold },
+                    new ShopItem { itemId = "chest_legendary", itemType = ShopItemType.Chest, costDiamonds = 600, chestType = ChestType.Legendary }
+                };
+            }
+            
+            // Currency exchanges
+            if (currencyExchanges == null || currencyExchanges.Count == 0)
+            {
+                currencyExchanges = new List<CurrencyExchange>
+                {
+                    new CurrencyExchange { diamondCost = 30, coinReward = 500 },
+                    new CurrencyExchange { diamondCost = 80, coinReward = 1500 },
+                    new CurrencyExchange { diamondCost = 150, coinReward = 3000 }
+                };
+            }
+            
+            // IAP items
+            if (iapItems == null || iapItems.Count == 0)
+            {
+                iapItems = new List<IAPItem>
+                {
+                    new IAPItem { productId = "remove_ads", displayName = "Remove Ads", priceUSD = 2.99f, itemType = IAPItemType.RemoveAds },
+                    new IAPItem { productId = "diamonds_100", displayName = "100 Diamonds", priceUSD = 0.99f, itemType = IAPItemType.Diamonds, amount = 100 },
+                    new IAPItem { productId = "diamonds_300", displayName = "300 Diamonds", priceUSD = 2.49f, itemType = IAPItemType.Diamonds, amount = 300 },
+                    new IAPItem { productId = "diamonds_800", displayName = "800 Diamonds", priceUSD = 4.99f, itemType = IAPItemType.Diamonds, amount = 800 },
+                    new IAPItem { productId = "diamonds_2000", displayName = "2000 Diamonds", priceUSD = 9.99f, itemType = IAPItemType.Diamonds, amount = 2000 },
+                    new IAPItem { productId = "starter_pack", displayName = "Starter Pack", priceUSD = 4.99f, itemType = IAPItemType.StarterPack }
+                };
+            }
+        }
+        
+        // ═══════════════════════════════════════════
+        // SHOP QUERIES
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Get all coin shop items
+        /// </summary>
+        public List<ShopItem> GetCoinItems()
+        {
+            return new List<ShopItem>(coinItems);
+        }
+        
+        /// <summary>
+        /// Get all diamond shop items
+        /// </summary>
+        public List<ShopItem> GetDiamondItems()
+        {
+            return new List<ShopItem>(diamondItems);
+        }
+        
+        /// <summary>
+        /// Get all IAP items
+        /// </summary>
+        public List<IAPItem> GetIAPItems()
+        {
+            return new List<IAPItem>(iapItems);
+        }
+        
+        /// <summary>
+        /// Get currency exchange options
+        /// </summary>
+        public List<CurrencyExchange> GetCurrencyExchanges()
+        {
+            return new List<CurrencyExchange>(currencyExchanges);
+        }
+        
+        /// <summary>
+        /// Get shop item by ID
+        /// </summary>
+        public ShopItem GetItemById(string itemId)
+        {
+            ShopItem item = coinItems.Find(i => i.itemId == itemId);
+            if (item == null)
+            {
+                item = diamondItems.Find(i => i.itemId == itemId);
+            }
+            return item;
+        }
+        
+        // ═══════════════════════════════════════════
+        // PURCHASING
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Purchase item with coins
+        /// </summary>
+        public bool PurchaseWithCoins(string itemId)
+        {
+            ShopItem item = GetItemById(itemId);
+            if (item == null)
+            {
+                OnPurchaseFailed?.Invoke("Item not found");
+                return false;
+            }
+            
+            if (item.costCoins <= 0)
+            {
+                OnPurchaseFailed?.Invoke("Item cannot be purchased with coins");
+                return false;
+            }
+            
+            if (!CurrencyManager.Instance.SpendCoins(item.costCoins))
+            {
+                OnPurchaseFailed?.Invoke("Not enough coins");
+                return false;
+            }
+            
+            GrantItem(item);
+            OnItemPurchased?.Invoke(item);
+            
+            if (showDebugInfo)
+                Debug.Log($"[ShopManager] Purchased {itemId} for {item.costCoins} coins");
+            
+            return true;
+        }
+        
+        /// <summary>
+        /// Purchase item with diamonds
+        /// </summary>
+        public bool PurchaseWithDiamonds(string itemId)
+        {
+            ShopItem item = GetItemById(itemId);
+            if (item == null)
+            {
+                OnPurchaseFailed?.Invoke("Item not found");
+                return false;
+            }
+            
+            if (item.costDiamonds <= 0)
+            {
+                OnPurchaseFailed?.Invoke("Item cannot be purchased with diamonds");
+                return false;
+            }
+            
+            if (!CurrencyManager.Instance.SpendDiamonds(item.costDiamonds))
+            {
+                OnPurchaseFailed?.Invoke("Not enough diamonds");
+                return false;
+            }
+            
+            GrantItem(item);
+            OnItemPurchased?.Invoke(item);
+            
+            if (showDebugInfo)
+                Debug.Log($"[ShopManager] Purchased {itemId} for {item.costDiamonds} diamonds");
+            
+            return true;
+        }
+        
+        /// <summary>
+        /// Exchange diamonds for coins
+        /// </summary>
+        public bool ExchangeDiamondsForCoins(int exchangeIndex)
+        {
+            if (exchangeIndex < 0 || exchangeIndex >= currencyExchanges.Count)
+            {
+                OnPurchaseFailed?.Invoke("Invalid exchange");
+                return false;
+            }
+            
+            CurrencyExchange exchange = currencyExchanges[exchangeIndex];
+            
+            if (!CurrencyManager.Instance.SpendDiamonds(exchange.diamondCost))
+            {
+                OnPurchaseFailed?.Invoke("Not enough diamonds");
+                return false;
+            }
+            
+            CurrencyManager.Instance.AddCoins(exchange.coinReward);
+            
+            if (showDebugInfo)
+                Debug.Log($"[ShopManager] Exchanged {exchange.diamondCost} diamonds for {exchange.coinReward} coins");
+            
+            return true;
+        }
+        
+        /// <summary>
+        /// Grant purchased item to player
+        /// </summary>
+        private void GrantItem(ShopItem item)
+        {
+            switch (item.itemType)
+            {
+                case ShopItemType.Continue:
+                    // Handled by gameplay
+                    break;
+                    
+                case ShopItemType.AbilitySingle:
+                    // Grant one use of random ability
+                    AbilityType ability = (AbilityType)UnityEngine.Random.Range(0, 3);
+                    AbilityManager.Instance?.AddUses(ability, 1);
+                    break;
+                    
+                case ShopItemType.AbilityUnlock:
+                    // Unlock ability - would need to specify which one
+                    break;
+                    
+                case ShopItemType.ShipSkin:
+                    // Unlock skin
+                    if (!string.IsNullOrEmpty(item.skinId))
+                    {
+                        PlayerPrefs.SetInt($"Skin_{item.skinId}_Unlocked", 1);
+                        PlayerPrefs.Save();
+                    }
+                    break;
+                    
+                case ShopItemType.PlanetTheme:
+                    // Unlock planet theme
+                    break;
+                    
+                case ShopItemType.Chest:
+                    ChestManager.Instance?.OpenChest(item.chestType);
+                    break;
+            }
+        }
+        
+        // ═══════════════════════════════════════════
+        // IAP HANDLING
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Initiate IAP purchase
+        /// </summary>
+        public void InitiateIAP(string productId)
+        {
+            // In real implementation, this would use Unity IAP
+            // For now, simulate success for testing
+            
+            if (showDebugInfo)
+                Debug.Log($"[ShopManager] Initiating IAP: {productId}");
+            
+            #if UNITY_EDITOR
+            // Simulate purchase in editor
+            SimulateIAPPurchase(productId);
+            #endif
+        }
+        
+        /// <summary>
+        /// Handle successful IAP purchase
+        /// </summary>
+        public void OnIAPSuccess(string productId)
+        {
+            IAPItem item = iapItems.Find(i => i.productId == productId);
+            if (item == null)
+            {
+                Debug.LogError($"[ShopManager] Unknown IAP product: {productId}");
+                return;
+            }
+            
+            GrantIAPItem(item);
+            OnIAPPurchased?.Invoke(item);
+            
+            if (showDebugInfo)
+                Debug.Log($"[ShopManager] IAP granted: {productId}");
+        }
+        
+        /// <summary>
+        /// Grant IAP item
+        /// </summary>
+        private void GrantIAPItem(IAPItem item)
+        {
+            switch (item.itemType)
+            {
+                case IAPItemType.RemoveAds:
+                    PlayerPrefs.SetInt("AdsRemoved", 1);
+                    PlayerPrefs.Save();
+                    break;
+                    
+                case IAPItemType.Diamonds:
+                    CurrencyManager.Instance?.AddDiamonds(item.amount);
+                    break;
+                    
+                case IAPItemType.Coins:
+                    CurrencyManager.Instance?.AddCoins(item.amount);
+                    break;
+                    
+                case IAPItemType.StarterPack:
+                    // Starter pack contents
+                    PlayerPrefs.SetInt("AdsRemoved", 1);
+                    CurrencyManager.Instance?.AddDiamonds(500);
+                    // Unlock 2 skins
+                    break;
+            }
+        }
+        
+        /// <summary>
+        /// Simulate IAP for editor testing
+        /// </summary>
+        private void SimulateIAPPurchase(string productId)
+        {
+            OnIAPSuccess(productId);
+        }
+        
+        /// <summary>
+        /// Check if ads are removed
+        /// </summary>
+        public bool AreAdsRemoved()
+        {
+            return PlayerPrefs.GetInt("AdsRemoved", 0) == 1;
+        }
+    }
+    
+    // ═══════════════════════════════════════════
+    // SHOP DATA STRUCTURES
+    // ═══════════════════════════════════════════
+    
+    public enum ShopItemType
+    {
+        Continue,
+        AbilitySingle,
+        AbilityUnlock,
+        ShipSkin,
+        PlanetTheme,
+        Chest
+    }
+    
+    public enum IAPItemType
+    {
+        RemoveAds,
+        Diamonds,
+        Coins,
+        StarterPack,
+        PremiumSkin
+    }
+    
+    [Serializable]
+    public class ShopItem
+    {
+        public string itemId;
+        public string displayName;
+        public ShopItemType itemType;
+        public int costCoins;
+        public int costDiamonds;
+        public CardRarity rarity;
+        public ChestType chestType;
+        public AbilityType abilityType;
+        public string skinId;
+        public Sprite icon;
+    }
+    
+    [Serializable]
+    public class IAPItem
+    {
+        public string productId;
+        public string displayName;
+        public float priceUSD;
+        public IAPItemType itemType;
+        public int amount;
+        public Sprite icon;
+    }
+    
+    [Serializable]
+    public class CurrencyExchange
+    {
+        public int diamondCost;
+        public int coinReward;
+    }
+}
+2️⃣6️⃣ TutorialManager.cs (Core folder)
+csharp
+
+// Location: Assets/Scripts/Core/TutorialManager.cs
+using UnityEngine;
+using System;
+using System.Collections;
+using System.Collections.Generic;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Manages the in-game tutorial system
+    /// Shows step-by-step tips for first-time players
+    /// </summary>
+    public class TutorialManager : MonoBehaviour
+    {
+        // ═══════════════════════════════════════════
+        // SINGLETON
+        // ═══════════════════════════════════════════
+        
+        public static TutorialManager Instance { get; private set; }
+        
+        // ═══════════════════════════════════════════
+        // SERIALIZED FIELDS
+        // ═══════════════════════════════════════════
+        
+        [Header("═══ TUTORIAL STEPS ═══")]
+        [SerializeField] private List<TutorialStep> tutorialSteps;
+        
+        [Header("═══ SETTINGS ═══")]
+        [SerializeField] private float delayBetweenSteps = 0.5f;
+        [SerializeField] private bool pauseGameDuringTutorial = true;
+        
+        [Header("═══ DEBUG ═══")]
+        [SerializeField] private bool showDebugInfo = false;
+        [SerializeField] private bool forceShowTutorial = false;
+        
+        // ═══════════════════════════════════════════
+        // PRIVATE FIELDS
+        // ═══════════════════════════════════════════
+        
+        private int currentStepIndex = -1;
+        private bool isTutorialActive = false;
+        private bool tutorialCompleted = false;
+        
+        // ═══════════════════════════════════════════
+        // EVENTS
+        // ═══════════════════════════════════════════
+        
+        public event Action<TutorialStep> OnStepStarted;
+        public event Action<TutorialStep> OnStepCompleted;
+        public event Action OnTutorialStarted;
+        public event Action OnTutorialCompleted;
+        public event Action OnTutorialSkipped;
+        
+        // ═══════════════════════════════════════════
+        // PROPERTIES
+        // ═══════════════════════════════════════════
+        
+        public bool IsTutorialActive => isTutorialActive;
+        public bool IsTutorialCompleted => tutorialCompleted;
+        public int CurrentStepIndex => currentStepIndex;
+        public TutorialStep CurrentStep => GetCurrentStep();
+        
+        // ═══════════════════════════════════════════
+        // UNITY LIFECYCLE
+        // ═══════════════════════════════════════════
+        
+        private void Awake()
+        {
+            if (Instance == null)
+            {
+                Instance = this;
+                DontDestroyOnLoad(gameObject);
+                InitializeTutorialSteps();
+                LoadTutorialState();
+            }
+            else
+            {
+                Destroy(gameObject);
+            }
+        }
+        
+        private void Start()
+        {
+            // Subscribe to events
+            GameEvents.OnLevelStarted += HandleLevelStarted;
+        }
+        
+        private void OnDestroy()
+        {
+            GameEvents.OnLevelStarted -= HandleLevelStarted;
+            
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
+        
+        // ═══════════════════════════════════════════
+        // INITIALIZATION
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Initialize default tutorial steps
+        /// </summary>
+        private void InitializeTutorialSteps()
+        {
+            if (tutorialSteps == null || tutorialSteps.Count == 0)
+            {
+                tutorialSteps = new List<TutorialStep>
+                {
+                    new TutorialStep
+                    {
+                        stepId = 1,
+                        title = "Your Planet",
+                        message = "This is your planet! It produces spaceships over time.",
+                        highlightType = TutorialHighlight.PlayerPlanet,
+                        requiresAction = false
+                    },
+                    new TutorialStep
+                    {
+                        stepId = 2,
+                        title = "Ship Count",
+                        message = "The number shows how many spaceships you have!",
+                        highlightType = TutorialHighlight.ShipCount,
+                        requiresAction = false
+                    },
+                    new TutorialStep
+                    {
+                        stepId = 3,
+                        title = "Attack!",
+                        message = "Drag from your planet to attack enemies or capture neutral planets!",
+                        highlightType = TutorialHighlight.DragArrow,
+                        requiresAction = true,
+                        requiredAction = TutorialAction.DragToAttack
+                    },
+                    new TutorialStep
+                    {
+                        stepId = 4,
+                        title = "Stop Sending",
+                        message = "Tap your planet to stop sending ships!",
+                        highlightType = TutorialHighlight.PlayerPlanet,
+                        requiresAction = true,
+                        requiredAction = TutorialAction.TapToStop
+                    },
+                    new TutorialStep
+                    {
+                        stepId = 5,
+                        title = "Win Condition",
+                        message = "Capture all enemy planets to win!",
+                        highlightType = TutorialHighlight.EnemyPlanets,
+                        requiresAction = false
+                    },
+                    new TutorialStep
+                    {
+                        stepId = 6,
+                        title = "Good Luck!",
+                        message = "Good luck, Commander! Conquer the galaxy!",
+                        highlightType = TutorialHighlight.None,
+                        requiresAction = false
+                    }
+                };
+            }
+        }
+        
+        /// <summary>
+        /// Load tutorial completion state
+        /// </summary>
+        private void LoadTutorialState()
+        {
+            tutorialCompleted = PlayerPrefs.GetInt("TutorialCompleted", 0) == 1;
+        }
+        
+        // ═══════════════════════════════════════════
+        // TUTORIAL CONTROL
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Start the tutorial
+        /// </summary>
+        public void StartTutorial()
+        {
+            if (tutorialCompleted && !forceShowTutorial)
+            {
+                if (showDebugInfo)
+                    Debug.Log("[TutorialManager] Tutorial already completed");
+                return;
+            }
+            
+            isTutorialActive = true;
+            currentStepIndex = -1;
+            
+            if (pauseGameDuringTutorial)
+            {
+                Time.timeScale = 0f;
+            }
+            
+            OnTutorialStarted?.Invoke();
+            
+            // Start first step
+            NextStep();
+            
+            if (showDebugInfo)
+                Debug.Log("[TutorialManager] Tutorial started");
+        }
+        
+        /// <summary>
+        /// Move to next tutorial step
+        /// </summary>
+        public void NextStep()
+        {
+            if (!isTutorialActive) return;
+            
+            // Complete current step
+            if (currentStepIndex >= 0 && currentStepIndex < tutorialSteps.Count)
+            {
+                OnStepCompleted?.Invoke(tutorialSteps[currentStepIndex]);
+            }
+            
+            currentStepIndex++;
+            
+            // Check if tutorial is complete
+            if (currentStepIndex >= tutorialSteps.Count)
+            {
+                CompleteTutorial();
+                return;
+            }
+            
+            // Start new step
+            TutorialStep step = tutorialSteps[currentStepIndex];
+            OnStepStarted?.Invoke(step);
+            GameEvents.TriggerShowTutorial(step.stepId);
+            
+            if (showDebugInfo)
+                Debug.Log($"[TutorialManager] Step {step.stepId}: {step.title}");
+        }
+        
+        /// <summary>
+        /// Skip the entire tutorial
+        /// </summary>
+        public void SkipTutorial()
+        {
+            if (!isTutorialActive) return;
+            
+            isTutorialActive = false;
+            currentStepIndex = -1;
+            
+            if (pauseGameDuringTutorial)
+            {
+                Time.timeScale = 1f;
+            }
+            
+            // Mark as completed
+            tutorialCompleted = true;
+            PlayerPrefs.SetInt("TutorialCompleted", 1);
+            PlayerPrefs.Save();
+            
+            OnTutorialSkipped?.Invoke();
+            
+            if (showDebugInfo)
+                Debug.Log("[TutorialManager] Tutorial skipped");
+        }
+        
+        /// <summary>
+        /// Complete the tutorial
+        /// </summary>
+        private void CompleteTutorial()
+        {
+            isTutorialActive = false;
+            tutorialCompleted = true;
+            currentStepIndex = -1;
+            
+            if (pauseGameDuringTutorial)
+            {
+                Time.timeScale = 1f;
+            }
+            
+            // Save completion
+            PlayerPrefs.SetInt("TutorialCompleted", 1);
+            PlayerPrefs.Save();
+            
+            OnTutorialCompleted?.Invoke();
+            
+            if (showDebugInfo)
+                Debug.Log("[TutorialManager] Tutorial completed!");
+        }
+        
+        // ═══════════════════════════════════════════
+        // ACTION COMPLETION
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Report that a tutorial action was completed
+        /// </summary>
+        public void ReportAction(TutorialAction action)
+        {
+            if (!isTutorialActive) return;
+            
+            TutorialStep currentStep = GetCurrentStep();
+            if (currentStep == null) return;
+            
+            if (currentStep.requiresAction && currentStep.requiredAction == action)
+            {
+                if (showDebugInfo)
+                    Debug.Log($"[TutorialManager] Action completed: {action}");
+                
+                // Small delay before next step
+                StartCoroutine(DelayedNextStep());
+            }
+        }
+        
+        private IEnumerator DelayedNextStep()
+        {
+            yield return new WaitForSecondsRealtime(delayBetweenSteps);
+            NextStep();
+        }
+        
+        // ═══════════════════════════════════════════
+        // QUERIES
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Get current tutorial step
+        /// </summary>
+        private TutorialStep GetCurrentStep()
+        {
+            if (currentStepIndex < 0 || currentStepIndex >= tutorialSteps.Count)
+                return null;
+            
+            return tutorialSteps[currentStepIndex];
+        }
+        
+        /// <summary>
+        /// Check if tutorial should be shown
+        /// </summary>
+        public bool ShouldShowTutorial()
+        {
+            if (forceShowTutorial) return true;
+            return !tutorialCompleted;
+        }
+        
+        /// <summary>
+        /// Get all tutorial steps
+        /// </summary>
+        public List<TutorialStep> GetAllSteps()
+        {
+            return new List<TutorialStep>(tutorialSteps);
+        }
+        
+        // ═══════════════════════════════════════════
+        // EVENT HANDLERS
+        // ═══════════════════════════════════════════
+        
+        private void HandleLevelStarted(int levelNumber)
+        {
+            // Start tutorial on level 1 if not completed
+            if (levelNumber == 1 && ShouldShowTutorial())
+            {
+                // Small delay to let level initialize
+                StartCoroutine(StartTutorialDelayed());
+            }
+        }
+        
+        private IEnumerator StartTutorialDelayed()
+        {
+            yield return new WaitForSeconds(0.5f);
+            StartTutorial();
+        }
+        
+        // ═══════════════════════════════════════════
+        // DEBUG
+        // ═══════════════════════════════════════════
+        
+        [ContextMenu("Reset Tutorial")]
+        public void ResetTutorial()
+        {
+            tutorialCompleted = false;
+            PlayerPrefs.SetInt("TutorialCompleted", 0);
+            PlayerPrefs.Save();
+            Debug.Log("[TutorialManager] Tutorial reset");
+        }
+        
+        [ContextMenu("Force Start Tutorial")]
+        public void ForceStartTutorial()
+        {
+            forceShowTutorial = true;
+            tutorialCompleted = false;
+            StartTutorial();
+        }
+    }
+    
+    // ═══════════════════════════════════════════
+    // TUTORIAL DATA STRUCTURES
+    // ═══════════════════════════════════════════
+    
+    public enum TutorialHighlight
+    {
+        None,
+        PlayerPlanet,
+        EnemyPlanets,
+        NeutralPlanets,
+        ShipCount,
+        DragArrow,
+        Abilities,
+        Currency
+    }
+    
+    public enum TutorialAction
+    {
+        None,
+        DragToAttack,
+        TapToStop,
+        UseAbility,
+        CapturePlanet
+    }
+    
+    [Serializable]
+    public class TutorialStep
+    {
+        public int stepId;
+        public string title;
+        [TextArea(2, 4)]
+        public string message;
+        public TutorialHighlight highlightType;
+        public bool requiresAction;
+        public TutorialAction requiredAction;
+        public Sprite image;
+        public Vector2 highlightPosition;
+        public Vector2 popupPosition;
+    }
+}
+2️⃣7️⃣ SceneController.cs (Core folder)
+csharp
+
+// Location: Assets/Scripts/Core/SceneController.cs
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using System;
+using System.Collections;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Manages scene loading and transitions
+    /// </summary>
+    public class SceneController : MonoBehaviour
+    {
+        // ═══════════════════════════════════════════
+        // SINGLETON
+        // ═══════════════════════════════════════════
+        
+        public static SceneController Instance { get; private set; }
+        
+        // ═══════════════════════════════════════════
+        // SCENE NAMES
+        // ═══════════════════════════════════════════
+        
+        public const string SCENE_SPLASH = "SplashScene";
+        public const string SCENE_MAIN_MENU = "MainMenuScene";
+        public const string SCENE_GAMEPLAY = "GameplayScene";
+        public const string SCENE_LEVEL_SELECT = "LevelSelectScene";
+        
+        // ═══════════════════════════════════════════
+        // SERIALIZED FIELDS
+        // ═══════════════════════════════════════════
+        
+        [Header("═══ TRANSITION SETTINGS ═══")]
+        [SerializeField] private float fadeInDuration = 0.5f;
+        [SerializeField] private float fadeOutDuration = 0.5f;
+        [SerializeField] private float minimumLoadTime = 0.5f;
+        
+        [Header("═══ LOADING SCREEN ═══")]
+        [SerializeField] private GameObject loadingScreenPrefab;
+        
+        [Header("═══ DEBUG ═══")]
+        [SerializeField] private bool showDebugInfo = false;
+        
+        // ═══════════════════════════════════════════
+        // PRIVATE FIELDS
+        // ═══════════════════════════════════════════
+        
+        private bool isLoading = false;
+        private GameObject loadingScreen;
+        private CanvasGroup loadingCanvasGroup;
+        
+        // ═══════════════════════════════════════════
+        // EVENTS
+        // ═══════════════════════════════════════════
+        
+        public event Action<string> OnSceneLoadStarted;
+        public event Action<string> OnSceneLoadCompleted;
+        public event Action<float> OnLoadProgress;
+        
+        // ═══════════════════════════════════════════
+        // PROPERTIES
+        // ═══════════════════════════════════════════
+        
+        public bool IsLoading => isLoading;
+        public string CurrentSceneName => SceneManager.GetActiveScene().name;
+        
+        // ═══════════════════════════════════════════
+        // UNITY LIFECYCLE
+        // ═══════════════════════════════════════════
+        
+        private void Awake()
+        {
+            if (Instance == null)
+            {
+                Instance = this;
+                DontDestroyOnLoad(gameObject);
+                CreateLoadingScreen();
+            }
+            else
+            {
+                Destroy(gameObject);
+            }
+        }
+        
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
+        
+        // ═══════════════════════════════════════════
+        // LOADING SCREEN
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Create loading screen if prefab provided
+        /// </summary>
+        private void CreateLoadingScreen()
+        {
+            if (loadingScreenPrefab != null)
+            {
+                loadingScreen = Instantiate(loadingScreenPrefab, transform);
+                loadingCanvasGroup = loadingScreen.GetComponent<CanvasGroup>();
+                
+                if (loadingCanvasGroup == null)
+                {
+                    loadingCanvasGroup = loadingScreen.AddComponent<CanvasGroup>();
+                }
+                
+                loadingScreen.SetActive(false);
+            }
+        }
+        
+        /// <summary>
+        /// Show loading screen with fade
+        /// </summary>
+        private IEnumerator ShowLoadingScreen()
+        {
+            if (loadingScreen == null) yield break;
+            
+            loadingScreen.SetActive(true);
+            loadingCanvasGroup.alpha = 0f;
+            
+            float elapsed = 0f;
+            while (elapsed < fadeInDuration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                loadingCanvasGroup.alpha = Mathf.Lerp(0f, 1f, elapsed / fadeInDuration);
+                yield return null;
+            }
+            
+            loadingCanvasGroup.alpha = 1f;
+        }
+        
+        /// <summary>
+        /// Hide loading screen with fade
+        /// </summary>
+        private IEnumerator HideLoadingScreen()
+        {
+            if (loadingScreen == null) yield break;
+            
+            float elapsed = 0f;
+            while (elapsed < fadeOutDuration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                loadingCanvasGroup.alpha = Mathf.Lerp(1f, 0f, elapsed / fadeOutDuration);
+                yield return null;
+            }
+            
+            loadingCanvasGroup.alpha = 0f;
+            loadingScreen.SetActive(false);
+        }
+        
+        // ═══════════════════════════════════════════
+        // SCENE LOADING
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Load scene by name
+        /// </summary>
+        public void LoadScene(string sceneName)
+        {
+            if (isLoading)
+            {
+                if (showDebugInfo)
+                    Debug.Log($"[SceneController] Already loading a scene");
+                return;
+            }
+            
+            StartCoroutine(LoadSceneAsync(sceneName));
+        }
+        
+        /// <summary>
+        /// Load scene async with loading screen
+        /// </summary>
+        private IEnumerator LoadSceneAsync(string sceneName)
+        {
+            isLoading = true;
+            OnSceneLoadStarted?.Invoke(sceneName);
+            
+            if (showDebugInfo)
+                Debug.Log($"[SceneController] Loading scene: {sceneName}");
+            
+            // Show loading screen
+            yield return StartCoroutine(ShowLoadingScreen());
+            
+            // Start loading
+            float startTime = Time.unscaledTime;
+            AsyncOperation asyncLoad = SceneManager.LoadSceneAsync(sceneName);
+            asyncLoad.allowSceneActivation = false;
+            
+            // Wait for load
+            while (asyncLoad.progress < 0.9f)
+            {
+                OnLoadProgress?.Invoke(asyncLoad.progress);
+                yield return null;
+            }
+            
+            // Ensure minimum load time
+            float elapsed = Time.unscaledTime - startTime;
+            if (elapsed < minimumLoadTime)
+            {
+                yield return new WaitForSecondsRealtime(minimumLoadTime - elapsed);
+            }
+            
+            // Activate scene
+            asyncLoad.allowSceneActivation = true;
+            
+            while (!asyncLoad.isDone)
+            {
+                yield return null;
+            }
+            
+            OnLoadProgress?.Invoke(1f);
+            
+            // Hide loading screen
+            yield return StartCoroutine(HideLoadingScreen());
+            
+            isLoading = false;
+            OnSceneLoadCompleted?.Invoke(sceneName);
+            
+            if (showDebugInfo)
+                Debug.Log($"[SceneController] Scene loaded: {sceneName}");
+        }
+        
+        /// <summary>
+        /// Load scene immediately (no loading screen)
+        /// </summary>
+        public void LoadSceneImmediate(string sceneName)
+        {
+            if (showDebugInfo)
+                Debug.Log($"[SceneController] Loading scene immediately: {sceneName}");
+            
+            SceneManager.LoadScene(sceneName);
+        }
+        
+        // ═══════════════════════════════════════════
+        // CONVENIENCE METHODS
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Load main menu scene
+        /// </summary>
+        public void LoadMainMenu()
+        {
+            LoadScene(SCENE_MAIN_MENU);
+        }
+        
+        /// <summary>
+        /// Load gameplay scene
+        /// </summary>
+        public void LoadGameplay()
+        {
+            LoadScene(SCENE_GAMEPLAY);
+        }
+        
+        /// <summary>
+        /// Load level select scene
+        /// </summary>
+        public void LoadLevelSelect()
+        {
+            LoadScene(SCENE_LEVEL_SELECT);
+        }
+        
+        /// <summary>
+        /// Reload current scene
+        /// </summary>
+        public void ReloadCurrentScene()
+        {
+            LoadScene(CurrentSceneName);
+        }
+        
+        // ═══════════════════════════════════════════
+        // ADDITIVE LOADING
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Load scene additively (for UI overlays)
+        /// </summary>
+        public void LoadSceneAdditive(string sceneName)
+        {
+            StartCoroutine(LoadSceneAdditiveAsync(sceneName));
+        }
+        
+        private IEnumerator LoadSceneAdditiveAsync(string sceneName)
+        {
+            AsyncOperation asyncLoad = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
+            
+            while (!asyncLoad.isDone)
+            {
+                yield return null;
+            }
+            
+            if (showDebugInfo)
+                Debug.Log($"[SceneController] Additive scene loaded: {sceneName}");
+        }
+        
+        /// <summary>
+        /// Unload additively loaded scene
+        /// </summary>
+        public void UnloadScene(string sceneName)
+        {
+            StartCoroutine(UnloadSceneAsync(sceneName));
+        }
+        
+        private IEnumerator UnloadSceneAsync(string sceneName)
+        {
+            AsyncOperation asyncUnload = SceneManager.UnloadSceneAsync(sceneName);
+            
+            while (!asyncUnload.isDone)
+            {
+                yield return null;
+            }
+            
+            if (showDebugInfo)
+                Debug.Log($"[SceneController] Scene unloaded: {sceneName}");
+        }
+    }
+}
+2️⃣8️⃣ ObjectPool.cs (Core folder)
+csharp
+
+// Location: Assets/Scripts/Core/ObjectPool.cs
+using UnityEngine;
+using System.Collections.Generic;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Generic object pooling system for reusing GameObjects
+    /// Reduces garbage collection and improves performance
+    /// </summary>
+    /// <typeparam name="T">Component type to pool</typeparam>
+    public class ObjectPool<T> where T : Component
+    {
+        // ═══════════════════════════════════════════
+        // FIELDS
+        // ═══════════════════════════════════════════
+        
+        private T prefab;
+        private Transform parent;
+        private Queue<T> pool;
+        private List<T> activeObjects;
+        private int maxSize;
+        private bool autoExpand;
+        
+        // ═══════════════════════════════════════════
+        // PROPERTIES
+        // ═══════════════════════════════════════════
+        
+        public int PooledCount => pool.Count;
+        public int ActiveCount => activeObjects.Count;
+        public int TotalCount => PooledCount + ActiveCount;
+        
+        // ═══════════════════════════════════════════
+        // CONSTRUCTOR
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Create a new object pool
+        /// </summary>
+        /// <param name="prefab">Prefab to instantiate</param>
+        /// <param name="initialSize">Initial pool size</param>
+        /// <param name="maxSize">Maximum pool size (0 = unlimited)</param>
+        /// <param name="parent">Parent transform for pooled objects</param>
+        /// <param name="autoExpand">Auto-expand pool when empty</param>
+        public ObjectPool(T prefab, int initialSize = 10, int maxSize = 0, Transform parent = null, bool autoExpand = true)
+        {
+            this.prefab = prefab;
+            this.parent = parent;
+            this.maxSize = maxSize;
+            this.autoExpand = autoExpand;
+            
+            pool = new Queue<T>();
+            activeObjects = new List<T>();
+            
+            // Pre-populate pool
+            for (int i = 0; i < initialSize; i++)
+            {
+                T obj = CreateObject();
+                obj.gameObject.SetActive(false);
+                pool.Enqueue(obj);
+            }
+        }
+        
+        // ═══════════════════════════════════════════
+        // POOL OPERATIONS
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Get an object from the pool
+        /// </summary>
+        public T Get()
+        {
+            T obj;
+            
+            if (pool.Count > 0)
+            {
+                obj = pool.Dequeue();
+            }
+            else if (autoExpand && (maxSize == 0 || TotalCount < maxSize))
+            {
+                obj = CreateObject();
+            }
+            else
+            {
+                // Pool exhausted
+                Debug.LogWarning($"[ObjectPool] Pool exhausted for {typeof(T).Name}");
+                return null;
+            }
+            
+            obj.gameObject.SetActive(true);
+            activeObjects.Add(obj);
+            
+            return obj;
+        }
+        
+        /// <summary>
+        /// Get an object and set its position
+        /// </summary>
+        public T Get(Vector3 position)
+        {
+            T obj = Get();
+            if (obj != null)
+            {
+                obj.transform.position = position;
+            }
+            return obj;
+        }
+        
+        /// <summary>
+        /// Get an object and set its position and rotation
+        /// </summary>
+        public T Get(Vector3 position, Quaternion rotation)
+        {
+            T obj = Get();
+            if (obj != null)
+            {
+                obj.transform.position = position;
+                obj.transform.rotation = rotation;
+            }
+            return obj;
+        }
+        
+        /// <summary>
+        /// Return an object to the pool
+        /// </summary>
+        public void Return(T obj)
+        {
+            if (obj == null) return;
+            
+            obj.gameObject.SetActive(false);
+            
+            if (parent != null)
+            {
+                obj.transform.SetParent(parent);
+            }
+            
+            obj.transform.localPosition = Vector3.zero;
+            obj.transform.localRotation = Quaternion.identity;
+            
+            activeObjects.Remove(obj);
+            pool.Enqueue(obj);
+        }
+        
+        /// <summary>
+        /// Return all active objects to the pool
+        /// </summary>
+        public void ReturnAll()
+        {
+            for (int i = activeObjects.Count - 1; i >= 0; i--)
+            {
+                Return(activeObjects[i]);
+            }
+        }
+        
+        /// <summary>
+        /// Create a new pooled object
+        /// </summary>
+        private T CreateObject()
+        {
+            T obj = Object.Instantiate(prefab, parent);
+            obj.name = $"{prefab.name}_{TotalCount}";
+            return obj;
+        }
+        
+        /// <summary>
+        /// Clear the entire pool and destroy all objects
+        /// </summary>
+        public void Clear()
+        {
+            // Destroy pooled objects
+            while (pool.Count > 0)
+            {
+                T obj = pool.Dequeue();
+                if (obj != null)
+                {
+                    Object.Destroy(obj.gameObject);
+                }
+            }
+            
+            // Destroy active objects
+            foreach (T obj in activeObjects)
+            {
+                if (obj != null)
+                {
+                    Object.Destroy(obj.gameObject);
+                }
+            }
+            
+            activeObjects.Clear();
+        }
+        
+        /// <summary>
+        /// Warm up the pool by creating additional objects
+        /// </summary>
+        public void WarmUp(int count)
+        {
+            for (int i = 0; i < count && (maxSize == 0 || TotalCount < maxSize); i++)
+            {
+                T obj = CreateObject();
+                obj.gameObject.SetActive(false);
+                pool.Enqueue(obj);
+            }
+        }
+    }
+    
+    /// <summary>
+    /// Non-generic object pool for MonoBehaviours
+    /// </summary>
+    public class GameObjectPool
+    {
+        private GameObject prefab;
+        private Transform parent;
+        private Queue<GameObject> pool;
+        private List<GameObject> activeObjects;
+        private int maxSize;
+        private bool autoExpand;
+        
+        public int PooledCount => pool.Count;
+        public int ActiveCount => activeObjects.Count;
+        
+        public GameObjectPool(GameObject prefab, int initialSize = 10, int maxSize = 0, Transform parent = null, bool autoExpand = true)
+        {
+            this.prefab = prefab;
+            this.parent = parent;
+            this.maxSize = maxSize;
+            this.autoExpand = autoExpand;
+            
+            pool = new Queue<GameObject>();
+            activeObjects = new List<GameObject>();
+            
+            for (int i = 0; i < initialSize; i++)
+            {
+                GameObject obj = Object.Instantiate(prefab, parent);
+                obj.SetActive(false);
+                pool.Enqueue(obj);
+            }
+        }
+        
+        public GameObject Get()
+        {
+            GameObject obj;
+            
+            if (pool.Count > 0)
+            {
+                obj = pool.Dequeue();
+            }
+            else if (autoExpand && (maxSize == 0 || PooledCount + ActiveCount < maxSize))
+            {
+                obj = Object.Instantiate(prefab, parent);
+            }
+            else
+            {
+                return null;
+            }
+            
+            obj.SetActive(true);
+            activeObjects.Add(obj);
+            return obj;
+        }
+        
+        public void Return(GameObject obj)
+        {
+            if (obj == null) return;
+            
+            obj.SetActive(false);
+            obj.transform.SetParent(parent);
+            
+            activeObjects.Remove(obj);
+            pool.Enqueue(obj);
+        }
+        
+        public void ReturnAll()
+        {
+            for (int i = activeObjects.Count - 1; i >= 0; i--)
+            {
+                Return(activeObjects[i]);
+            }
+        }
+        
+        public void Clear()
+        {
+            while (pool.Count > 0)
+            {
+                Object.Destroy(pool.Dequeue());
+            }
+            
+            foreach (GameObject obj in activeObjects)
+            {
+                Object.Destroy(obj);
+            }
+            
+            activeObjects.Clear();
+        }
+    }
+}
+2️⃣9️⃣ Utilities.cs (Core folder)
+csharp
+
+// Location: Assets/Scripts/Core/Utilities.cs
+using UnityEngine;
+using System;
+using System.Collections;
+using System.Collections.Generic;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Static utility functions used throughout the game
+    /// </summary>
+    public static class Utilities
+    {
+        // ═══════════════════════════════════════════
+        // MATH UTILITIES
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Remap a value from one range to another
+        /// </summary>
+        public static float Remap(float value, float fromMin, float fromMax, float toMin, float toMax)
+        {
+            return toMin + (value - fromMin) * (toMax - toMin) / (fromMax - fromMin);
+        }
+        
+        /// <summary>
+        /// Clamp and remap a value
+        /// </summary>
+        public static float RemapClamped(float value, float fromMin, float fromMax, float toMin, float toMax)
+        {
+            value = Mathf.Clamp(value, fromMin, fromMax);
+            return Remap(value, fromMin, fromMax, toMin, toMax);
+        }
+        
+        /// <summary>
+        /// Check if two floats are approximately equal
+        /// </summary>
+        public static bool Approximately(float a, float b, float tolerance = 0.001f)
+        {
+            return Mathf.Abs(a - b) < tolerance;
+        }
+        
+        /// <summary>
+        /// Get a random point inside a circle
+        /// </summary>
+        public static Vector2 RandomPointInCircle(float radius)
+        {
+            float angle = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+            float r = Mathf.Sqrt(UnityEngine.Random.Range(0f, 1f)) * radius;
+            return new Vector2(Mathf.Cos(angle) * r, Mathf.Sin(angle) * r);
+        }
+        
+        /// <summary>
+        /// Get a random point on a circle's edge
+        /// </summary>
+        public static Vector2 RandomPointOnCircle(float radius)
+        {
+            float angle = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+            return new Vector2(Mathf.Cos(angle) * radius, Mathf.Sin(angle) * radius);
+        }
+        
+        // ═══════════════════════════════════════════
+        // STRING UTILITIES
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Format a number with K/M suffix
+        /// </summary>
+        public static string FormatNumber(int number)
+        {
+            if (number >= 1000000)
+                return (number / 1000000f).ToString("0.#") + "M";
+            if (number >= 1000)
+                return (number / 1000f).ToString("0.#") + "K";
+            return number.ToString();
+        }
+        
+        /// <summary>
+        /// Format a number with commas
+        /// </summary>
+        public static string FormatNumberWithCommas(int number)
+        {
+            return number.ToString("N0");
+        }
+        
+        /// <summary>
+        /// Format time as MM:SS
+        /// </summary>
+        public static string FormatTime(float seconds)
+        {
+            int minutes = Mathf.FloorToInt(seconds / 60f);
+            int secs = Mathf.FloorToInt(seconds % 60f);
+            return $"{minutes:00}:{secs:00}";
+        }
+        
+        /// <summary>
+        /// Format time as HH:MM:SS
+        /// </summary>
+        public static string FormatTimeLong(float seconds)
+        {
+            int hours = Mathf.FloorToInt(seconds / 3600f);
+            int minutes = Mathf.FloorToInt((seconds % 3600f) / 60f);
+            int secs = Mathf.FloorToInt(seconds % 60f);
+            
+            if (hours > 0)
+                return $"{hours:00}:{minutes:00}:{secs:00}";
+            return $"{minutes:00}:{secs:00}";
+        }
+        
+        /// <summary>
+        /// Format time span as readable string
+        /// </summary>
+        public static string FormatTimeSpan(TimeSpan timeSpan)
+        {
+            if (timeSpan.TotalDays >= 1)
+                return $"{(int)timeSpan.TotalDays}d {timeSpan.Hours}h";
+            if (timeSpan.TotalHours >= 1)
+                return $"{(int)timeSpan.TotalHours}h {timeSpan.Minutes}m";
+            if (timeSpan.TotalMinutes >= 1)
+                return $"{(int)timeSpan.TotalMinutes}m {timeSpan.Seconds}s";
+            return $"{timeSpan.Seconds}s";
+        }
+        
+        // ═══════════════════════════════════════════
+        // COLOR UTILITIES
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Create color from hex string
+        /// </summary>
+        public static Color HexToColor(string hex)
+        {
+            if (hex.StartsWith("#"))
+                hex = hex.Substring(1);
+            
+            if (hex.Length == 6)
+            {
+                float r = int.Parse(hex.Substring(0, 2), System.Globalization.NumberStyles.HexNumber) / 255f;
+                float g = int.Parse(hex.Substring(2, 2), System.Globalization.NumberStyles.HexNumber) / 255f;
+                float b = int.Parse(hex.Substring(4, 2), System.Globalization.NumberStyles.HexNumber) / 255f;
+                return new Color(r, g, b);
+            }
+            
+            if (hex.Length == 8)
+            {
+                float r = int.Parse(hex.Substring(0, 2), System.Globalization.NumberStyles.HexNumber) / 255f;
+                float g = int.Parse(hex.Substring(2, 2), System.Globalization.NumberStyles.HexNumber) / 255f;
+                float b = int.Parse(hex.Substring(4, 2), System.Globalization.NumberStyles.HexNumber) / 255f;
+                float a = int.Parse(hex.Substring(6, 2), System.Globalization.NumberStyles.HexNumber) / 255f;
+                return new Color(r, g, b, a);
+            }
+            
+            return Color.white;
+        }
+        
+        /// <summary>
+        /// Convert color to hex string
+        /// </summary>
+        public static string ColorToHex(Color color, bool includeAlpha = false)
+        {
+            if (includeAlpha)
+                return ColorUtility.ToHtmlStringRGBA(color);
+            return ColorUtility.ToHtmlStringRGB(color);
+        }
+        
+        /// <summary>
+        /// Darken a color
+        /// </summary>
+        public static Color Darken(Color color, float amount)
+        {
+            return new Color(
+                color.r * (1f - amount),
+                color.g * (1f - amount),
+                color.b * (1f - amount),
+                color.a
+            );
+        }
+        
+        /// <summary>
+        /// Lighten a color
+        /// </summary>
+        public static Color Lighten(Color color, float amount)
+        {
+            return new Color(
+                color.r + (1f - color.r) * amount,
+                color.g + (1f - color.g) * amount,
+                color.b + (1f - color.b) * amount,
+                color.a
+            );
+        }
+        
+        // ═══════════════════════════════════════════
+        // TRANSFORM UTILITIES
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Get all children of a transform
+        /// </summary>
+        public static List<Transform> GetChildren(Transform parent)
+        {
+            List<Transform> children = new List<Transform>();
+            for (int i = 0; i < parent.childCount; i++)
+            {
+                children.Add(parent.GetChild(i));
+            }
+            return children;
+        }
+        
+        /// <summary>
+        /// Destroy all children of a transform
+        /// </summary>
+        public static void DestroyChildren(Transform parent)
+        {
+            for (int i = parent.childCount - 1; i >= 0; i--)
+            {
+                UnityEngine.Object.Destroy(parent.GetChild(i).gameObject);
+            }
+        }
+        
+        /// <summary>
+        /// Set layer recursively
+        /// </summary>
+        public static void SetLayerRecursively(GameObject obj, int layer)
+        {
+            obj.layer = layer;
+            foreach (Transform child in obj.transform)
+            {
+                SetLayerRecursively(child.gameObject, layer);
+            }
+        }
+        
+        // ═══════════════════════════════════════════
+        // COLLECTION UTILITIES
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Shuffle a list in place
+        /// </summary>
+        public static void Shuffle<T>(List<T> list)
+        {
+            int n = list.Count;
+            for (int i = n - 1; i > 0; i--)
+            {
+                int j = UnityEngine.Random.Range(0, i + 1);
+                T temp = list[i];
+                list[i] = list[j];
+                list[j] = temp;
+            }
+        }
+        
+        /// <summary>
+        /// Get random element from list
+        /// </summary>
+        public static T GetRandom<T>(List<T> list)
+        {
+            if (list == null || list.Count == 0) return default;
+            return list[UnityEngine.Random.Range(0, list.Count)];
+        }
+        
+        /// <summary>
+        /// Get random element from array
+        /// </summary>
+        public static T GetRandom<T>(T[] array)
+        {
+            if (array == null || array.Length == 0) return default;
+            return array[UnityEngine.Random.Range(0, array.Length)];
+        }
+        
+        // ═══════════════════════════════════════════
+        // COROUTINE UTILITIES
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Wait for condition to be true
+        /// </summary>
+        public static IEnumerator WaitUntil(Func<bool> condition, float timeout = 10f)
+        {
+            float elapsed = 0f;
+            while (!condition() && elapsed < timeout)
+            {
+                elapsed += Time.deltaTime;
+                yield return null;
+            }
+        }
+        
+        /// <summary>
+        /// Delay then execute action
+        /// </summary>
+        public static IEnumerator DelayedAction(float delay, Action action)
+        {
+            yield return new WaitForSeconds(delay);
+            action?.Invoke();
+        }
+        
+        /// <summary>
+        /// Delay (unscaled) then execute action
+        /// </summary>
+        public static IEnumerator DelayedActionRealtime(float delay, Action action)
+        {
+            yield return new WaitForSecondsRealtime(delay);
+            action?.Invoke();
+        }
+        
+        // ═══════════════════════════════════════════
+        // PLATFORM UTILITIES
+        // ═══════════════════════════════════════════
+        
+        /// <summary>
+        /// Check if running on mobile
+        /// </summary>
+        public static bool IsMobile()
+        {
+            #if UNITY_ANDROID || UNITY_IOS
+            return true;
+            #else
+            return false;
+            #endif
+        }
+        
+        /// <summary>
+        /// Check if running in editor
+        /// </summary>
+        public static bool IsEditor()
+        {
+            #if UNITY_EDITOR
+            return true;
+            #else
+            return false;
+            #endif
+        }
+        
+        /// <summary>
+        /// Get platform name
+        /// </summary>
+        public static string GetPlatformName()
+        {
+            #if UNITY_ANDROID
+            return "Android";
+            #elif UNITY_IOS
+            return "iOS";
+            #elif UNITY_WEBGL
+            return "WebGL";
+            #elif UNITY_STANDALONE_WIN
+            return "Windows";
+            #elif UNITY_STANDALONE_OSX
+            return "macOS";
+            #else
+            return "Unknown";
+            #endif
+        }
+    }
+}
+3️⃣0️⃣ Constants.cs (Data folder)
+csharp
+
+// Location: Assets/Scripts/Data/Constants.cs
+using UnityEngine;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Game-wide constants and configuration values
+    /// Centralized location for all magic numbers
+    /// </summary>
+    public static class Constants
+    {
+        // ═══════════════════════════════════════════
+        // LAYERS
+        // ═══════════════════════════════════════════
+        
+        public static class Layers
+        {
+            public const string DEFAULT = "Default";
+            public const string PLANET = "Planet";
+            public const string SPACESHIP = "Spaceship";
+            public const string UI = "UI";
+            public const string EFFECT = "Effect";
+            
+            // Layer masks
+            public static int PlanetMask => LayerMask.GetMask(PLANET);
+            public static int SpaceshipMask => LayerMask.GetMask(SPACESHIP);
+        }
+        
+        // ═══════════════════════════════════════════
+        // TAGS
+        // ═══════════════════════════════════════════
+        
+        public static class Tags
+        {
+            public const string PLAYER = "Player";
+            public const string ENEMY = "Enemy";
+            public const string PLANET = "Planet";
+            public const string SPACESHIP = "Spaceship";
+        }
+        
+        // ═══════════════════════════════════════════
+        // SORTING LAYERS
+        // ═══════════════════════════════════════════
+        
+        public static class SortingLayers
+        {
+            public const string BACKGROUND = "Background";
+            public const string PLANETS = "Planets";
+            public const string SHIPS = "Ships";
+            public const string EFFECTS = "Effects";
+            public const string UI = "UI";
+        }
+        
+        // ═══════════════════════════════════════════
+        // GAMEPLAY VALUES
+        // ═══════════════════════════════════════════
+        
+        public static class Gameplay
+        {
+            // Ship settings
+            public const float BASE_SHIP_SPEED = 5f;
+            public const float SHIP_SPAWN_DELAY = 0.1f;
+            public const float SHIP_COLLISION_RADIUS = 0.2f;
+            public const float SHIP_ARRIVAL_DISTANCE = 0.5f;
+            
+            // Planet settings
+            public const float BASE_PRODUCTION_RATE = 1f;
+            public const int MAX_SHIPS_PER_PLANET = 200;
+            public const float PLANET_SPAWN_OFFSET = 0.8f;
+            
+            // Level settings
+            public const int MIN_PLANETS = 4;
+            public const int MAX_PLANETS = 8;
+            public const int MIN_ENEMIES = 2;
+            public const int MAX_ENEMIES = 4;
+            public const float MIN_PLANET_DISTANCE = 2.5f;
+            
+            // Ability durations
+            public const float FREEZE_DURATION = 5f;
+            public const float SPEED_BOOST_DURATION = 10f;
+            public const float SHIELD_DURATION = 8f;
+            
+            // Speed boost multiplier
+            public const float SPEED_BOOST_MULTIPLIER = 2f;
+        }
+        
+        // ═══════════════════════════════════════════
+        // ECONOMY VALUES
+        // ═══════════════════════════════════════════
+        
+        public static class Economy
+        {
+            // Starting currency
+            public const int STARTING_COINS = 500;
+            public const int STARTING_DIAMONDS = 50;
+            
+            // Max currency
+            public const int MAX_COINS = 9999999;
+            public const int MAX_DIAMONDS = 999999;
+            
+            // Level rewards
+            public const int COINS_1_STAR = 30;
+            public const int COINS_2_STARS = 50;
+            public const int COINS_3_STARS = 80;
+            public const int COINS_PER_SHIP = 1;
+            public const int COINS_LOSE = 10;
+            public const int COINS_LOSE_AD = 20;
+            
+            // Continue cost
+            public const int CONTINUE_COST_COINS = 50;
+            public const int MAX_CONTINUES = 3;
+            
+            // Ability costs
+            public const int ABILITY_COST_COINS = 1000;
+            public const int ABILITY_COST_DIAMONDS = 100;
+            public const int ABILITY_UNLOCK_COINS = 1200;
+            public const int ABILITY_UNLOCK_DIAMONDS = 120;
+            
+            // Chest costs
+            public const int BRONZE_CHEST_COINS = 250;
+            public const int SILVER_CHEST_DIAMONDS = 60;
+            public const int GOLD_CHEST_DIAMONDS = 180;
+            public const int LEGENDARY_CHEST_DIAMONDS = 600;
+            
+            // Ad rewards
+            public const int AD_REWARD_COINS = 25;
+            public const int AD_REWARD_DIAMONDS = 2;
+        }
+        
+        // ═══════════════════════════════════════════
+        // UPGRADE VALUES
+        // ═══════════════════════════════════════════
+        
+        public static class Upgrades
+        {
+            public const int MAX_UPGRADE_LEVEL = 20;
+            
+            // Ship speed upgrade
+            public const int SPEED_BASE_COST = 100;
+            public const float SPEED_COST_MULTIPLIER = 1.5f;
+            public const float SPEED_BONUS_PER_LEVEL = 0.05f; // 5%
+            
+            // Starting ships upgrade
+            public const int SHIPS_BASE_COST = 80;
+            public const float SHIPS_COST_MULTIPLIER = 1.4f;
+            public const int SHIPS_BONUS_PER_LEVEL = 2;
+            
+            // Production upgrade
+            public const int PRODUCTION_BASE_COST = 120;
+            public const float PRODUCTION_COST_MULTIPLIER = 1.6f;
+            public const float PRODUCTION_BONUS_PER_LEVEL = 0.05f; // 5%
+        }
+        
+        // ═══════════════════════════════════════════
+        // CARD & CHEST VALUES
+        // ═══════════════════════════════════════════
+        
+        public static class Cards
+        {
+            // Progress per level
+            public const float PROGRESS_1_STAR = 15f;
+            public const float PROGRESS_2_STARS = 25f;
+            public const float PROGRESS_3_STARS = 40f;
+            public const float PROGRESS_BONUS_LEVEL = 50f;
+            
+            // Rarity chances (%)
+            public const float COMMON_CHANCE = 45f;
+            public const float UNCOMMON_CHANCE = 28f;
+            public const float RARE_CHANCE = 18f;
+            public const float EPIC_CHANCE = 7f;
+            public const float LEGENDARY_CHANCE = 2f;
+            
+            // Cards per set
+            public const int CARDS_PER_SET = 4;
+            public const int FREE_PICKS = 1;
+        }
+        
+        // ═══════════════════════════════════════════
+        // AI VALUES
+        // ═══════════════════════════════════════════
+        
+        public static class AI
+        {
+            // Decision intervals
+            public const float PASSIVE_INTERVAL = 3f;
+            public const float DEFENSIVE_INTERVAL = 2.4f;
+            public const float AGGRESSIVE_INTERVAL = 2f;
+            public const float STRATEGIC_INTERVAL = 1.4f;
+            public const float BRUTAL_INTERVAL = 0.5f;
+            
+            // Attack thresholds
+            public const float PASSIVE_THRESHOLD = 1.5f;
+            public const float DEFENSIVE_THRESHOLD = 1.2f;
+            public const float AGGRESSIVE_THRESHOLD = 0.9f;
+            public const float STRATEGIC_THRESHOLD = 0.7f;
+            public const float BRUTAL_THRESHOLD = 0.5f;
+            
+            // Level ranges
+            public const int PASSIVE_MAX_LEVEL = 10;
+            public const int DEFENSIVE_MAX_LEVEL = 30;
+            public const int AGGRESSIVE_MAX_LEVEL = 60;
+            public const int STRATEGIC_MAX_LEVEL = 100;
+        }
+        
+        // ═══════════════════════════════════════════
+        // UI VALUES
+        // ═══════════════════════════════════════════
+        
+        public static class UI
+        {
+            // Animation durations
+            public const float FADE_DURATION = 0.3f;
+            public const float POPUP_ANIMATION_DURATION = 0.5f;
+            public const float CARD_FLIP_DURATION = 0.5f;
+            public const float WHEEL_SPIN_DURATION = 3f;
+            
+            // Font sizes
+            public const int FONT_SIZE_SMALL = 24;
+            public const int FONT_SIZE_MEDIUM = 32;
+            public const int FONT_SIZE_LARGE = 48;
+            public const int FONT_SIZE_TITLE = 64;
+        }
+        
+        // ═══════════════════════════════════════════
+        // COLORS
+        // ═══════════════════════════════════════════
+        
+        public static class Colors
+        {
+            // Owner colors
+            public static readonly Color PLAYER = new Color(0f, 0.75f, 1f, 1f);       // Blue
+            public static readonly Color ENEMY1 = new Color(1f, 0.27f, 0.27f, 1f);    // Red
+            public static readonly Color ENEMY2 = new Color(1f, 0.5f, 0f, 1f);        // Orange
+            public static readonly Color ENEMY3 = new Color(0.6f, 0.2f, 0.8f, 1f);    // Purple
+            public static readonly Color ENEMY4 = new Color(0.2f, 0.8f, 0.2f, 1f);    // Green
+            public static readonly Color NEUTRAL = new Color(0.8f, 0.8f, 0.8f, 1f);   // Gray
+            
+            // Rarity colors
+            public static readonly Color COMMON = new Color(0.7f, 0.7f, 0.7f, 1f);    // Gray
+            public static readonly Color UNCOMMON = new Color(0.2f, 0.8f, 0.2f, 1f);  // Green
+            public static readonly Color RARE = new Color(0.2f, 0.4f, 1f, 1f);        // Blue
+            public static readonly Color EPIC = new Color(0.6f, 0.2f, 0.8f, 1f);      // Purple
+            public static readonly Color LEGENDARY = new Color(1f, 0.8f, 0f, 1f);     // Gold
+            
+            // Background
+            public static readonly Color SPACE_BACKGROUND = new Color(0.04f, 0.04f, 0.1f, 1f);
+            
+            // UI
+            public static readonly Color BUTTON_NORMAL = new Color(0.2f, 0.6f, 1f, 1f);
+            public static readonly Color BUTTON_DISABLED = new Color(0.5f, 0.5f, 0.5f, 1f);
+            public static readonly Color POSITIVE = new Color(0.2f, 0.8f, 0.2f, 1f);  // Green
+            public static readonly Color NEGATIVE = new Color(0.8f, 0.2f, 0.2f, 1f);  // Red
+        }
+        
+        // ═══════════════════════════════════════════
+        // PLAYERPREFS KEYS
+        // ═══════════════════════════════════════════
+        
+        public static class SaveKeys
+        {
+            public const string COINS = "PlayerCoins";
+            public const string DIAMONDS = "PlayerDiamonds";
+            public const string HIGHEST_LEVEL = "HighestLevel";
+            public const string TUTORIAL_COMPLETED = "TutorialCompleted";
+            public const string MUSIC_ENABLED = "MusicEnabled";
+            public const string SFX_ENABLED = "SFXEnabled";
+            public const string MUSIC_VOLUME = "MusicVolume";
+            public const string SFX_VOLUME = "SFXVolume";
+            public const string ADS_REMOVED = "AdsRemoved";
+            public const string EQUIPPED_SHIP_SKIN = "EquippedShipSkin";
+            public const string EQUIPPED_PLANET_THEME = "EquippedPlanetTheme";
+        }
+        
+        // ═══════════════════════════════════════════
+        // SCENE NAMES
+        // ═══════════════════════════════════════════
+        
+        public static class Scenes
+        {
+            public const string SPLASH = "SplashScene";
+            public const string MAIN_MENU = "MainMenuScene";
+            public const string GAMEPLAY = "GameplayScene";
+            public const string LEVEL_SELECT = "LevelSelectScene";
+        }
+    }
+}
+✅ PART 4 COMPLETE!
+Scripts provided in this part:
+#	Script	Location	Purpose
+23	CardManager.cs	Economy/	Card collection & progress system
+24	ChestManager.cs	Economy/	Chest purchasing & opening
+25	ShopManager.cs	Economy/	In-game shop
+26	TutorialManager.cs	Core/	Tutorial system
+27	SceneController.cs	Core/	Scene loading & transitions
+28	ObjectPool.cs	Core/	Generic object pooling
+29	Utilities.cs	Core/	Helper functions
+30	Constants.cs	Data/	Game-wide constants
+📊 PROGRESS TRACKER
+Phase	Status	Scripts
+Part 1	✅ Complete	1-7 (Core + Gameplay)
+Part 2	✅ Complete	8-14 (Input + AI + Level Gen)
+Part 3	✅ Complete	15-22 (Economy + Save + Audio)
+Part 4	✅ Complete	23-30 (Cards + Chests + Shop + Utils)
+Part 5	🔜 Next	UI Scripts (Menus, HUD, Popups)
+Part 6	📋 Pending	Scene Setup + Prefabs Guide
+Part 7	📋 Pending	Final Assembly + Testing
+📝 NEXT PART (Part 5) WILL INCLUDE:
+UI SCRIPTS:
+
+UIManager.cs - Master UI controller
+MainMenuUI.cs - Main menu interface
+GameplayUI.cs - In-game HUD
+LevelSelectUI.cs - Level selection grid
+PauseMenuUI.cs - Pause menu
+LevelCompleteUI.cs - Win/Lose screens
+ShopUI.cs - Shop interface
+UpgradeUI.cs - Upgrade menu
+DailyRewardUI.cs - Daily reward popup
+SpinWheelUI.cs - Spin wheel interface
+CardUI.cs - Card selection interface
+SettingsUI.cs - Settings panel
+PopupManager.cs - Generic popup system
+UIAnimations.cs - UI animation helpers
+Ready for Part 5 (UI Scripts)? Reply "next" and I'll continue! 🚀
+
+ok ? 

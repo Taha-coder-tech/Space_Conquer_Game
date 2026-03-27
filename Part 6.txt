@@ -1,0 +1,1751 @@
+NEXT
+
+
+Max
+
+
+
+Thought for 1 second
+
+🚀 PHASE 1 - PART 5C: UI System (Final Part)
+
+📜 UI SCRIPTS - PART 5C
+
+4️⃣1️⃣ UpgradeUI.cs (UI folder)
+
+csharp
+
+// Location: Assets/Scripts/UI/UpgradeUI.cs
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+using System.Collections.Generic;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Upgrade menu for ship speed, starting ships, and production
+    /// </summary>
+    public class UpgradeUI : UIScreen
+    {
+        [Header("═══ CURRENCY DISPLAY ═══")]
+        [SerializeField] private TextMeshProUGUI coinsText;
+        
+        [Header("═══ UPGRADE ITEMS ═══")]
+        [SerializeField] private UpgradeItemUI shipSpeedUpgrade;
+        [SerializeField] private UpgradeItemUI startingShipsUpgrade;
+        [SerializeField] private UpgradeItemUI productionSpeedUpgrade;
+        
+        [Header("═══ BUTTONS ═══")]
+        [SerializeField] private Button closeButton;
+        
+        protected override void Awake()
+        {
+            base.Awake();
+            
+            closeButton?.onClick.AddListener(OnCloseClicked);
+        }
+        
+        protected override void OnShown()
+        {
+            base.OnShown();
+            
+            // Subscribe to events
+            if (CurrencyManager.Instance != null)
+            {
+                CurrencyManager.Instance.OnCoinsChanged += UpdateCoins;
+            }
+            
+            if (UpgradeManager.Instance != null)
+            {
+                UpgradeManager.Instance.OnUpgradePurchased += HandleUpgradePurchased;
+            }
+            
+            // Update displays
+            UpdateCoins(CurrencyManager.Instance?.Coins ?? 0);
+            UpdateAllUpgrades();
+        }
+        
+        protected override void OnHidden()
+        {
+            base.OnHidden();
+            
+            if (CurrencyManager.Instance != null)
+            {
+                CurrencyManager.Instance.OnCoinsChanged -= UpdateCoins;
+            }
+            
+            if (UpgradeManager.Instance != null)
+            {
+                UpgradeManager.Instance.OnUpgradePurchased -= HandleUpgradePurchased;
+            }
+        }
+        
+        private void UpdateCoins(int amount)
+        {
+            if (coinsText != null)
+            {
+                coinsText.text = Utilities.FormatNumber(amount);
+            }
+            
+            // Update button states
+            UpdateAllUpgrades();
+        }
+        
+        private void UpdateAllUpgrades()
+        {
+            shipSpeedUpgrade?.UpdateDisplay(UpgradeType.ShipSpeed);
+            startingShipsUpgrade?.UpdateDisplay(UpgradeType.StartingShips);
+            productionSpeedUpgrade?.UpdateDisplay(UpgradeType.ProductionSpeed);
+        }
+        
+        private void HandleUpgradePurchased(UpgradeType type, int newLevel)
+        {
+            AudioManager.Instance?.PlayUpgrade();
+            UpdateAllUpgrades();
+        }
+        
+        private void OnCloseClicked()
+        {
+            AudioManager.Instance?.PlayButtonClick();
+            UIManager.Instance?.GoBack();
+        }
+    }
+    
+    /// <summary>
+    /// Individual upgrade item display
+    /// </summary>
+    [System.Serializable]
+    public class UpgradeItemUI
+    {
+        [Header("═══ UI ELEMENTS ═══")]
+        public TextMeshProUGUI nameText;
+        public TextMeshProUGUI descriptionText;
+        public TextMeshProUGUI levelText;
+        public TextMeshProUGUI currentValueText;
+        public TextMeshProUGUI nextValueText;
+        public TextMeshProUGUI costText;
+        public Slider progressSlider;
+        public Button upgradeButton;
+        public Image iconImage;
+        
+        private UpgradeType upgradeType;
+        
+        public void Initialize(UpgradeType type)
+        {
+            upgradeType = type;
+            
+            if (upgradeButton != null)
+            {
+                upgradeButton.onClick.AddListener(OnUpgradeClicked);
+            }
+        }
+        
+        public void UpdateDisplay(UpgradeType type)
+        {
+            upgradeType = type;
+            
+            if (UpgradeManager.Instance == null) return;
+            
+            UpgradeData data = UpgradeManager.Instance.GetUpgradeData(type);
+            if (data == null) return;
+            
+            int currentLevel = UpgradeManager.Instance.GetUpgradeLevel(type);
+            int maxLevel = data.maxLevel;
+            bool isMaxed = currentLevel >= maxLevel;
+            int cost = UpgradeManager.Instance.GetUpgradeCost(type);
+            
+            // Update name
+            if (nameText != null)
+            {
+                nameText.text = data.upgradeName;
+            }
+            
+            // Update description
+            if (descriptionText != null)
+            {
+                descriptionText.text = data.description;
+            }
+            
+            // Update level
+            if (levelText != null)
+            {
+                levelText.text = $"Level {currentLevel}/{maxLevel}";
+            }
+            
+            // Update current value
+            if (currentValueText != null)
+            {
+                currentValueText.text = UpgradeManager.Instance.GetCurrentValueString(type);
+            }
+            
+            // Update next value
+            if (nextValueText != null)
+            {
+                nextValueText.text = UpgradeManager.Instance.GetNextValueString(type);
+            }
+            
+            // Update cost
+            if (costText != null)
+            {
+                if (isMaxed)
+                {
+                    costText.text = "MAX";
+                }
+                else
+                {
+                    costText.text = Utilities.FormatNumber(cost);
+                }
+            }
+            
+            // Update progress slider
+            if (progressSlider != null)
+            {
+                progressSlider.value = (float)currentLevel / maxLevel;
+            }
+            
+            // Update button
+            if (upgradeButton != null)
+            {
+                bool canAfford = UpgradeManager.Instance.CanAffordUpgrade(type);
+                upgradeButton.interactable = !isMaxed && canAfford;
+            }
+        }
+        
+        private void OnUpgradeClicked()
+        {
+            AudioManager.Instance?.PlayButtonClick();
+            UpgradeManager.Instance?.PurchaseUpgrade(upgradeType);
+        }
+    }
+}
+4️⃣2️⃣ SettingsUI.cs (UI folder)
+
+csharp
+
+// Location: Assets/Scripts/UI/SettingsUI.cs
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Settings panel for audio and other options
+    /// </summary>
+    public class SettingsUI : UIScreen
+    {
+        [Header("═══ AUDIO SETTINGS ═══")]
+        [SerializeField] private Toggle musicToggle;
+        [SerializeField] private Toggle sfxToggle;
+        [SerializeField] private Slider musicVolumeSlider;
+        [SerializeField] private Slider sfxVolumeSlider;
+        [SerializeField] private TextMeshProUGUI musicVolumeText;
+        [SerializeField] private TextMeshProUGUI sfxVolumeText;
+        
+        [Header("═══ OTHER SETTINGS ═══")]
+        [SerializeField] private Toggle notificationsToggle;
+        [SerializeField] private Toggle vibrationToggle;
+        
+        [Header("═══ INFO ═══")]
+        [SerializeField] private TextMeshProUGUI versionText;
+        
+        [Header("═══ BUTTONS ═══")]
+        [SerializeField] private Button closeButton;
+        [SerializeField] private Button resetProgressButton;
+        [SerializeField] private Button restorePurchasesButton;
+        [SerializeField] private Button privacyPolicyButton;
+        [SerializeField] private Button termsOfServiceButton;
+        [SerializeField] private Button creditsButton;
+        
+        protected override void Awake()
+        {
+            base.Awake();
+            
+            // Setup toggles
+            musicToggle?.onValueChanged.AddListener(OnMusicToggled);
+            sfxToggle?.onValueChanged.AddListener(OnSFXToggled);
+            
+            // Setup sliders
+            musicVolumeSlider?.onValueChanged.AddListener(OnMusicVolumeChanged);
+            sfxVolumeSlider?.onValueChanged.AddListener(OnSFXVolumeChanged);
+            
+            // Setup buttons
+            closeButton?.onClick.AddListener(OnCloseClicked);
+            resetProgressButton?.onClick.AddListener(OnResetProgressClicked);
+            restorePurchasesButton?.onClick.AddListener(OnRestorePurchasesClicked);
+            privacyPolicyButton?.onClick.AddListener(OnPrivacyPolicyClicked);
+            termsOfServiceButton?.onClick.AddListener(OnTermsOfServiceClicked);
+            creditsButton?.onClick.AddListener(OnCreditsClicked);
+        }
+        
+        protected override void OnShown()
+        {
+            base.OnShown();
+            
+            LoadSettings();
+            
+            // Set version text
+            if (versionText != null)
+            {
+                versionText.text = $"Version {Application.version}";
+            }
+        }
+        
+        private void LoadSettings()
+        {
+            if (AudioManager.Instance == null) return;
+            
+            // Music toggle
+            if (musicToggle != null)
+            {
+                musicToggle.SetIsOnWithoutNotify(AudioManager.Instance.IsMusicEnabled);
+            }
+            
+            // SFX toggle
+            if (sfxToggle != null)
+            {
+                sfxToggle.SetIsOnWithoutNotify(AudioManager.Instance.IsSFXEnabled);
+            }
+            
+            // Music volume
+            if (musicVolumeSlider != null)
+            {
+                musicVolumeSlider.SetValueWithoutNotify(AudioManager.Instance.MusicVolume);
+                UpdateMusicVolumeText(AudioManager.Instance.MusicVolume);
+            }
+            
+            // SFX volume
+            if (sfxVolumeSlider != null)
+            {
+                sfxVolumeSlider.SetValueWithoutNotify(AudioManager.Instance.SFXVolume);
+                UpdateSFXVolumeText(AudioManager.Instance.SFXVolume);
+            }
+            
+            // Other settings
+            if (notificationsToggle != null)
+            {
+                notificationsToggle.SetIsOnWithoutNotify(
+                    PlayerPrefs.GetInt("NotificationsEnabled", 1) == 1
+                );
+            }
+            
+            if (vibrationToggle != null)
+            {
+                vibrationToggle.SetIsOnWithoutNotify(
+                    PlayerPrefs.GetInt("VibrationEnabled", 1) == 1
+                );
+            }
+        }
+        
+        // ═══════════════════════════════════════════
+        // AUDIO HANDLERS
+        // ═══════════════════════════════════════════
+        
+        private void OnMusicToggled(bool isOn)
+        {
+            AudioManager.Instance?.SetMusicEnabled(isOn);
+        }
+        
+        private void OnSFXToggled(bool isOn)
+        {
+            AudioManager.Instance?.SetSFXEnabled(isOn);
+        }
+        
+        private void OnMusicVolumeChanged(float value)
+        {
+            AudioManager.Instance?.SetMusicVolume(value);
+            UpdateMusicVolumeText(value);
+        }
+        
+        private void OnSFXVolumeChanged(float value)
+        {
+            AudioManager.Instance?.SetSFXVolume(value);
+            UpdateSFXVolumeText(value);
+        }
+        
+        private void UpdateMusicVolumeText(float value)
+        {
+            if (musicVolumeText != null)
+            {
+                musicVolumeText.text = $"{Mathf.RoundToInt(value * 100)}%";
+            }
+        }
+        
+        private void UpdateSFXVolumeText(float value)
+        {
+            if (sfxVolumeText != null)
+            {
+                sfxVolumeText.text = $"{Mathf.RoundToInt(value * 100)}%";
+            }
+        }
+        
+        // ═══════════════════════════════════════════
+        // BUTTON HANDLERS
+        // ═══════════════════════════════════════════
+        
+        private void OnCloseClicked()
+        {
+            AudioManager.Instance?.PlayButtonClick();
+            UIManager.Instance?.GoBack();
+        }
+        
+        private void OnResetProgressClicked()
+        {
+            AudioManager.Instance?.PlayButtonClick();
+            
+            UIManager.Instance?.ShowConfirmation(
+                "Reset all progress? This cannot be undone!",
+                () =>
+                {
+                    SaveManager.Instance?.DeleteSaveData();
+                    UIManager.Instance?.ShowPopup("Progress reset. Please restart the game.");
+                }
+            );
+        }
+        
+        private void OnRestorePurchasesClicked()
+        {
+            AudioManager.Instance?.PlayButtonClick();
+            
+            // In real implementation, call IAP restore
+            UIManager.Instance?.ShowPopup("Purchases restored!");
+        }
+        
+        private void OnPrivacyPolicyClicked()
+        {
+            AudioManager.Instance?.PlayButtonClick();
+            Application.OpenURL("https://yourwebsite.com/privacy");
+        }
+        
+        private void OnTermsOfServiceClicked()
+        {
+            AudioManager.Instance?.PlayButtonClick();
+            Application.OpenURL("https://yourwebsite.com/terms");
+        }
+        
+        private void OnCreditsClicked()
+        {
+            AudioManager.Instance?.PlayButtonClick();
+            UIManager.Instance?.ShowPopup("Space Conquest\n\nDeveloped by: Your Name\n\nThank you for playing!");
+        }
+    }
+}
+4️⃣3️⃣ DailyRewardUI.cs (UI folder)
+
+csharp
+
+// Location: Assets/Scripts/UI/DailyRewardUI.cs
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+using System.Collections.Generic;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Daily reward popup with 7-day calendar
+    /// </summary>
+    public class DailyRewardUI : UIScreen
+    {
+        [Header("═══ REWARD DAYS ═══")]
+        [SerializeField] private List<DailyRewardDayUI> dayItems;
+        
+        [Header("═══ CURRENT REWARD ═══")]
+        [SerializeField] private Image currentRewardIcon;
+        [SerializeField] private TextMeshProUGUI currentRewardText;
+        [SerializeField] private TextMeshProUGUI streakText;
+        
+        [Header("═══ BUTTONS ═══")]
+        [SerializeField] private Button claimButton;
+        [SerializeField] private Button closeButton;
+        
+        [Header("═══ TIMER ═══")]
+        [SerializeField] private GameObject timerPanel;
+        [SerializeField] private TextMeshProUGUI timerText;
+        
+        protected override void Awake()
+        {
+            base.Awake();
+            
+            claimButton?.onClick.AddListener(OnClaimClicked);
+            closeButton?.onClick.AddListener(OnCloseClicked);
+        }
+        
+        protected override void OnShown()
+        {
+            base.OnShown();
+            
+            UpdateDisplay();
+        }
+        
+        private void Update()
+        {
+            if (!isVisible) return;
+            
+            UpdateTimer();
+        }
+        
+        private void UpdateDisplay()
+        {
+            if (DailyRewardManager.Instance == null) return;
+            
+            int currentDay = DailyRewardManager.Instance.CurrentDay;
+            int streak = DailyRewardManager.Instance.Streak;
+            bool canClaim = DailyRewardManager.Instance.CanClaim;
+            
+            // Update day items
+            List<DailyReward> rewards = DailyRewardManager.Instance.GetAllRewards();
+            
+            for (int i = 0; i < dayItems.Count && i < rewards.Count; i++)
+            {
+                DayState state;
+                
+                if (i < currentDay)
+                {
+                    state = DayState.Claimed;
+                }
+                else if (i == currentDay && canClaim)
+                {
+                    state = DayState.Available;
+                }
+                else
+                {
+                    state = DayState.Locked;
+                }
+                
+                dayItems[i].Setup(rewards[i], state);
+            }
+            
+            // Update current reward display
+            DailyReward todayReward = DailyRewardManager.Instance.TodayReward;
+            
+            if (currentRewardText != null)
+            {
+                currentRewardText.text = todayReward?.GetDescription() ?? "";
+            }
+            
+            if (currentRewardIcon != null && todayReward?.icon != null)
+            {
+                currentRewardIcon.sprite = todayReward.icon;
+            }
+            
+            // Update streak
+            if (streakText != null)
+            {
+                streakText.text = $"Streak: {streak} days";
+            }
+            
+            // Update claim button
+            if (claimButton != null)
+            {
+                claimButton.gameObject.SetActive(canClaim);
+            }
+            
+            // Update timer
+            if (timerPanel != null)
+            {
+                timerPanel.SetActive(!canClaim);
+            }
+        }
+        
+        private void UpdateTimer()
+        {
+            if (DailyRewardManager.Instance == null) return;
+            if (DailyRewardManager.Instance.CanClaim) return;
+            
+            if (timerText != null)
+            {
+                System.TimeSpan timeRemaining = DailyRewardManager.Instance.GetTimeUntilNextReward();
+                timerText.text = $"Next reward in: {Utilities.FormatTimeSpan(timeRemaining)}";
+            }
+        }
+        
+        private void OnClaimClicked()
+        {
+            AudioManager.Instance?.PlayButtonClick();
+            
+            if (DailyRewardManager.Instance != null && DailyRewardManager.Instance.ClaimReward())
+            {
+                AudioManager.Instance?.PlayReward();
+                UpdateDisplay();
+            }
+        }
+        
+        private void OnCloseClicked()
+        {
+            AudioManager.Instance?.PlayButtonClick();
+            Hide();
+        }
+    }
+    
+    /// <summary>
+    /// State of a daily reward day
+    /// </summary>
+    public enum DayState
+    {
+        Locked,
+        Available,
+        Claimed
+    }
+    
+    /// <summary>
+    /// Individual day UI in daily rewards
+    /// </summary>
+    [System.Serializable]
+    public class DailyRewardDayUI
+    {
+        public GameObject dayObject;
+        public TextMeshProUGUI dayNumberText;
+        public TextMeshProUGUI rewardText;
+        public Image rewardIcon;
+        public Image backgroundImage;
+        public GameObject claimedOverlay;
+        public GameObject availableHighlight;
+        
+        [Header("═══ STATE COLORS ═══")]
+        public Color lockedColor = new Color(0.5f, 0.5f, 0.5f, 1f);
+        public Color availableColor = new Color(0.2f, 0.8f, 0.2f, 1f);
+        public Color claimedColor = new Color(0.3f, 0.3f, 0.3f, 1f);
+        
+        public void Setup(DailyReward reward, DayState state)
+        {
+            // Day number
+            if (dayNumberText != null)
+            {
+                dayNumberText.text = $"Day {reward.day}";
+            }
+            
+            // Reward text
+            if (rewardText != null)
+            {
+                rewardText.text = reward.GetDescription();
+            }
+            
+            // Reward icon
+            if (rewardIcon != null && reward.icon != null)
+            {
+                rewardIcon.sprite = reward.icon;
+            }
+            
+            // State visuals
+            switch (state)
+            {
+                case DayState.Locked:
+                    if (backgroundImage != null) backgroundImage.color = lockedColor;
+                    if (claimedOverlay != null) claimedOverlay.SetActive(false);
+                    if (availableHighlight != null) availableHighlight.SetActive(false);
+                    break;
+                    
+                case DayState.Available:
+                    if (backgroundImage != null) backgroundImage.color = availableColor;
+                    if (claimedOverlay != null) claimedOverlay.SetActive(false);
+                    if (availableHighlight != null) availableHighlight.SetActive(true);
+                    break;
+                    
+                case DayState.Claimed:
+                    if (backgroundImage != null) backgroundImage.color = claimedColor;
+                    if (claimedOverlay != null) claimedOverlay.SetActive(true);
+                    if (availableHighlight != null) availableHighlight.SetActive(false);
+                    break;
+            }
+        }
+    }
+}
+4️⃣4️⃣ SpinWheelUI.cs (UI folder)
+
+csharp
+
+// Location: Assets/Scripts/UI/SpinWheelUI.cs
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+using System.Collections;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Spin wheel interface with animation
+    /// </summary>
+    public class SpinWheelUI : UIScreen
+    {
+        [Header("═══ WHEEL ═══")]
+        [SerializeField] private RectTransform wheelTransform;
+        [SerializeField] private Image pointerImage;
+        
+        [Header("═══ BUTTONS ═══")]
+        [SerializeField] private Button spinFreeButton;
+        [SerializeField] private Button spinAdButton;
+        [SerializeField] private Button closeButton;
+        
+        [Header("═══ INFO ═══")]
+        [SerializeField] private TextMeshProUGUI freeSpinsText;
+        [SerializeField] private TextMeshProUGUI resultText;
+        [SerializeField] private GameObject resultPanel;
+        
+        [Header("═══ SPIN SETTINGS ═══")]
+        [SerializeField] private float spinDuration = 4f;
+        [SerializeField] private int minSpins = 3;
+        [SerializeField] private int maxSpins = 5;
+        [SerializeField] private AnimationCurve spinCurve;
+        
+        [Header("═══ AUDIO ═══")]
+        [SerializeField] private AudioClip tickSound;
+        
+        private bool isSpinning = false;
+        private int segmentCount = 8;
+        
+        protected override void Awake()
+        {
+            base.Awake();
+            
+            spinFreeButton?.onClick.AddListener(OnSpinFreeClicked);
+            spinAdButton?.onClick.AddListener(OnSpinAdClicked);
+            closeButton?.onClick.AddListener(OnCloseClicked);
+            
+            // Default spin curve if not set
+            if (spinCurve == null || spinCurve.length == 0)
+            {
+                spinCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
+            }
+        }
+        
+        protected override void OnShown()
+        {
+            base.OnShown();
+            
+            UpdateDisplay();
+            
+            if (resultPanel != null)
+            {
+                resultPanel.SetActive(false);
+            }
+            
+            // Get segment count from manager
+            if (SpinWheelManager.Instance != null)
+            {
+                segmentCount = SpinWheelManager.Instance.Segments.Count;
+            }
+        }
+        
+        private void UpdateDisplay()
+        {
+            if (SpinWheelManager.Instance == null) return;
+            
+            int freeSpins = SpinWheelManager.Instance.FreeSpinsRemaining;
+            
+            // Update free spins text
+            if (freeSpinsText != null)
+            {
+                freeSpinsText.text = $"Free Spins: {freeSpins}";
+            }
+            
+            // Update button states
+            if (spinFreeButton != null)
+            {
+                spinFreeButton.interactable = freeSpins > 0 && !isSpinning;
+            }
+            
+            if (spinAdButton != null)
+            {
+                spinAdButton.interactable = !isSpinning;
+                spinAdButton.gameObject.SetActive(freeSpins <= 0);
+            }
+        }
+        
+        private void OnSpinFreeClicked()
+        {
+            if (isSpinning) return;
+            
+            AudioManager.Instance?.PlayButtonClick();
+            
+            WheelSegment result = SpinWheelManager.Instance?.SpinFree();
+            
+            if (result != null)
+            {
+                StartCoroutine(SpinWheelAnimation(result));
+            }
+        }
+        
+        private void OnSpinAdClicked()
+        {
+            if (isSpinning) return;
+            
+            AudioManager.Instance?.PlayButtonClick();
+            
+            // In real implementation, show ad first
+            // For now, directly spin
+            #if UNITY_EDITOR
+            WheelSegment result = SpinWheelManager.Instance?.SpinWithAd();
+            if (result != null)
+            {
+                StartCoroutine(SpinWheelAnimation(result));
+            }
+            #endif
+        }
+        
+        private void OnCloseClicked()
+        {
+            if (isSpinning) return;
+            
+            AudioManager.Instance?.PlayButtonClick();
+            Hide();
+        }
+        
+        private IEnumerator SpinWheelAnimation(WheelSegment result)
+        {
+            isSpinning = true;
+            UpdateDisplay();
+            
+            // Calculate target angle
+            int segmentIndex = SpinWheelManager.Instance.GetSegmentIndex(result);
+            float segmentAngle = 360f / segmentCount;
+            float targetAngle = segmentIndex * segmentAngle + segmentAngle / 2f;
+            
+            // Add random full rotations
+            int fullSpins = Random.Range(minSpins, maxSpins + 1);
+            float totalRotation = fullSpins * 360f + targetAngle;
+            
+            // Current angle
+            float startAngle = wheelTransform.eulerAngles.z;
+            float elapsed = 0f;
+            float lastTickAngle = startAngle;
+            
+            AudioManager.Instance?.PlaySpinWheel();
+            
+            while (elapsed < spinDuration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = elapsed / spinDuration;
+                float curveValue = spinCurve.Evaluate(t);
+                
+                float currentAngle = Mathf.Lerp(startAngle, startAngle + totalRotation, curveValue);
+                wheelTransform.eulerAngles = new Vector3(0f, 0f, -currentAngle);
+                
+                // Tick sound
+                float angleDiff = Mathf.Abs(currentAngle - lastTickAngle);
+                if (angleDiff >= segmentAngle)
+                {
+                    if (tickSound != null)
+                    {
+                        AudioManager.Instance?.PlaySFX(tickSound, 0.5f);
+                    }
+                    lastTickAngle = currentAngle;
+                }
+                
+                yield return null;
+            }
+            
+            // Ensure final position
+            wheelTransform.eulerAngles = new Vector3(0f, 0f, -(startAngle + totalRotation));
+            
+            // Show result
+            ShowResult(result);
+            
+            isSpinning = false;
+            UpdateDisplay();
+        }
+        
+        private void ShowResult(WheelSegment result)
+        {
+            AudioManager.Instance?.PlayReward();
+            
+            if (resultPanel != null)
+            {
+                resultPanel.SetActive(true);
+            }
+            
+            if (resultText != null)
+            {
+                resultText.text = $"You won:\n{result.GetDescription()}";
+            }
+        }
+    }
+}
+4️⃣5️⃣ CardUI.cs (UI folder)
+
+csharp
+
+// Location: Assets/Scripts/UI/CardUI.cs
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+using System.Collections;
+using System.Collections.Generic;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Card selection interface with flip animation
+    /// </summary>
+    public class CardUI : UIScreen
+    {
+        [Header("═══ CARDS ═══")]
+        [SerializeField] private List<CardItemUI> cardItems;
+        
+        [Header("═══ INFO ═══")]
+        [SerializeField] private TextMeshProUGUI titleText;
+        [SerializeField] private TextMeshProUGUI picksRemainingText;
+        [SerializeField] private TextMeshProUGUI instructionText;
+        
+        [Header("═══ BUTTONS ═══")]
+        [SerializeField] private Button extraPickAdButton;
+        [SerializeField] private Button closeButton;
+        
+        [Header("═══ ANIMATION ═══")]
+        [SerializeField] private float flipDuration = 0.5f;
+        
+        private int pickedCount = 0;
+        
+        protected override void Awake()
+        {
+            base.Awake();
+            
+            extraPickAdButton?.onClick.AddListener(OnExtraPickAdClicked);
+            closeButton?.onClick.AddListener(OnCloseClicked);
+            
+            // Initialize card items
+            for (int i = 0; i < cardItems.Count; i++)
+            {
+                int index = i;
+                cardItems[i].Initialize(index, OnCardClicked);
+            }
+        }
+        
+        protected override void OnShown()
+        {
+            base.OnShown();
+            
+            pickedCount = 0;
+            
+            if (CardManager.Instance != null)
+            {
+                CardManager.Instance.OnCardPicked += HandleCardPicked;
+            }
+            
+            UpdateDisplay();
+        }
+        
+        protected override void OnHidden()
+        {
+            base.OnHidden();
+            
+            if (CardManager.Instance != null)
+            {
+                CardManager.Instance.OnCardPicked -= HandleCardPicked;
+            }
+        }
+        
+        private void UpdateDisplay()
+        {
+            if (CardManager.Instance == null) return;
+            
+            List<CardData> cards = CardManager.Instance.CurrentCards;
+            int picksRemaining = CardManager.Instance.PicksRemaining;
+            
+            // Update title
+            if (titleText != null)
+            {
+                titleText.text = "PICK YOUR REWARD!";
+            }
+            
+            // Update picks remaining
+            if (picksRemainingText != null)
+            {
+                picksRemainingText.text = $"Picks: {picksRemaining}";
+            }
+            
+            // Update instruction
+            if (instructionText != null)
+            {
+                if (picksRemaining > 0)
+                {
+                    instructionText.text = "Tap a card to reveal your reward!";
+                }
+                else
+                {
+                    instructionText.text = "All picks used!";
+                }
+            }
+            
+            // Update cards
+            for (int i = 0; i < cardItems.Count && i < cards.Count; i++)
+            {
+                cardItems[i].Setup(cards[i], picksRemaining > 0);
+            }
+            
+            // Hide extra cards
+            for (int i = cards.Count; i < cardItems.Count; i++)
+            {
+                cardItems[i].gameObject.SetActive(false);
+            }
+            
+            // Update extra pick button
+            if (extraPickAdButton != null)
+            {
+                bool hasUnrevealedCards = false;
+                foreach (var card in cards)
+                {
+                    if (!card.isRevealed)
+                    {
+                        hasUnrevealedCards = true;
+                        break;
+                    }
+                }
+                
+                extraPickAdButton.gameObject.SetActive(picksRemaining <= 0 && hasUnrevealedCards);
+            }
+            
+            // Update close button
+            if (closeButton != null)
+            {
+                closeButton.interactable = true;
+            }
+        }
+        
+        private void OnCardClicked(int cardIndex)
+        {
+            if (CardManager.Instance == null) return;
+            if (CardManager.Instance.PicksRemaining <= 0) return;
+            
+            CardData card = CardManager.Instance.PickCard(cardIndex);
+            
+            if (card.isRevealed)
+            {
+                // Animate card flip
+                StartCoroutine(FlipCard(cardIndex, card));
+            }
+        }
+        
+        private IEnumerator FlipCard(int index, CardData card)
+        {
+            CardItemUI cardItem = cardItems[index];
+            
+            // Flip to 90 degrees (edge-on)
+            float elapsed = 0f;
+            float halfDuration = flipDuration / 2f;
+            
+            while (elapsed < halfDuration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = elapsed / halfDuration;
+                float scaleX = Mathf.Lerp(1f, 0f, t);
+                cardItem.transform.localScale = new Vector3(scaleX, 1f, 1f);
+                yield return null;
+            }
+            
+            // Switch to revealed state
+            cardItem.ShowRevealed(card);
+            AudioManager.Instance?.PlayCardFlip();
+            
+            // Flip back
+            elapsed = 0f;
+            
+            while (elapsed < halfDuration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = elapsed / halfDuration;
+                float scaleX = Mathf.Lerp(0f, 1f, t);
+                cardItem.transform.localScale = new Vector3(scaleX, 1f, 1f);
+                yield return null;
+            }
+            
+            cardItem.transform.localScale = Vector3.one;
+            
+            AudioManager.Instance?.PlayReward();
+            
+            UpdateDisplay();
+        }
+        
+        private void HandleCardPicked(CardData card)
+        {
+            pickedCount++;
+        }
+        
+        private void OnExtraPickAdClicked()
+        {
+            AudioManager.Instance?.PlayButtonClick();
+            
+            // In real implementation, show ad first
+            // Then allow picking with CardManager.Instance.PickCardWithAd()
+            #if UNITY_EDITOR
+            UIManager.Instance?.ShowPopup("Watch ad for extra pick!");
+            #endif
+        }
+        
+        private void OnCloseClicked()
+        {
+            AudioManager.Instance?.PlayButtonClick();
+            
+            CardManager.Instance?.CloseCardSelection();
+            Hide();
+            
+            // Go to next level
+            GameManager.Instance?.NextLevel();
+        }
+    }
+    
+    /// <summary>
+    /// Individual card item UI
+    /// </summary>
+    [System.Serializable]
+    public class CardItemUI : MonoBehaviour
+    {
+        [Header("═══ UI ELEMENTS ═══")]
+        [SerializeField] private GameObject cardBack;
+        [SerializeField] private GameObject cardFront;
+        [SerializeField] private Image rarityBorder;
+        [SerializeField] private TextMeshProUGUI rewardText;
+        [SerializeField] private Image rewardIcon;
+        [SerializeField] private Button cardButton;
+        
+        private int cardIndex;
+        private System.Action<int> onClickCallback;
+        private CardData cardData;
+        
+        public void Initialize(int index, System.Action<int> onClick)
+        {
+            cardIndex = index;
+            onClickCallback = onClick;
+            
+            if (cardButton != null)
+            {
+                cardButton.onClick.AddListener(OnClicked);
+            }
+        }
+        
+        public void Setup(CardData data, bool canPick)
+        {
+            cardData = data;
+            gameObject.SetActive(true);
+            
+            if (data.isRevealed)
+            {
+                ShowRevealed(data);
+            }
+            else
+            {
+                ShowHidden();
+            }
+            
+            if (cardButton != null)
+            {
+                cardButton.interactable = !data.isRevealed && canPick;
+            }
+        }
+        
+        public void ShowHidden()
+        {
+            if (cardBack != null) cardBack.SetActive(true);
+            if (cardFront != null) cardFront.SetActive(false);
+        }
+        
+        public void ShowRevealed(CardData data)
+        {
+            if (cardBack != null) cardBack.SetActive(false);
+            if (cardFront != null) cardFront.SetActive(true);
+            
+            // Rarity border color
+            if (rarityBorder != null)
+            {
+                rarityBorder.color = data.GetRarityColor();
+            }
+            
+            // Reward text
+            if (rewardText != null)
+            {
+                rewardText.text = data.GetDescription();
+            }
+        }
+        
+        private void OnClicked()
+        {
+            onClickCallback?.Invoke(cardIndex);
+        }
+    }
+}
+4️⃣6️⃣ PopupManager.cs (UI folder)
+
+csharp
+
+// Location: Assets/Scripts/UI/PopupManager.cs
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+using System;
+using System.Collections;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Manages generic popup dialogs
+    /// </summary>
+    public class PopupManager : MonoBehaviour
+    {
+        [Header("═══ SIMPLE POPUP ═══")]
+        [SerializeField] private GameObject simplePopupPanel;
+        [SerializeField] private TextMeshProUGUI simpleMessageText;
+        [SerializeField] private Button simpleOkButton;
+        
+        [Header("═══ CONFIRMATION POPUP ═══")]
+        [SerializeField] private GameObject confirmPopupPanel;
+        [SerializeField] private TextMeshProUGUI confirmMessageText;
+        [SerializeField] private Button confirmYesButton;
+        [SerializeField] private Button confirmNoButton;
+        
+        [Header("═══ LOADING POPUP ═══")]
+        [SerializeField] private GameObject loadingPanel;
+        [SerializeField] private TextMeshProUGUI loadingText;
+        
+        [Header("═══ TOAST MESSAGE ═══")]
+        [SerializeField] private GameObject toastPanel;
+        [SerializeField] private TextMeshProUGUI toastText;
+        [SerializeField] private float toastDuration = 2f;
+        
+        [Header("═══ ANIMATION ═══")]
+        [SerializeField] private float fadeInDuration = 0.2f;
+        [SerializeField] private float fadeOutDuration = 0.2f;
+        
+        private Action simpleOnClose;
+        private Action confirmOnYes;
+        private Action confirmOnNo;
+        
+        private CanvasGroup simpleCanvasGroup;
+        private CanvasGroup confirmCanvasGroup;
+        private CanvasGroup toastCanvasGroup;
+        
+        private void Awake()
+        {
+            // Get canvas groups
+            if (simplePopupPanel != null)
+            {
+                simpleCanvasGroup = simplePopupPanel.GetComponent<CanvasGroup>();
+                if (simpleCanvasGroup == null)
+                {
+                    simpleCanvasGroup = simplePopupPanel.AddComponent<CanvasGroup>();
+                }
+            }
+            
+            if (confirmPopupPanel != null)
+            {
+                confirmCanvasGroup = confirmPopupPanel.GetComponent<CanvasGroup>();
+                if (confirmCanvasGroup == null)
+                {
+                    confirmCanvasGroup = confirmPopupPanel.AddComponent<CanvasGroup>();
+                }
+            }
+            
+            if (toastPanel != null)
+            {
+                toastCanvasGroup = toastPanel.GetComponent<CanvasGroup>();
+                if (toastCanvasGroup == null)
+                {
+                    toastCanvasGroup = toastPanel.AddComponent<CanvasGroup>();
+                }
+            }
+            
+            // Setup button listeners
+            simpleOkButton?.onClick.AddListener(OnSimpleOkClicked);
+            confirmYesButton?.onClick.AddListener(OnConfirmYesClicked);
+            confirmNoButton?.onClick.AddListener(OnConfirmNoClicked);
+            
+            // Hide all initially
+            if (simplePopupPanel != null) simplePopupPanel.SetActive(false);
+            if (confirmPopupPanel != null) confirmPopupPanel.SetActive(false);
+            if (loadingPanel != null) loadingPanel.SetActive(false);
+            if (toastPanel != null) toastPanel.SetActive(false);
+        }
+        
+        // ═══════════════════════════════════════════
+        // SIMPLE POPUP
+        // ═══════════════════════════════════════════
+        
+        public void ShowPopup(string message, Action onClose = null)
+        {
+            if (simplePopupPanel == null) return;
+            
+            simpleOnClose = onClose;
+            
+            if (simpleMessageText != null)
+            {
+                simpleMessageText.text = message;
+            }
+            
+            StartCoroutine(ShowPanel(simplePopupPanel, simpleCanvasGroup));
+        }
+        
+        private void OnSimpleOkClicked()
+        {
+            AudioManager.Instance?.PlayButtonClick();
+            
+            StartCoroutine(HidePanel(simplePopupPanel, simpleCanvasGroup, () =>
+            {
+                simpleOnClose?.Invoke();
+                simpleOnClose = null;
+            }));
+        }
+        
+        // ═══════════════════════════════════════════
+        // CONFIRMATION POPUP
+        // ═══════════════════════════════════════════
+        
+        public void ShowConfirmation(string message, Action onYes, Action onNo = null)
+        {
+            if (confirmPopupPanel == null) return;
+            
+            confirmOnYes = onYes;
+            confirmOnNo = onNo;
+            
+            if (confirmMessageText != null)
+            {
+                confirmMessageText.text = message;
+            }
+            
+            StartCoroutine(ShowPanel(confirmPopupPanel, confirmCanvasGroup));
+        }
+        
+        private void OnConfirmYesClicked()
+        {
+            AudioManager.Instance?.PlayButtonClick();
+            
+            StartCoroutine(HidePanel(confirmPopupPanel, confirmCanvasGroup, () =>
+            {
+                confirmOnYes?.Invoke();
+                confirmOnYes = null;
+                confirmOnNo = null;
+            }));
+        }
+        
+        private void OnConfirmNoClicked()
+        {
+            AudioManager.Instance?.PlayButtonClick();
+            
+            StartCoroutine(HidePanel(confirmPopupPanel, confirmCanvasGroup, () =>
+            {
+                confirmOnNo?.Invoke();
+                confirmOnYes = null;
+                confirmOnNo = null;
+            }));
+        }
+        
+        // ═══════════════════════════════════════════
+        // LOADING POPUP
+        // ═══════════════════════════════════════════
+        
+        public void ShowLoading(string message = "Loading...")
+        {
+            if (loadingPanel == null) return;
+            
+            if (loadingText != null)
+            {
+                loadingText.text = message;
+            }
+            
+            loadingPanel.SetActive(true);
+        }
+        
+        public void HideLoading()
+        {
+            if (loadingPanel != null)
+            {
+                loadingPanel.SetActive(false);
+            }
+        }
+        
+        // ═══════════════════════════════════════════
+        // TOAST MESSAGE
+        // ═══════════════════════════════════════════
+        
+        public void ShowToast(string message)
+        {
+            if (toastPanel == null) return;
+            
+            if (toastText != null)
+            {
+                toastText.text = message;
+            }
+            
+            StartCoroutine(ShowToastCoroutine());
+        }
+        
+        private IEnumerator ShowToastCoroutine()
+        {
+            // Show
+            yield return ShowPanel(toastPanel, toastCanvasGroup);
+            
+            // Wait
+            yield return new WaitForSecondsRealtime(toastDuration);
+            
+            // Hide
+            yield return HidePanel(toastPanel, toastCanvasGroup);
+        }
+        
+        // ═══════════════════════════════════════════
+        // ANIMATION HELPERS
+        // ═══════════════════════════════════════════
+        
+        private IEnumerator ShowPanel(GameObject panel, CanvasGroup canvasGroup)
+        {
+            panel.SetActive(true);
+            
+            if (canvasGroup != null)
+            {
+                canvasGroup.alpha = 0f;
+                float elapsed = 0f;
+                
+                while (elapsed < fadeInDuration)
+                {
+                    elapsed += Time.unscaledDeltaTime;
+                    canvasGroup.alpha = Mathf.Lerp(0f, 1f, elapsed / fadeInDuration);
+                    yield return null;
+                }
+                
+                canvasGroup.alpha = 1f;
+            }
+        }
+        
+        private IEnumerator HidePanel(GameObject panel, CanvasGroup canvasGroup, Action onComplete = null)
+        {
+            if (canvasGroup != null)
+            {
+                canvasGroup.alpha = 1f;
+                float elapsed = 0f;
+                
+                while (elapsed < fadeOutDuration)
+                {
+                    elapsed += Time.unscaledDeltaTime;
+                    canvasGroup.alpha = Mathf.Lerp(1f, 0f, elapsed / fadeOutDuration);
+                    yield return null;
+                }
+                
+                canvasGroup.alpha = 0f;
+            }
+            
+            panel.SetActive(false);
+            
+            onComplete?.Invoke();
+        }
+    }
+}
+4️⃣7️⃣ LevelSelectUI.cs (UI folder)
+
+csharp
+
+// Location: Assets/Scripts/UI/LevelSelectUI.cs
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+using System.Collections.Generic;
+
+namespace SpaceConquest
+{
+    /// <summary>
+    /// Level selection grid interface
+    /// </summary>
+    public class LevelSelectUI : UIScreen
+    {
+        [Header("═══ LEVEL GRID ═══")]
+        [SerializeField] private Transform levelGridContainer;
+        [SerializeField] private GameObject levelButtonPrefab;
+        [SerializeField] private int levelsPerPage = 20;
+        
+        [Header("═══ PAGINATION ═══")]
+        [SerializeField] private Button prevPageButton;
+        [SerializeField] private Button nextPageButton;
+        [SerializeField] private TextMeshProUGUI pageText;
+        
+        [Header("═══ INFO ═══")]
+        [SerializeField] private TextMeshProUGUI totalStarsText;
+        
+        [Header("═══ BUTTONS ═══")]
+        [SerializeField] private Button closeButton;
+        
+        private int currentPage = 0;
+        private int totalPages = 1;
+        private List<LevelButtonUI> levelButtons = new List<LevelButtonUI>();
+        
+        protected override void Awake()
+        {
+            base.Awake();
+            
+            prevPageButton?.onClick.AddListener(OnPrevPageClicked);
+            nextPageButton?.onClick.AddListener(OnNextPageClicked);
+            closeButton?.onClick.AddListener(OnCloseClicked);
+        }
+        
+        protected override void OnShown()
+        {
+            base.OnShown();
+            
+            currentPage = 0;
+            CalculateTotalPages();
+            PopulateLevels();
+            UpdateDisplay();
+        }
+        
+        private void CalculateTotalPages()
+        {
+            int highestLevel = SaveManager.Instance?.CurrentSaveData?.highestLevel ?? 1;
+            int displayLevels = Mathf.Max(highestLevel + 10, levelsPerPage);
+            totalPages = Mathf.CeilToInt((float)displayLevels / levelsPerPage);
+        }
+        
+        private void PopulateLevels()
+        {
+            // Clear existing
+            foreach (var button in levelButtons)
+            {
+                if (button != null)
+                {
+                    Destroy(button.gameObject);
+                }
+            }
+            levelButtons.Clear();
+            
+            if (levelButtonPrefab == null || levelGridContainer == null) return;
+            
+            // Create level buttons for current page
+            int startLevel = currentPage * levelsPerPage + 1;
+            int endLevel = startLevel + levelsPerPage;
+            
+            for (int level = startLevel; level < endLevel; level++)
+            {
+                GameObject buttonObj = Instantiate(levelButtonPrefab, levelGridContainer);
+                LevelButtonUI buttonUI = buttonObj.GetComponent<LevelButtonUI>();
+                
+                if (buttonUI != null)
+                {
+                    buttonUI.Setup(level, OnLevelSelected);
+                    levelButtons.Add(buttonUI);
+                }
+            }
+        }
+        
+        private void UpdateDisplay()
+        {
+            // Update pagination
+            if (prevPageButton != null)
+            {
+                prevPageButton.interactable = currentPage > 0;
+            }
+            
+            if (nextPageButton != null)
+            {
+                nextPageButton.interactable = currentPage < totalPages - 1;
+            }
+            
+            if (pageText != null)
+            {
+                pageText.text = $"Page {currentPage + 1}/{totalPages}";
+            }
+            
+            // Update total stars
+            if (totalStarsText != null)
+            {
+                int totalStars = LevelManager.Instance?.GetTotalStars(1, 999) ?? 0;
+                totalStarsText.text = $"Total Stars: {totalStars}";
+            }
+        }
+        
+        private void OnLevelSelected(int level)
+        {
+            AudioManager.Instance?.PlayButtonClick();
+            
+            bool isUnlocked = SaveManager.Instance?.IsLevelUnlocked(level) ?? false;
+            
+            if (isUnlocked)
+            {
+                GameManager.Instance?.StartLevel(level);
+                SceneController.Instance?.LoadGameplay();
+            }
+            else
+            {
+                UIManager.Instance?.ShowPopup("Complete previous levels to unlock!");
+            }
+        }
+        
+        private void OnPrevPageClicked()
+        {
+            AudioManager.Instance?.PlayButtonClick();
+            
+            if (currentPage > 0)
+            {
+                currentPage--;
+                PopulateLevels();
+                UpdateDisplay();
+            }
+        }
+        
+        private void OnNextPageClicked()
+        {
+            AudioManager.Instance?.PlayButtonClick();
+            
+            if (currentPage < totalPages - 1)
+            {
+                currentPage++;
+                PopulateLevels();
+                UpdateDisplay();
+            }
+        }
+        
+        private void OnCloseClicked()
+        {
+            AudioManager.Instance?.PlayButtonClick();
+            UIManager.Instance?.GoBack();
+        }
+    }
+    
+    /// <summary>
+    /// Individual level button
+    /// </summary>
+    public class LevelButtonUI : MonoBehaviour
+    {
+        [Header("═══ UI ELEMENTS ═══")]
+        [SerializeField] private TextMeshProUGUI levelNumberText;
+        [SerializeField] private Image[] starImages;
+        [SerializeField] private Button button;
+        [SerializeField] private GameObject lockedOverlay;
+        [SerializeField] private Image backgroundImage;
+        
+        [Header("═══ SPRITES ═══")]
+        [SerializeField] private Sprite starEmpty;
+        [SerializeField] private Sprite starFilled;
+        
+        [Header("═══ COLORS ═══")]
+        [SerializeField] private Color unlockedColor = Color.white;
+        [SerializeField] private Color lockedColor = Color.gray;
+        [SerializeField] private Color completedColor = new Color(0.2f, 0.8f, 0.2f, 1f);
+        
+        private int levelNumber;
+        private System.Action<int> onClickCallback;
+        
+        public void Setup(int level, System.Action<int> onClick)
+        {
+            levelNumber = level;
+            onClickCallback = onClick;
+            
+            // Setup button
+            if (button != null)
+            {
+                button.onClick.AddListener(OnClicked);
+            }
+            
+            // Get level data
+            bool isUnlocked = SaveManager.Instance?.IsLevelUnlocked(level) ?? false;
+            int stars = SaveManager.Instance?.GetLevelStars(level) ?? 0;
+            
+            // Update level number
+            if (levelNumberText != null)
+            {
+                levelNumberText.text = level.ToString();
+            }
+            
+            // Update stars
+            for (int i = 0; i < starImages.Length; i++)
+            {
+                if (starImages[i] != null)
+                {
+                    starImages[i].sprite = i < stars ? starFilled : starEmpty;
+                    starImages[i].gameObject.SetActive(isUnlocked);
+                }
+            }
+            
+            // Update locked state
+            if (lockedOverlay != null)
+            {
+                lockedOverlay.SetActive(!isUnlocked);
+            }
+            
+            // Update background
+            if (backgroundImage != null)
+            {
+                if (!isUnlocked)
+                {
+                    backgroundImage.color = lockedColor;
+                }
+                else if (stars > 0)
+                {
+                    backgroundImage.color = completedColor;
+                }
+                else
+                {
+                    backgroundImage.color = unlockedColor;
+                }
+            }
+            
+            // Update button interactable
+            if (button != null)
+            {
+                button.interactable = isUnlocked;
+            }
+        }
+        
+        private void OnClicked()
+        {
+            onClickCallback?.Invoke(levelNumber);
+        }
+    }
+}
+✅ PART 5C COMPLETE!
+
+Scripts in Part 5C:
+
+#	Script	Purpose
+41	UpgradeUI.cs	Upgrade menu interface
+42	SettingsUI.cs	Settings panel
+43	DailyRewardUI.cs	Daily reward popup
+44	SpinWheelUI.cs	Spin wheel with animation
+45	CardUI.cs	Card selection with flip
+46	PopupManager.cs	Generic popup system
+47	LevelSelectUI.cs	Level selection grid
+📊 COMPLETE UI SCRIPTS SUMMARY (Part 5A + 5B + 5C):
+
+#	Script	Location
+31	UIManager.cs	UI/
+32	UIScreen.cs	UI/
+33	MainMenuUI.cs	UI/
+34	GameplayUI.cs	UI/
+35	PauseMenuUI.cs	UI/
+36	LevelCompleteUI.cs	UI/
+37	ShopUI.cs	UI/
+38	ShopItemUI.cs	UI/
+39	ChestItemUI.cs	UI/
+40	IAPItemUI.cs	UI/
+41	UpgradeUI.cs	UI/
+42	SettingsUI.cs	UI/
+43	DailyRewardUI.cs	UI/
+44	SpinWheelUI.cs	UI/
+45	CardUI.cs	UI/
+46	PopupManager.cs	UI/
+47	LevelSelectUI.cs	UI/
+📊 OVERALL PROGRESS TRACKER:
+
+Phase	Status	Scripts
+Part 1	✅ Complete	1-7 (Core + Gameplay)
+Part 2	✅ Complete	8-14 (Input + AI + Level Gen)
+Part 3	✅ Complete	15-22 (Economy + Save + Audio)
+Part 4	✅ Complete	23-30 (Cards + Chests + Shop + Utils)
+Part 5A	✅ Complete	31-34 (UI Base + Main)
+Part 5B	✅ Complete	35-40 (UI Menus + Shop)
+Part 5C	✅ Complete	41-47 (UI Popups + Features)
+Part 6	🔜 Next	Scene Setup + Prefabs Guide
+Part 7	📋 Pending	Final Assembly + Testing
+📝 NEXT PART (Part 6) WILL INCLUDE:
+
+Scene setup instructions
+Prefab creation guide
+Hierarchy organization
+Component configuration
+Layer and tag setup
+Camera setup
+Initial testing checklist
+Reply "next" for Part 6 (Setup Guide)! 🚀
+
+
+
+
+
+next
+
+
+ok ?

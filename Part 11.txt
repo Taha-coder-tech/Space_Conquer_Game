@@ -1,0 +1,756 @@
+═══════════════════════════════════════════════════════════════
+YOUR SPLASH SCENE HIERARCHY SHOULD NOW LOOK EXACTLY LIKE THIS:
+═══════════════════════════════════════════════════════════════
+
+📦 SplashScene
+├── Main Camera
+├── Bootstrap (with Bootstrap.cs script attached)
+├── SplashCanvas
+│   ├── Background (black full-screen image)
+│   ├── GameTitle (text: "SPACE CONQUEST")
+│   └── LoadingText (text: "Loading...")
+└── EventSystem
+
+═══════════════════════════════════════════════════════════════
+SAVE THE SCENE
+═══════════════════════════════════════════════════════════════
+
+Press Ctrl+S
+
+The SplashScene is now complete!
+(But we still need to create the PersistentManagers prefab)
+📋 STEP 12: CREATE PERSISTENT MANAGERS PREFAB (Complete Guide)
+text
+
+═══════════════════════════════════════════════════════════════
+WHAT WE'RE DOING:
+═══════════════════════════════════════════════════════════════
+
+We're creating ONE object that contains ALL the managers
+(CurrencyManager, SaveManager, AudioManager, etc.)
+
+This object will:
+- Be created when the game starts
+- Stay alive between scenes (DontDestroyOnLoad)
+- Handle all game systems
+
+═══════════════════════════════════════════════════════════════
+STEP 1: CREATE THE MAIN CONTAINER OBJECT
+═══════════════════════════════════════════════════════════════
+
+We'll create this in ANY scene (SplashScene is fine):
+
+1. Make sure you're in SplashScene
+
+2. Right-click in empty area of Hierarchy
+
+3. Select: Create Empty
+
+4. Rename to: PersistentManagers
+
+5. With PersistentManagers selected, in Inspector:
+   - Transform Position: X=0, Y=0, Z=0
+
+═══════════════════════════════════════════════════════════════
+STEP 2: ADD ALL THE MANAGER CHILDREN
+═══════════════════════════════════════════════════════════════
+
+Now we create 13 child objects and add scripts to each.
+
+I'll show you the FIRST ONE in detail, then you repeat for the others:
+
+FIRST MANAGER (Detailed Steps):
+--------------------------------
+
+1. Right-click on "PersistentManagers" in Hierarchy
+
+2. Select: Create Empty
+
+3. Rename to: GameManager
+
+4. With GameManager selected, click "Add Component" in Inspector
+
+5. Type: GameManager
+
+6. Click on "GameManager (Script)" when it appears
+
+7. The script is now attached!
+
+8. In Inspector, you'll see the GameManager script with some fields:
+   - References
+   - Game Settings
+   - Debug
+   
+   Leave everything as is for now - we'll configure later
+
+
+NOW REPEAT THE ABOVE STEPS FOR THESE 12 MORE MANAGERS:
+-------------------------------------------------------
+
+Create these as children of PersistentManagers:
+
+Child Object Name       →  Script to Add
+─────────────────────────────────────────────────
+CurrencyManager         →  CurrencyManager.cs
+UpgradeManager          →  UpgradeManager.cs
+AudioManager            →  AudioManager.cs
+SaveManager             →  SaveManager.cs
+CardManager             →  CardManager.cs
+ChestManager            →  ChestManager.cs
+ShopManager             →  ShopManager.cs
+DailyRewardManager      →  DailyRewardManager.cs
+SpinWheelManager        →  SpinWheelManager.cs
+TutorialManager         →  TutorialManager.cs
+SceneController         →  SceneController.cs
+UIManager               →  UIManager.cs
+
+For each one:
+- Right-click PersistentManagers > Create Empty > Rename
+- Add Component > Search for script > Add it
+
+═══════════════════════════════════════════════════════════════
+YOUR HIERARCHY SHOULD NOW LOOK LIKE THIS:
+═══════════════════════════════════════════════════════════════
+
+📦 SplashScene
+├── Main Camera
+├── Bootstrap
+├── PersistentManagers
+│   ├── GameManager (has GameManager.cs)
+│   ├── CurrencyManager (has CurrencyManager.cs)
+│   ├── UpgradeManager (has UpgradeManager.cs)
+│   ├── AudioManager (has AudioManager.cs)
+│   ├── SaveManager (has SaveManager.cs)
+│   ├── CardManager (has CardManager.cs)
+│   ├── ChestManager (has ChestManager.cs)
+│   ├── ShopManager (has ShopManager.cs)
+│   ├── DailyRewardManager (has DailyRewardManager.cs)
+│   ├── SpinWheelManager (has SpinWheelManager.cs)
+│   ├── TutorialManager (has TutorialManager.cs)
+│   ├── SceneController (has SceneController.cs)
+│   └── UIManager (has UIManager.cs)
+├── SplashCanvas
+│   ├── Background
+│   ├── GameTitle
+│   └── LoadingText
+└── EventSystem
+
+═══════════════════════════════════════════════════════════════
+STEP 3: TURN THIS INTO A PREFAB
+═══════════════════════════════════════════════════════════════
+
+Now we save this as a reusable prefab file:
+
+1. In Project window, navigate to: Assets > Prefabs
+
+2. If there's no "Managers" folder inside Prefabs:
+   - Right-click inside Prefabs folder
+   - Create > Folder
+   - Name it: Managers
+
+3. You should now have: Assets/Prefabs/Managers
+
+4. Go back to Hierarchy window
+
+5. Click on "PersistentManagers" to select it
+
+6. DRAG "PersistentManagers" from Hierarchy window
+
+7. DROP it into the Prefabs/Managers folder in Project window
+
+8. Release mouse button
+
+9. Look at PersistentManagers in Hierarchy:
+   - It should now be BLUE colored (means it's a prefab!)
+
+10. In Project window, you should see:
+    Assets/Prefabs/Managers/PersistentManagers.prefab
+
+═══════════════════════════════════════════════════════════════
+STEP 4: CONNECT PREFAB TO BOOTSTRAP
+═══════════════════════════════════════════════════════════════
+
+Now we tell Bootstrap to use this prefab:
+
+1. In Hierarchy, click on "Bootstrap" object
+
+2. In Inspector, find the Bootstrap script
+
+3. Find the field: "Persistent Managers Prefab"
+
+4. METHOD A (Drag):
+   - Go to Project window
+   - Find: Assets/Prefabs/Managers/PersistentManagers
+   - DRAG it from Project window
+   - DROP it onto "Persistent Managers Prefab" field in Inspector
+
+5. METHOD B (Click):
+   - Click the small circle ⊙ next to the field
+   - A "Select GameObject" window opens
+   - Find "PersistentManagers" in the list
+   - Double-click it
+
+6. The field should now show: "PersistentManagers" (not None)
+
+═══════════════════════════════════════════════════════════════
+STEP 5: DELETE FROM SCENE (Cleanup)
+═══════════════════════════════════════════════════════════════
+
+Since Bootstrap will CREATE the managers at runtime,
+we don't need them sitting in the scene:
+
+1. In Hierarchy, right-click on "PersistentManagers"
+
+2. Select: Delete
+
+3. Confirm: Yes, delete
+
+DON'T WORRY! The prefab file still exists in Project window.
+Bootstrap will instantiate it when game starts.
+
+Your Hierarchy should now be:
+📦 SplashScene
+├── Main Camera
+├── Bootstrap (with PersistentManagers prefab assigned)
+├── SplashCanvas
+│   ├── Background
+│   ├── GameTitle
+│   └── LoadingText
+└── EventSystem
+
+═══════════════════════════════════════════════════════════════
+SAVE EVERYTHING
+═══════════════════════════════════════════════════════════════
+
+1. Press Ctrl+S (save scene)
+2. Press Ctrl+Shift+S (save project)
+
+PERSISTENT MANAGERS PREFAB IS COMPLETE!
+📋 STEP 13: FINAL VERIFICATION
+text
+
+═══════════════════════════════════════════════════════════════
+CHECK YOUR WORK
+═══════════════════════════════════════════════════════════════
+
+1. CHECK BOOTSTRAP IS CONFIGURED:
+   - Click Bootstrap in Hierarchy
+   - In Inspector, Bootstrap script should show:
+     * Persistent Managers Prefab: PersistentManagers
+     * Splash Duration: 2
+     * Next Scene: MainMenuScene
+
+2. CHECK PREFAB EXISTS:
+   - In Project window, go to: Assets/Prefabs/Managers
+   - You should see: PersistentManagers.prefab
+   - Click on it
+   - In Inspector, you should see all 13 managers listed
+
+3. CHECK SCENES IN BUILD SETTINGS:
+   - Go to: File > Build Settings
+   - You should see:
+     0: Scenes/SplashScene
+     1: Scenes/MainMenuScene
+     2: Scenes/GameplayScene
+   - If NOT, drag the scenes from Project/Scenes into the list
+
+═══════════════════════════════════════════════════════════════
+TEST THE GAME
+═══════════════════════════════════════════════════════════════
+
+1. Make sure SplashScene is open
+
+2. Click the PLAY button (▶) at top of Unity
+
+WHAT SHOULD HAPPEN:
+- Game starts
+- You see black screen with "SPACE CONQUEST" text
+- After 2 seconds, it tries to load MainMenuScene
+- You might see errors (normal - MainMenuScene is empty)
+
+3. Click PLAY button again to stop
+
+4. Open Console window (Window > General > Console)
+
+5. You should see:
+   "[Bootstrap] Game initialized!"
+
+If you see errors about missing references, that's NORMAL.
+We haven't connected UI yet.
+
+═══════════════════════════════════════════════════════════════
+WHAT WE'VE COMPLETED:
+═══════════════════════════════════════════════════════════════
+
+✅ Created Bootstrap script
+✅ Set up SplashScene completely
+✅ Created PersistentManagers prefab with all 13 managers
+✅ Connected Bootstrap to PersistentManagers
+✅ Configured splash screen UI
+✅ Ready for next steps
+
+NEXT STEPS:
+-----------
+□ Set up GameplayScene hierarchy
+□ Create Planet prefab
+□ Create Spaceship prefab
+□ Connect UI elements
+□ Test gameplay
+🎯 YOUR CURRENT STATUS:
+You now have:
+
+✅ Bootstrap system working
+✅ All manager scripts ready
+✅ Splash screen complete
+✅ Foundation for the entire game
+❓ WHAT NEXT?
+Reply with:
+
+"continue" - I'll guide you through GameplayScene setup and creating Planet/Spaceship prefabs
+"error: [describe error]" - If you see any errors, tell me
+"show [Bootstrap/Prefab/etc]" - If you want me to verify something
+"stuck at [step]" - Tell me where you need help
+Ready to continue! 🚀
+
+
+
+
+
+Now we add the Bootstrap script:
+With "Bootstrap" selected in Hierarchy
+In Inspector, scroll down
+Click the "Add Component" button
+Type "Bootstrap" in the search box
+Click on "Bootstrap" when it appears
+The Bootstrap script is now attached!
+there is no boot strap script shown in component tab
+plz from that step where you said to add bootstrap script to the end give me again and also solve that bootstrap script not showing problem if you want to see my project i previously make or not plz read ,y previous prompt it includes everything that i made now from there give me again
+
+
+Max
+
+
+Perfect! I understand everything now. Let me continue from exactly where you got stuck - Step 11: Creating the Bootstrap object in the Splash Scene.
+
+Since you've already created all the scripts and completed Steps 1-4, let's continue with super detailed instructions!
+
+📋 STEP 11: CREATE SPLASH SCENE (Continued from where you were stuck)
+text
+
+═══════════════════════════════════════════════════════════════
+OPEN SPLASH SCENE
+═══════════════════════════════════════════════════════════════
+
+1. Save current scene (Ctrl+S)
+2. In Project window (bottom), go to Assets > Scenes
+3. Double-click "SplashScene" to open it
+4. You should see "SplashScene" in the Hierarchy window (left)
+
+═══════════════════════════════════════════════════════════════
+SETUP CAMERA FOR SPLASH SCREEN
+═══════════════════════════════════════════════════════════════
+
+1. In Hierarchy (left), click on "Main Camera"
+2. Look at Inspector (right side)
+3. In the Camera component settings:
+   - Position: X=0, Y=0, Z=-10
+   - Clear Flags: Solid Color
+   - Background: Click the color box → Set to BLACK
+     (R=0, G=0, B=0, A=255)
+   - Projection: Orthographic
+   - Size: 10
+
+═══════════════════════════════════════════════════════════════
+CREATE BOOTSTRAP GAMEOBJECT
+═══════════════════════════════════════════════════════════════
+
+The Bootstrap is the "brain" that starts your whole game!
+
+1. In Hierarchy window, right-click in empty space
+2. Select: Create Empty
+3. A new "GameObject" appears in the Hierarchy
+4. Click on it to select it
+5. Look at the very top of Inspector (right side)
+6. You'll see a text field with "GameObject"
+7. Click on it and change the name to: Bootstrap
+8. Press Enter
+
+9. Now we add the Bootstrap script:
+   - With "Bootstrap" selected in Hierarchy
+   - In Inspector, scroll down
+   - Click the "Add Component" button
+   - Type "Bootstrap" in the search box
+   - Click on "Bootstrap" when it appears
+   - The Bootstrap script is now attached!
+
+═══════════════════════════════════════════════════════════════
+IMPORTANT: Configure Bootstrap Settings
+═══════════════════════════════════════════════════════════════
+
+After adding the Bootstrap script, you'll see settings in Inspector:
+
+1. Find "Persistent Managers Prefab" field
+   (We'll create this prefab in Step 12 - leave it EMPTY for now)
+
+2. Find "Splash Duration" field:
+   - Set to: 2
+   (This means the splash screen shows for 2 seconds)
+
+3. Find "Next Scene" field:
+   - Type: MainMenuScene
+   (This is the scene that loads after splash)
+
+═══════════════════════════════════════════════════════════════
+CREATE UI CANVAS FOR SPLASH SCREEN
+═══════════════════════════════════════════════════════════════
+
+Now let's create the visual elements (logo, title, loading):
+
+1. Right-click in Hierarchy
+2. Select: UI > Canvas
+3. Two things are created:
+   - Canvas
+   - EventSystem
+4. Click on "Canvas" in Hierarchy
+5. Rename it to: SplashCanvas
+
+6. With SplashCanvas selected, look at Inspector:
+   
+   In the "Canvas" component:
+   - Render Mode: Screen Space - Overlay (default, don't change)
+   
+   In the "Canvas Scaler" component:
+   - UI Scale Mode: Click dropdown → Select "Scale With Screen Size"
+   - Reference Resolution: X = 1080, Y = 1920
+   - Screen Match Mode: Match Width Or Height
+   - Match: Drag the slider to 0.5 (middle)
+
+═══════════════════════════════════════════════════════════════
+CREATE BACKGROUND IMAGE
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "SplashCanvas" in Hierarchy
+2. Select: UI > Image
+3. A new "Image" object appears as a child of SplashCanvas
+4. Rename it to: Background
+
+5. With "Background" selected, in Inspector:
+   
+   Find "Rect Transform" (at the very top):
+   - Click the anchor presets box (top-left of Rect Transform)
+   - Hold Alt + Shift and click "stretch-stretch" (bottom-right option)
+     This makes the image fill the whole screen
+   - Set: Left=0, Top=0, Right=0, Bottom=0
+   
+   Find "Image" component:
+   - Source Image: (leave blank or add your image later)
+   - Color: Click color box → Set to BLACK (R=0, G=0, B=0, A=255)
+
+═══════════════════════════════════════════════════════════════
+CREATE GAME LOGO/TITLE
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "SplashCanvas" in Hierarchy
+2. Select: UI > Text - TextMeshPro
+   (If a window pops up asking to "Import TMP Essentials", click it)
+3. Rename this to: GameTitle
+
+4. With "GameTitle" selected, in Inspector:
+   
+   Find "Rect Transform":
+   - Anchors: Click the box → Hold Alt → Click "middle-center"
+   - Pos X: 0
+   - Pos Y: 0
+   - Width: 800
+   - Height: 200
+   
+   Find "TextMeshPro - Text (UI)" component:
+   - Text Input: Type "SPACE CONQUEST"
+   - Font Size: 72
+   - Alignment: Click the center-center button
+   - Color: White or any color you like
+   - Auto Size: Check this box (makes text fit automatically)
+
+═══════════════════════════════════════════════════════════════
+CREATE LOADING TEXT/SPINNER (Optional but nice)
+═══════════════════════════════════════════════════════════════
+
+1. Right-click on "SplashCanvas" in Hierarchy
+2. Select: UI > Text - TextMeshPro
+3. Rename to: LoadingText
+
+4. With "LoadingText" selected, in Inspector:
+   
+   Find "Rect Transform":
+   - Anchors: bottom-center
+   - Pos X: 0
+   - Pos Y: 100 (above bottom)
+   - Width: 400
+   - Height: 60
+   
+   Find "TextMeshPro - Text (UI)":
+   - Text Input: "Loading..."
+   - Font Size: 36
+   - Alignment: Center
+   - Color: White or light gray
+
+═══════════════════════════════════════════════════════════════
+FINAL SPLASH SCENE HIERARCHY SHOULD LOOK LIKE:
+═══════════════════════════════════════════════════════════════
+
+📦 SplashScene
+├── Main Camera
+├── Bootstrap (has Bootstrap.cs script)
+├── SplashCanvas
+│   ├── Background (black image filling screen)
+│   ├── GameTitle (text: "SPACE CONQUEST")
+│   └── LoadingText (text: "Loading...")
+└── EventSystem
+
+═══════════════════════════════════════════════════════════════
+SAVE THE SCENE
+═══════════════════════════════════════════════════════════════
+
+Press Ctrl+S to save
+
+SPLASH SCENE IS COMPLETE!
+📋 STEP 12: CREATE PERSISTENT MANAGERS PREFAB
+This is the most important step - the Persistent Managers stay alive between scenes!
+
+text
+
+═══════════════════════════════════════════════════════════════
+WHAT IS A PREFAB?
+═══════════════════════════════════════════════════════════════
+
+A Prefab is like a "template" or "blueprint" of a GameObject.
+- You create it once
+- You can reuse it many times
+- Changes to the prefab affect all copies
+
+═══════════════════════════════════════════════════════════════
+CREATE THE PERSISTENT MANAGERS OBJECT
+═══════════════════════════════════════════════════════════════
+
+We'll create this in the SplashScene, then make it a prefab:
+
+1. Make sure you're in SplashScene (check top of Hierarchy)
+2. Right-click in Hierarchy empty space
+3. Select: Create Empty
+4. Rename it to: PersistentManagers
+5. In Inspector, set Position to X=0, Y=0, Z=0
+
+═══════════════════════════════════════════════════════════════
+ADD ALL MANAGER SCRIPTS AS CHILDREN
+═══════════════════════════════════════════════════════════════
+
+Now we create child objects for each manager:
+
+STEP BY STEP FOR EACH MANAGER:
+------------------------------
+
+1. Right-click on "PersistentManagers" in Hierarchy
+2. Select: Create Empty
+3. Rename to the manager name (see list below)
+4. Click "Add Component"
+5. Search for the script name
+6. Add the script
+
+CREATE THESE MANAGER OBJECTS:
+(Follow steps above for each)
+
+Child Name              Script to Add
+──────────────────────────────────────────────
+GameManager          → GameManager.cs
+CurrencyManager      → CurrencyManager.cs
+UpgradeManager       → UpgradeManager.cs
+AudioManager         → AudioManager.cs
+SaveManager          → SaveManager.cs
+CardManager          → CardManager.cs
+ChestManager         → ChestManager.cs
+ShopManager          → ShopManager.cs
+DailyRewardManager   → DailyRewardManager.cs
+SpinWheelManager     → SpinWheelManager.cs
+TutorialManager      → TutorialManager.cs
+SceneController      → SceneController.cs
+UIManager            → UIManager.cs
+
+═══════════════════════════════════════════════════════════════
+YOUR HIERARCHY SHOULD NOW LOOK LIKE:
+═══════════════════════════════════════════════════════════════
+
+📦 SplashScene
+├── Main Camera
+├── Bootstrap
+├── PersistentManagers
+│   ├── GameManager
+│   ├── CurrencyManager
+│   ├── UpgradeManager
+│   ├── AudioManager
+│   ├── SaveManager
+│   ├── CardManager
+│   ├── ChestManager
+│   ├── ShopManager
+│   ├── DailyRewardManager
+│   ├── SpinWheelManager
+│   ├── TutorialManager
+│   ├── SceneController
+│   └── UIManager
+├── SplashCanvas
+│   ├── Background
+│   ├── GameTitle
+│   └── LoadingText
+└── EventSystem
+
+═══════════════════════════════════════════════════════════════
+CREATE THE PREFAB
+═══════════════════════════════════════════════════════════════
+
+Now we save PersistentManagers as a reusable prefab:
+
+1. In Project window, go to: Assets > Prefabs > Managers
+   (If Managers folder doesn't exist, create it:
+    Right-click on Prefabs > Create > Folder > name it "Managers")
+
+2. In Hierarchy, click on "PersistentManagers"
+
+3. DRAG "PersistentManagers" from Hierarchy
+   DROP it into the Prefabs/Managers folder in Project window
+
+4. The object turns BLUE in Hierarchy (means it's a prefab now!)
+
+5. You now have a prefab file called "PersistentManagers.prefab"
+
+═══════════════════════════════════════════════════════════════
+CONNECT PREFAB TO BOOTSTRAP
+═══════════════════════════════════════════════════════════════
+
+Now we tell Bootstrap to use this prefab:
+
+1. In Hierarchy, click on "Bootstrap"
+
+2. In Inspector, find the Bootstrap script component
+
+3. Find the field "Persistent Managers Prefab"
+
+4. METHOD 1 (Drag):
+   - In Project window, find: Prefabs/Managers/PersistentManagers
+   - DRAG it from Project window
+   - DROP it onto the "Persistent Managers Prefab" field in Inspector
+
+5. METHOD 2 (Click):
+   - Click the small circle ⊙ next to "Persistent Managers Prefab"
+   - A window opens
+   - Double-click "PersistentManagers" in the list
+
+6. The field should now show "PersistentManagers" (not "None")
+
+═══════════════════════════════════════════════════════════════
+CLEAN UP (Optional but Recommended)
+═══════════════════════════════════════════════════════════════
+
+Since the Bootstrap will CREATE the PersistentManagers at runtime,
+we don't need it in the scene hierarchy:
+
+1. In Hierarchy, right-click on "PersistentManagers"
+2. Select: Delete
+3. Confirm deletion
+
+Don't worry! The prefab still exists in Project window.
+Bootstrap will create it when the game starts.
+
+═══════════════════════════════════════════════════════════════
+SAVE EVERYTHING
+═══════════════════════════════════════════════════════════════
+
+1. Press Ctrl+S to save the scene
+2. Press Ctrl+Shift+S to save project
+
+PREFAB IS COMPLETE!
+📋 STEP 13: VERIFY EVERYTHING WORKS
+Let's test if your setup is correct!
+
+text
+
+═══════════════════════════════════════════════════════════════
+TEST THE SPLASH SCENE
+═══════════════════════════════════════════════════════════════
+
+1. Make sure SplashScene is open
+2. Click the PLAY button (▶) at the top-center of Unity
+
+WHAT SHOULD HAPPEN:
+-------------------
+- Splash screen appears (black background, your title)
+- After 2 seconds, it should try to load MainMenuScene
+- You might see errors in Console (bottom) - that's OK for now!
+  (We haven't connected everything yet)
+
+3. Click PLAY button again to stop
+
+═══════════════════════════════════════════════════════════════
+CHECK FOR ERRORS
+═══════════════════════════════════════════════════════════════
+
+1. Look at the Console window (bottom of Unity)
+   (If you don't see it, click: Window > General > Console)
+
+2. Common errors you might see (ALL ARE NORMAL AT THIS STAGE):
+   - "NullReferenceException" - means a script is looking for something
+     we haven't set up yet
+   - "Scene not found" - means we need to add scenes to build settings
+   - Missing references - means we need to connect objects in Inspector
+
+3. IGNORE ERRORS FOR NOW - we'll fix them in the next steps!
+
+═══════════════════════════════════════════════════════════════
+WHAT WE'VE ACCOMPLISHED SO FAR:
+═══════════════════════════════════════════════════════════════
+
+✅ Created 3 scenes (Splash, MainMenu, Gameplay)
+✅ Set up proper camera
+✅ Created Bootstrap system
+✅ Created PersistentManagers prefab
+✅ Basic splash screen UI
+
+NEXT STEPS WILL BE:
+-------------------
+□ Connect UI elements to scripts
+□ Create planet and spaceship prefabs
+□ Set up the gameplay scene properly
+□ Test everything together
+🎯 SUMMARY OF WHAT YOU HAVE NOW:
+Your Unity project should have:
+
+3 Scenes:
+
+SplashScene (with Bootstrap)
+MainMenuScene (with basic UI)
+GameplayScene (with managers)
+All 47 Scripts in proper folders
+
+PersistentManagers Prefab that contains all economy/save/audio managers
+
+Basic hierarchy set up in each scene
+
+❓ WHAT TO DO NEXT?
+Reply with one of these:
+
+"continue" - I'll guide you through connecting UI buttons and creating prefabs
+"test failed" - Tell me what error you see and I'll help fix it
+"show me X" - Ask about any specific part you want explained more
+"stuck at Y" - Tell me where you're stuck and I'll help
+I'm ready to continue whenever you are! 🚀
+
+
+
+
+
+Question 1 already created
+Question 2: yes
+Question 3: it means previous i used ai and working with it but got stuck in that place from where that i shared to you
+
+there we are fixing a problem which is on the top we continue from there 
+
+the responses order is not correct plz understand
+ok ? and also plz now understand every info that i send and if you have any question then feel free to 
